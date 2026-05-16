@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { env } from "@/lib/env";
+
+export type AuthContext = {
+  userId: string;
+  source: "supabase" | "gpt-action";
+};
+
+export async function getCurrentUser() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return null;
+  }
+
+  return user;
+}
+
+export async function requireUserJson() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      response: NextResponse.json({ error: "Authentication required" }, { status: 401 })
+    };
+  }
+  return { user };
+}
+
+export async function getActionAuthContext(request: NextRequest): Promise<AuthContext | null> {
+  const user = await getCurrentUser();
+  if (user) {
+    return { userId: user.id, source: "supabase" };
+  }
+
+  const expectedApiKey = env.gptActionApiKey();
+  const authorization = request.headers.get("authorization");
+  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+  const actionUserId = request.headers.get("x-user-id");
+
+  if (expectedApiKey && bearer === expectedApiKey && actionUserId) {
+    return { userId: actionUserId, source: "gpt-action" };
+  }
+
+  return null;
+}
+
+export async function requireActionAuth(request: NextRequest) {
+  const context = await getActionAuthContext(request);
+  if (!context) {
+    return {
+      response: NextResponse.json(
+        { error: "Authentication required. Use Supabase session or GPT Action bearer token with x-user-id." },
+        { status: 401 }
+      )
+    };
+  }
+  return { context };
+}
