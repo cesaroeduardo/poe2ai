@@ -1,0 +1,350 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Path of Exile 2 AI Actions API",
+    "version": "0.1.0",
+    "description": "Secure backend bridge for GPT Actions. Tokens are never returned by any endpoint."
+  },
+  "servers": [
+    {
+      "url": "https://poe2ai.example.com"
+    }
+  ],
+  "security": [
+    {
+      "ActionBearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ActionBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Set to GPT_ACTION_API_KEY. Include x-user-id with the Supabase user id for the MVP bridge."
+      }
+    },
+    "parameters": {
+      "UserIdHeader": {
+        "name": "x-user-id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "Supabase user id whose GGG connection should be used."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "UpgradePathRequest": {
+        "type": "object",
+        "properties": {
+          "characterId": {
+            "type": "string"
+          },
+          "budget": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mapping",
+              "bossing",
+              "campaign",
+              "endgame",
+              "trading",
+              "general"
+            ]
+          },
+          "league": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "characterId",
+          "goal"
+        ]
+      },
+      "UpgradePathResponse": {
+        "type": "object",
+        "properties": {
+          "character": {},
+          "detectedProblems": {
+            "type": "array",
+            "items": {}
+          },
+          "upgradePriorities": {
+            "type": "array",
+            "items": {}
+          },
+          "marketQueriesSuggested": {
+            "type": "array",
+            "items": {}
+          },
+          "poeNinjaComparisonsSuggested": {
+            "type": "array",
+            "items": {}
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "character",
+          "detectedProblems",
+          "upgradePriorities",
+          "marketQueriesSuggested",
+          "poeNinjaComparisonsSuggested",
+          "confidence",
+          "notes"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/ggg/status": {
+      "get": {
+        "operationId": "getGggConnectionStatus",
+        "summary": "Return current user's GGG connection status",
+        "description": "For browser dashboard usage with Supabase session cookies. Never returns OAuth tokens.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "GGG connection status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connected": {
+                      "type": "boolean"
+                    },
+                    "account": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "scopes": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "connectedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "connected"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/poe/me": {
+      "get": {
+        "operationId": "getPoeAccountSummary",
+        "summary": "Get safe connected account summary",
+        "description": "Returns a safe summary of the user's connected Path of Exile account. Requires Bearer API key and x-user-id. Never returns OAuth tokens.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Safe account summary"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/poe/characters": {
+      "get": {
+        "operationId": "listPoe2Characters",
+        "summary": "List Path of Exile 2 characters",
+        "description": "Returns the user's Path of Exile 2 characters from the official GGG account character endpoint. Requires Bearer API key and x-user-id.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Character list returned by GGG"
+          },
+          "409": {
+            "description": "GGG account not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/poe/characters/{characterId}/equipment": {
+      "get": {
+        "operationId": "getPoe2CharacterEquipment",
+        "summary": "Get character equipment and build data",
+        "description": "Returns character detail from the official GGG PoE2 character endpoint, including equipment and build-related data when available.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdHeader"
+          },
+          {
+            "name": "characterId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GGG character name for the official /character/poe2/{name} endpoint."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Character payload returned by GGG"
+          },
+          "409": {
+            "description": "GGG account not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/poe/stashes": {
+      "get": {
+        "operationId": "getPoe2Stashes",
+        "summary": "Get authorized stashes if an official PoE2 endpoint is enabled",
+        "description": "Currently returns 501 because official GGG docs mark account stash endpoints as PoE1 only. Do not use this for PoE2 recommendations unless later enabled.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdHeader"
+          }
+        ],
+        "responses": {
+          "501": {
+            "description": "PoE2 stash endpoint is not configured because GGG docs currently mark account stashes as PoE1 only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analysis/upgrade-path": {
+      "post": {
+        "operationId": "prepareUpgradePathAnalysis",
+        "summary": "Prepare structured character data for GPT upgrade analysis",
+        "description": "Fetches character data and packages it with user goal/budget context so the GPT can reason about upgrade priorities.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpgradePathRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured analysis payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpgradePathResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

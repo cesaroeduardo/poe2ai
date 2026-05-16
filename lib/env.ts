@@ -6,14 +6,29 @@ function readEnv(name: string, fallback?: string) {
   return value;
 }
 
+function normalizeUrl(value: string) {
+  const withProtocol = value.startsWith("http") ? value : `https://${value}`;
+  return withProtocol.replace(/\/+$/, "");
+}
+
+function getAppUrl() {
+  return normalizeUrl(
+    process.env.NEXT_PUBLIC_APP_URL ??
+      process.env.NEXT_PUBLIC_VERCEL_URL ??
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ??
+      process.env.VERCEL_URL ??
+      "http://localhost:3000"
+  );
+}
+
 export const env = {
-  appUrl: () => readEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000"),
+  appUrl: getAppUrl,
   supabaseUrl: () => readEnv("NEXT_PUBLIC_SUPABASE_URL"),
   supabaseAnonKey: () => readEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
   supabaseServiceRoleKey: () => readEnv("SUPABASE_SERVICE_ROLE_KEY"),
   gggClientId: () => readEnv("GGG_CLIENT_ID"),
   gggClientSecret: () => process.env.GGG_CLIENT_SECRET,
-  gggRedirectUri: () => readEnv("GGG_REDIRECT_URI"),
+  gggRedirectUri: () => process.env.GGG_REDIRECT_URI ?? `${getAppUrl()}/api/auth/ggg/callback`,
   gggAuthorizationUrl: () =>
     readEnv("GGG_AUTHORIZATION_URL", "https://www.pathofexile.com/oauth/authorize"),
   gggTokenUrl: () => readEnv("GGG_TOKEN_URL", "https://www.pathofexile.com/oauth/token"),

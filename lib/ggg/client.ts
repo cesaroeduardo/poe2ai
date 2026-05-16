@@ -26,6 +26,7 @@ export type StoredGggConnection = {
   scopes: string[] | null;
   ggg_account_name: string | null;
   ggg_account_id: string | null;
+  connected_at: string | null;
 };
 
 export class GggApiError extends Error {

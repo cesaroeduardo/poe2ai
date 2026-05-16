@@ -5,9 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "node scripts/prepare-openapi.mjs && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22 <23"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
@@ -23,7 +27,7 @@
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
     "autoprefixer": "^10.4.21",
-    "eslint": "^9.27.0",
+    "eslint": "^8.57.1",
     "eslint-config-next": "^15.3.2",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
