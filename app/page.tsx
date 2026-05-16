@@ -58,7 +58,10 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <p className="text-xs text-stone-500">Built for official Grinding Gear Games OAuth 2.1 APIs.</p>
+        <p className="text-xs leading-5 text-stone-500">
+          Built for official Grinding Gear Games OAuth 2.1 APIs. This product isn&apos;t affiliated with or endorsed by
+          Grinding Gear Games in any way.
+        </p>
       </section>
     </main>
   );

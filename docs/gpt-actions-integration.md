@@ -21,7 +21,7 @@ That user id tells the backend which encrypted GGG connection to use. This is a 
 Use the deployed schema:
 
 ```text
-https://your-production-domain.com/openapi.json
+https://poe2ai.vercel.app/openapi.json
 ```
 
 During Vercel builds, `scripts/prepare-openapi.mjs` sets the OpenAPI `servers[0].url` to `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, or `VERCEL_URL`.

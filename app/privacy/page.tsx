@@ -18,6 +18,9 @@ export default function PrivacyPage() {
               account using official OAuth. The app exposes limited API endpoints so a configured GPT can help
               analyze your Path of Exile account and character data.
             </p>
+            <p className="mt-2">
+              This product isn&apos;t affiliated with or endorsed by Grinding Gear Games in any way.
+            </p>
           </section>
 
           <section>

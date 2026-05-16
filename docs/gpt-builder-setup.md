@@ -19,7 +19,7 @@ Do not paste `SUPABASE_SERVICE_ROLE_KEY`, `GGG_CLIENT_SECRET`, `ENCRYPTION_KEY`,
 Recommended option:
 
 ```text
-Import from URL: https://your-production-domain.com/openapi.json
+Import from URL: https://poe2ai.vercel.app/openapi.json
 ```
 
 Manual option:
@@ -30,14 +30,16 @@ Copy the full JSON from:
 public/openapi.json
 ```
 
-After deploy, `npm run vercel-build` rewrites the OpenAPI server URL to the deployed domain. Locally the committed file intentionally keeps `https://YOUR_DOMAIN_HERE`.
+The OpenAPI server URL is set to the production Vercel domain: `https://poe2ai.vercel.app`.
+
+Note: the schema intentionally keeps repeated header parameters inline instead of using `$ref` for them. GPT Builder can fail to resolve parameter references and skip actions with a "missing or non-string name" error.
 
 ## Privacy Policy
 
 Use:
 
 ```text
-https://your-production-domain.com/privacy
+https://poe2ai.vercel.app/privacy
 ```
 
 ## Required GPT Instructions
@@ -54,9 +56,8 @@ Before giving personalized build advice, call /api/poe/me and then /api/poe/char
 
 ## Fields To Fill
 
-- Schema: import `https://your-production-domain.com/openapi.json`
-- Privacy Policy: `https://your-production-domain.com/privacy`
+- Schema: import `https://poe2ai.vercel.app/openapi.json`
+- Privacy Policy: `https://poe2ai.vercel.app/privacy`
 - Authentication: API Key
 - API Key value: `GPT_ACTION_API_KEY`
 - API key auth style: Bearer
-

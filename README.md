@@ -18,6 +18,7 @@ Additional context lives in `docs/`:
 - `docs/vercel-deployment.md`
 - `docs/gpt-actions-integration.md`
 - `docs/gpt-builder-setup.md`
+- `docs/ggg-oauth-application-request.md`
 - `docs/security-model.md`
 - `docs/operations-runbook.md`
 
@@ -63,7 +64,7 @@ Register an OAuth application in the Path of Exile developer settings and config
 ```bash
 GGG_CLIENT_ID=
 GGG_CLIENT_SECRET=
-GGG_REDIRECT_URI=https://your-domain.com/api/auth/ggg/callback
+GGG_REDIRECT_URI=https://poe2ai.vercel.app/api/auth/ggg/callback
 GGG_AUTHORIZATION_URL=https://www.pathofexile.com/oauth/authorize
 GGG_TOKEN_URL=https://www.pathofexile.com/oauth/token
 GGG_API_BASE_URL=https://api.pathofexile.com
@@ -85,7 +86,7 @@ That script prepares `public/openapi.json` with the deployed server URL and runs
 In Vercel, set the required environment variables from `.env.example`. In production, set:
 
 ```bash
-NEXT_PUBLIC_APP_URL=https://your-production-domain.com
+NEXT_PUBLIC_APP_URL=https://poe2ai.vercel.app
 ```
 
 If `GGG_REDIRECT_URI` is not set, the app derives it as:

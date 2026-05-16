@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://YOUR_DOMAIN_HERE"
+      "url": "https://poe2ai.vercel.app"
     }
   ],
   "security": [
@@ -195,7 +195,14 @@
         "description": "Returns a safe summary of the user's connected Path of Exile account. Requires Bearer API key and x-user-id. Never returns OAuth tokens.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/UserIdHeader"
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id whose GGG connection should be used."
           }
         ],
         "responses": {
@@ -222,7 +229,14 @@
         "description": "Returns the user's Path of Exile 2 characters from the official GGG account character endpoint. Requires Bearer API key and x-user-id.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/UserIdHeader"
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id whose GGG connection should be used."
           }
         ],
         "responses": {
@@ -249,7 +263,14 @@
         "description": "Returns character detail from the official GGG PoE2 character endpoint, including equipment and build-related data when available.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/UserIdHeader"
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id whose GGG connection should be used."
           },
           {
             "name": "characterId",
@@ -285,7 +306,14 @@
         "description": "Currently returns 501 because official GGG docs mark account stash endpoints as PoE1 only. Do not use this for PoE2 recommendations unless later enabled.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/UserIdHeader"
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id whose GGG connection should be used."
           }
         ],
         "responses": {
@@ -309,7 +337,14 @@
         "description": "Fetches character data and packages it with user goal/budget context so the GPT can reason about upgrade priorities.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/UserIdHeader"
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id whose GGG connection should be used."
           }
         ],
         "requestBody": {

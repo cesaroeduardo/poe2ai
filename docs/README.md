@@ -8,5 +8,6 @@ Recommended reading order:
 2. [Vercel Deployment](./vercel-deployment.md)
 3. [GPT Actions Integration](./gpt-actions-integration.md)
 4. [GPT Builder Setup](./gpt-builder-setup.md)
-5. [Security Model](./security-model.md)
-6. [Operations Runbook](./operations-runbook.md)
+5. [GGG OAuth Application Request](./ggg-oauth-application-request.md)
+6. [Security Model](./security-model.md)
+7. [Operations Runbook](./operations-runbook.md)
