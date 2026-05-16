@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://poe2ai.example.com"
+      "url": "https://YOUR_DOMAIN_HERE"
     }
   ],
   "security": [
