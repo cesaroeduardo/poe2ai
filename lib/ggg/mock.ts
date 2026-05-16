@@ -4,6 +4,17 @@ export function isMockMode(): boolean {
   return process.env.MOCK_GGG_DATA === "true";
 }
 
+export const MOCK_SESSION_COOKIE = "poe2-mock-session";
+
+export const MOCK_USER = {
+  id: "mock-user-id",
+  email: "mock@exile.poe2",
+  app_metadata: {},
+  user_metadata: {},
+  aud: "authenticated",
+  created_at: new Date().toISOString()
+};
+
 export const MOCK_ACCESS_TOKEN = "mock-ggg-access-token";
 
 export const MOCK_CONNECTION: StoredGggConnection = {

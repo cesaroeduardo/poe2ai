@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
+import { isMockMode, MOCK_USER, MOCK_SESSION_COOKIE } from "@/lib/ggg/mock";
 
 export type AuthContext = {
   userId: string;
@@ -8,6 +10,15 @@ export type AuthContext = {
 };
 
 export async function getCurrentUser() {
+  if (isMockMode()) {
+    const cookieStore = await cookies();
+    if (cookieStore.get(MOCK_SESSION_COOKIE)?.value === "1") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return MOCK_USER as any;
+    }
+    return null;
+  }
+
   const supabase = await createClient();
   const {
     data: { user },

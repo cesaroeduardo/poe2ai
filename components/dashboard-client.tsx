@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { LogOut, Plug, RefreshCw, Unplug } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 type Status = {
   connected: boolean;
@@ -14,30 +17,37 @@ type Status = {
   };
 };
 
-export function DashboardClient({ email }: { email: string }) {
+type Character = Record<string, unknown>;
+
+export function DashboardClient({ email, mockMode }: { email: string; mockMode: boolean }) {
   const [status, setStatus] = useState<Status | null>(null);
-  const [characters, setCharacters] = useState<unknown[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const [characters, setCharacters] = useState<Character[]>([]);
+  const [message, setMessage] = useState<{ text: string; type: "error" | "info" } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const statusText = useMemo(() => {
-    if (!status) return "Checking...";
-    return status.connected ? "Connected" : "Disconnected";
+  const connectionBadge = useMemo(() => {
+    if (!status) return <Badge>Checking…</Badge>;
+    return status.connected ? (
+      <Badge variant="success">Connected</Badge>
+    ) : (
+      <Badge variant="default">Disconnected</Badge>
+    );
   }, [status]);
 
   async function load() {
     setLoading(true);
     setMessage(null);
-    const statusResponse = await fetch("/api/auth/ggg/status");
-    const nextStatus = await statusResponse.json();
+
+    const statusRes = await fetch("/api/auth/ggg/status");
+    const nextStatus: Status = await statusRes.json();
     setStatus(nextStatus);
 
     if (nextStatus.connected) {
-      const charactersResponse = await fetch("/api/poe/characters");
-      const payload = await charactersResponse.json();
+      const charRes = await fetch("/api/poe/characters");
+      const payload = await charRes.json();
       setCharacters(Array.isArray(payload.characters) ? payload.characters : []);
-      if (!charactersResponse.ok) {
-        setMessage(payload.error ?? "Unable to load characters.");
+      if (!charRes.ok) {
+        setMessage({ text: payload.error ?? "Unable to load characters.", type: "error" });
       }
     } else {
       setCharacters([]);
@@ -46,23 +56,26 @@ export function DashboardClient({ email }: { email: string }) {
     setLoading(false);
   }
 
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => { load(); }, []);
 
   async function disconnect() {
     setMessage(null);
-    const response = await fetch("/api/auth/ggg/disconnect", { method: "POST" });
-    const payload = await response.json();
-    if (!response.ok) {
-      setMessage(payload.error ?? "Unable to disconnect.");
+    const res = await fetch("/api/auth/ggg/disconnect", { method: "POST" });
+    const payload = await res.json();
+    if (!res.ok) {
+      setMessage({ text: payload.error ?? "Unable to disconnect.", type: "error" });
       return;
     }
-    setMessage("GGG account disconnected.");
+    setMessage({ text: "GGG account disconnected.", type: "info" });
     await load();
   }
 
   async function signOut() {
+    if (mockMode) {
+      await fetch("/api/auth/mock", { method: "DELETE" });
+      window.location.href = "/";
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signOut();
     window.location.href = "/";
@@ -70,86 +83,104 @@ export function DashboardClient({ email }: { email: string }) {
 
   return (
     <div className="grid gap-5">
-      <section className="rounded-lg border border-stone-800 bg-stone-950 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p className="text-sm text-stone-400">{email}</p>
-            <h2 className="mt-2 text-2xl font-bold text-stone-50">GGG connection</h2>
-            <p className="mt-2 text-sm leading-6 text-stone-400">
-              Status: <span className={status?.connected ? "text-emerald-300" : "text-amber-300"}>{statusText}</span>
-            </p>
-            {status?.account ? (
-              <div className="mt-4 grid gap-1 text-sm text-stone-300">
-                <span>Account: {status.account.name ?? "Unknown"}</span>
-                <span>GGG ID: {status.account.id ?? "Unknown"}</span>
-                <span>Scopes: {status.account.scopes?.join(", ") || "Unknown"}</span>
-              </div>
-            ) : null}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <a
-              href="/api/auth/ggg/start"
-              className="inline-flex items-center gap-2 rounded-md bg-amber-400 px-4 py-2 text-sm font-bold text-ink transition hover:bg-amber-300"
-            >
-              <Plug className="h-4 w-4" />
-              Connect GGG Account
-            </a>
-            <button
-              type="button"
-              onClick={disconnect}
-              className="inline-flex items-center gap-2 rounded-md border border-stone-700 px-4 py-2 text-sm font-semibold text-stone-100 transition hover:border-stone-500"
-            >
-              <Unplug className="h-4 w-4" />
-              Disconnect
-            </button>
-            <button
-              type="button"
-              onClick={load}
-              className="inline-flex items-center gap-2 rounded-md border border-stone-700 px-3 py-2 text-sm font-semibold text-stone-100 transition hover:border-stone-500"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Refresh
-            </button>
-            <button
-              type="button"
-              onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-md border border-stone-700 px-3 py-2 text-sm font-semibold text-stone-100 transition hover:border-stone-500"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {message ? <p className="rounded-md border border-amber-900 bg-amber-950/60 p-3 text-sm text-amber-100">{message}</p> : null}
-
-      <section className="rounded-lg border border-stone-800 bg-stone-950 p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-stone-50">Characters</h2>
-          {loading ? <span className="text-sm text-stone-500">Loading...</span> : null}
-        </div>
-        {characters.length ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {characters.map((character, index) => {
-              const record = character as Record<string, unknown>;
-              return (
-                <div key={String(record.id ?? record.name ?? index)} className="rounded-md border border-stone-800 bg-stone-900 p-4">
-                  <h3 className="font-semibold text-stone-50">{String(record.name ?? "Unnamed character")}</h3>
-                  <p className="mt-2 text-sm text-stone-400">
-                    {String(record.class ?? "Unknown class")} · Level {String(record.level ?? "?")}
-                  </p>
-                  <p className="mt-1 text-xs text-stone-500">{String(record.league ?? "Unknown league")}</p>
+            <p className="text-sm text-poe-muted">{email}</p>
+            <div className="mt-2 flex items-center gap-3">
+              <h2 className="text-2xl font-bold text-poe-text">GGG Connection</h2>
+              {connectionBadge}
+            </div>
+            {status?.account && (
+              <dl className="mt-4 grid gap-1 text-sm text-poe-muted">
+                <div className="flex gap-2">
+                  <dt className="text-poe-rust">Account</dt>
+                  <dd className="text-poe-text">{status.account.name ?? "Unknown"}</dd>
                 </div>
-              );
-            })}
+                <div className="flex gap-2">
+                  <dt className="text-poe-rust">GGG ID</dt>
+                  <dd className="font-mono text-xs text-poe-text">{status.account.id ?? "Unknown"}</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="text-poe-rust">Scopes</dt>
+                  <dd className="text-poe-text">{status.account.scopes?.join(", ") || "Unknown"}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="primary" size="sm">
+              <a href="/api/auth/ggg/start">
+                <Plug className="h-3.5 w-3.5" aria-hidden="true" />
+                Connect GGG
+              </a>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={disconnect}>
+              <Unplug className="h-3.5 w-3.5" aria-hidden="true" />
+              Disconnect
+            </Button>
+            <Button variant="ghost" size="sm" onClick={load} aria-label="Refresh status">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Refresh
+            </Button>
+            <Button variant="ghost" size="sm" onClick={signOut}>
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {message && (
+        <p
+          role="alert"
+          className={[
+            "rounded border px-4 py-3 text-sm",
+            message.type === "error"
+              ? "border-poe-crimson-surface bg-poe-crimson-surface text-poe-crimson-bright"
+              : "border-poe-gold-surface bg-poe-gold-surface text-poe-gold",
+          ].join(" ")}
+        >
+          {message.text}
+        </p>
+      )}
+
+      <Card>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-poe-text">Characters</h2>
+          {loading && <span className="text-xs text-poe-muted">Loading…</span>}
+        </div>
+
+        {characters.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            {characters.map((character, index) => (
+              <div
+                key={String(character.id ?? character.name ?? index)}
+                className="rounded border border-poe-border bg-poe-overlay p-4 transition-colors hover:border-poe-gold/30"
+              >
+                <h3 className="font-semibold text-poe-text">
+                  {String(character.name ?? "Unnamed character")}
+                </h3>
+                <p className="mt-2 text-sm text-poe-muted">
+                  {String(character.class ?? "Unknown class")} · Lv {String(character.level ?? "?")}
+                </p>
+                <p className="mt-1">
+                  <Badge variant="default">{String(character.league ?? "Unknown league")}</Badge>
+                </p>
+              </div>
+            ))}
           </div>
         ) : (
-          <p className="text-sm leading-6 text-stone-400">
-            {status?.connected ? "No characters returned by the GGG API yet." : "Connect your GGG account to list characters."}
+          <p className="text-sm leading-6 text-poe-muted">
+            {status?.connected
+              ? "No characters returned by the GGG API yet."
+              : "Connect your GGG account to list characters."}
           </p>
         )}
-      </section>
+      </Card>
+
     </div>
   );
 }

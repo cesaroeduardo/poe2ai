@@ -68,10 +68,12 @@ Subject: OAuth application request for Path of Exile 2 AI
 
 Hello Grinding Gear Games team,
 
-I would like to request OAuth access for a web application I am building for Path of Exile 2 players.
+My name is Eduardo. I am a designer and developer who has been playing Path of Exile for years and genuinely admires the craft that goes into the game — both the depth of the systems and the quality of your work as a team.
+
+I am writing to request OAuth access for a personal web application I built for Path of Exile 2 players.
 
 PoE account name:
-YOUR_ACCOUNT_NAME#1234
+dudadecesaro#4588
 
 Application name:
 Path of Exile 2 AI
@@ -89,13 +91,15 @@ https://poe2ai.vercel.app/api/auth/ggg/callback
 Scopes requested:
 
 account:profile
-Reason: the app needs to identify the connected GGG account and show the user that their account connection is active.
+Reason: the app needs to identify the connected GGG account and display to the user that their account is linked.
 
 account:characters
-Reason: the app needs to let the user retrieve their own Path of Exile 2 characters and official character detail data, including equipment/inventory data when returned by the official API, so the user can receive personalized build analysis.
+Reason: the app needs to retrieve the user's own Path of Exile 2 characters and character detail data so it can provide personalized build analysis.
 
 Application description:
-Path of Exile 2 AI is a web app hosted at https://poe2ai.vercel.app. Users sign in to the app, connect their Grinding Gear Games account through official OAuth, and then use a GPT Action to request analysis of their own PoE2 character data.
+Path of Exile 2 AI (https://poe2ai.vercel.app) is a personal project I built as an exploration of how large language models can serve as learning tools in complex domains. PoE2 is exactly the kind of game where newer players face a steep learning curve — build theory, passive tree pathing, itemisation, endgame progression — and I wanted to see whether an LLM with access to a player's own character data could meaningfully help someone understand and improve their build.
+
+The immediate motivation was practical: several friends recently started playing PoE2 for the first time and were feeling lost. I wanted to give them something useful — a way to connect their own account, get their character data surfaced, and ask questions about it in plain language. The app bridges a user's GGG account to a GPT Action so they can do exactly that.
 
 The app does not ask for or store POESESSID, browser cookies, Path of Exile passwords, or unofficial credentials. OAuth tokens are stored server-side only and encrypted before persistence. The app uses the official GGG OAuth flow and only official developer API endpoints documented by GGG.
 
@@ -109,9 +113,9 @@ The app does not enable PoE2 stash access because the current official docs mark
 The app includes a visible third-party notice that it is not affiliated with or endorsed by Grinding Gear Games.
 
 Contact email:
-YOUR_EMAIL
+dudadecesaro@hotmail.com
 
-Thank you for your time.
+Thank you for considering this request. I genuinely appreciate what your team has built, and I want to engage with the official API the right way.
 ```
 
 ## After Approval
@@ -140,8 +144,8 @@ Then redeploy the Vercel project and test:
 
 ## Checklist Before Sending
 
-- Replace `YOUR_ACCOUNT_NAME#1234`.
-- Replace `YOUR_EMAIL`.
+- Confirm account name `dudadecesaro#4588` is correct.
+- Confirm contact email `dudadecesaro@hotmail.com` is correct.
 - Confirm `https://poe2ai.vercel.app` is live.
 - Confirm `/privacy` works.
 - Confirm the app visibly includes the third-party notice somewhere public or add it before launch.

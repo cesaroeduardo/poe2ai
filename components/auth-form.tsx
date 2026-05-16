@@ -3,19 +3,23 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function AuthForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
-  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-    setMessage(null);
+    setError(null);
+    setInfo(null);
 
     const supabase = createClient();
     const result =
@@ -26,12 +30,12 @@ export function AuthForm() {
     setLoading(false);
 
     if (result.error) {
-      setMessage(result.error.message);
+      setError(result.error.message);
       return;
     }
 
     if (mode === "sign-up" && !result.data.session) {
-      setMessage("Check your email to confirm your account, then sign in.");
+      setInfo("Check your email to confirm your account, then sign in.");
       return;
     }
 
@@ -41,42 +45,58 @@ export function AuthForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <label className="block text-sm font-medium text-stone-200">
-        Email
-        <input
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-sm font-medium text-poe-text">
+          Email <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
+        </label>
+        <Input
+          id="email"
           type="email"
           required
+          autoComplete="email"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="mt-2 w-full rounded-md border border-stone-700 bg-stone-900 px-3 py-2 text-stone-50"
+          onChange={(e) => setEmail(e.target.value)}
         />
-      </label>
-      <label className="block text-sm font-medium text-stone-200">
-        Password
-        <input
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor="password" className="text-sm font-medium text-poe-text">
+          Password <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
+        </label>
+        <Input
+          id="password"
           type="password"
           required
           minLength={6}
+          autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className="mt-2 w-full rounded-md border border-stone-700 bg-stone-900 px-3 py-2 text-stone-50"
+          onChange={(e) => setPassword(e.target.value)}
         />
-      </label>
-      {message ? <p className="rounded-md bg-stone-900 p-3 text-sm text-amber-200">{message}</p> : null}
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-md bg-amber-400 px-4 py-2 font-bold text-ink transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {loading ? "Working..." : mode === "sign-in" ? "Sign in" : "Create account"}
-      </button>
-      <button
-        type="button"
-        onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
-        className="w-full rounded-md border border-stone-700 px-4 py-2 text-sm font-semibold text-stone-200 transition hover:border-stone-500"
-      >
-        {mode === "sign-in" ? "Create a new account" : "I already have an account"}
-      </button>
+      </div>
+
+      {error && (
+        <p className="rounded border border-poe-crimson-surface bg-poe-crimson-surface px-3 py-2 text-sm text-poe-crimson-bright" role="alert">
+          {error}
+        </p>
+      )}
+      {info && (
+        <p className="rounded border border-poe-gold-surface bg-poe-gold-surface px-3 py-2 text-sm text-poe-gold">
+          {info}
+        </p>
+      )}
+
+      <div className="space-y-2 pt-1">
+        <Button type="submit" loading={loading} className="w-full">
+          {mode === "sign-in" ? "Sign in" : "Create account"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full"
+          onClick={() => { setMode(mode === "sign-in" ? "sign-up" : "sign-in"); setError(null); setInfo(null); }}
+        >
+          {mode === "sign-in" ? "Create a new account" : "I already have an account"}
+        </Button>
+      </div>
     </form>
   );
 }

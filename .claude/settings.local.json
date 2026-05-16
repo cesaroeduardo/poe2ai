@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:www.pathofexile.com)"
+      "WebFetch(domain:www.pathofexile.com)",
+      "WebFetch(domain:pathofexile2.com)",
+      "Bash(gh api *)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }
