@@ -1,8 +1,10 @@
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { createServiceClient } from "@/lib/supabase/server";
 import { refreshAccessToken, type StoredGggConnection } from "@/lib/ggg/client";
+import { isMockMode, MOCK_CONNECTION, MOCK_ACCESS_TOKEN } from "@/lib/ggg/mock";
 
 export async function getActiveConnection(userId: string) {
+  if (isMockMode()) return { ...MOCK_CONNECTION, user_id: userId };
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("ggg_connections")
@@ -21,6 +23,8 @@ export async function getActiveConnection(userId: string) {
 }
 
 export async function getValidAccessToken(connection: StoredGggConnection) {
+  if (isMockMode()) return MOCK_ACCESS_TOKEN;
+
   const expiresAt = connection.expires_at ? new Date(connection.expires_at).getTime() : null;
   const refreshTokenEncrypted = connection.refresh_token_encrypted;
 

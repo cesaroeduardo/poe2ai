@@ -8,13 +8,15 @@ The MVP uses API-key authentication between ChatGPT and this backend:
 - Auth style: Bearer
 - Secret value: `GPT_ACTION_API_KEY`
 
-The request must also include the user's Supabase id as a query parameter:
+Connected-account requests must include the user's Supabase id as a query parameter:
 
 ```text
 ?userId=<supabase-user-id>
 ```
 
 That user id tells the backend which encrypted GGG connection to use. This is a bridge design for the first version; the code is structured so the Action can move to OAuth later.
+
+Manual analysis does not require `userId`. For users who have not connected GGG, the GPT should ask for the current scenario and call `/api/analysis/upgrade-path` with `manualContext`.
 
 ## OpenAPI Schema
 
@@ -33,6 +35,7 @@ During Vercel builds, `scripts/prepare-openapi.mjs` sets the OpenAPI `servers[0]
 - `GET /api/poe/characters/{characterId}/equipment`: character detail including equipment/inventory/passive data as returned by GGG.
 - `GET /api/poe/stashes`: returns a clear `501` until an official PoE2 stash endpoint is confirmed.
 - `POST /api/analysis/upgrade-path`: returns structured character data plus empty analysis arrays for GPT-side reasoning.
+- `POST /api/analysis/upgrade-path` also supports manual mode when no connected account is available.
 
 No endpoint returns `access_token`, `refresh_token`, encrypted token fields, or GGG credentials.
 
@@ -40,10 +43,11 @@ No endpoint returns `access_token`, `refresh_token`, encrypted token fields, or 
 
 The GPT should:
 
-1. Call `/api/poe/me` to confirm the user has connected GGG.
-2. Call `/api/poe/characters` when it needs a character list.
-3. Call `/api/poe/characters/{characterId}/equipment` or `/api/analysis/upgrade-path` before making build recommendations.
-4. Treat `/api/poe/stashes` as unavailable for PoE2 until the backend is updated.
+1. Ask whether the user wants to connect their GGG account or continue manually.
+2. If connected, call `/api/poe/me` to confirm the account and `/api/poe/characters` when it needs a character list.
+3. If not connected, ask for class, ascendancy, level, league, main skill, current content, budget, defenses, resistances, damage issues, survivability issues, and notable gear.
+4. Call `/api/analysis/upgrade-path` in connected mode or manual mode before making build recommendations.
+5. Treat `/api/poe/stashes` as unavailable for PoE2 until the backend is updated.
 
 The GPT should not ask the user for POESESSID, cookies, passwords, or OAuth tokens.
 

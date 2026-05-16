@@ -115,6 +115,7 @@ Use `public/openapi.json` in GPT Builder Actions. For the MVP bridge:
 - Authentication type: API key or bearer token
 - Value: `GPT_ACTION_API_KEY`
 - Add the user's Supabase id as the `userId` query parameter
+- If the user has not connected GGG, omit `userId` and call `/api/analysis/upgrade-path` with `manualContext`
 
 The dashboard shows the Supabase user id. This keeps the first version simple; the code is structured so this can be replaced with a full OAuth Action flow later.
 

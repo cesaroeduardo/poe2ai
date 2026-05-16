@@ -61,3 +61,25 @@ export async function requireActionAuth(request: NextRequest) {
   }
   return { context };
 }
+
+export async function requireActionApiKey(request: NextRequest) {
+  const user = await getCurrentUser();
+  if (user) {
+    return { source: "supabase" as const, userId: user.id };
+  }
+
+  const expectedApiKey = env.gptActionApiKey();
+  const authorization = request.headers.get("authorization");
+  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+
+  if (expectedApiKey && bearer === expectedApiKey) {
+    return {
+      source: "gpt-action" as const,
+      userId: request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id") ?? null
+    };
+  }
+
+  return {
+    response: NextResponse.json({ error: "Authentication required. Use the configured GPT Action bearer token." }, { status: 401 })
+  };
+}

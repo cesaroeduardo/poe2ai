@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { isMockMode, MOCK_PROFILE, MOCK_CHARACTERS, getMockCharacterEquipment } from "@/lib/ggg/mock";
 
 export type GggTokenResponse = {
   access_token: string;
@@ -135,14 +136,17 @@ export async function requestGggApi<T>(path: string, accessToken: string, init?:
 }
 
 export function getAccountProfile(accessToken: string) {
+  if (isMockMode()) return Promise.resolve(MOCK_PROFILE);
   return requestGggApi<{ profile?: GggProfile } & GggProfile>("/profile", accessToken);
 }
 
 export function getCharacters(accessToken: string) {
+  if (isMockMode()) return Promise.resolve(MOCK_CHARACTERS);
   return requestGggApi<{ characters: unknown[] }>("/character/poe2", accessToken);
 }
 
 export function getCharacterEquipment(accessToken: string, characterName: string) {
+  if (isMockMode()) return Promise.resolve(getMockCharacterEquipment(characterName));
   return requestGggApi<{ character: unknown | null }>(
     `/character/poe2/${encodeURIComponent(characterName)}`,
     accessToken

@@ -40,7 +40,8 @@
         "type": "object",
         "properties": {
           "characterId": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional when using manual mode. When userId is provided and the account is connected, this should be the GGG character name."
           },
           "budget": {
             "type": "string"
@@ -58,12 +59,75 @@
           },
           "league": {
             "type": "string"
+          },
+          "manualContext": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Manual character/scenario details supplied by the user when they have not connected a GGG account. Include class, ascendancy, level, main skill, gear, defenses, resistances, current content, pain points, and notes when known.",
+            "properties": {
+              "accountConnected": {
+                "type": "boolean"
+              },
+              "characterName": {
+                "type": "string"
+              },
+              "characterClass": {
+                "type": "string"
+              },
+              "ascendancy": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "league": {
+                "type": "string"
+              },
+              "mainSkill": {
+                "type": "string"
+              },
+              "supportGems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "weapon": {
+                "type": "string"
+              },
+              "keyItems": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "defenses": {
+                "type": "string"
+              },
+              "resistances": {
+                "type": "string"
+              },
+              "damageIssues": {
+                "type": "string"
+              },
+              "survivabilityIssues": {
+                "type": "string"
+              },
+              "currentContent": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
           }
         },
         "required": [
-          "characterId",
           "goal"
-        ]
+        ],
+        "description": "Use connected mode with userId + characterId, or manual mode with manualContext when the user has not connected a GGG account."
       },
       "UpgradePathResponse": {
         "type": "object",
@@ -98,9 +162,17 @@
             "items": {
               "type": "string"
             }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "manual"
+            ]
           }
         },
         "required": [
+          "mode",
           "character",
           "detectedProblems",
           "upgradePriorities",
@@ -323,17 +395,17 @@
       "post": {
         "operationId": "prepareUpgradePathAnalysis",
         "summary": "Prepare structured character data for GPT upgrade analysis",
-        "description": "Fetches character data and packages it with user goal/budget context so the GPT can reason about upgrade priorities.",
+        "description": "Prepares upgrade-analysis context. If userId and characterId are provided and the account is connected, the backend fetches official GGG data. If not, the endpoint accepts manualContext so the GPT can continue by asking the user for their current scenario.",
         "parameters": [
           {
             "name": "userId",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
+            "description": "Optional. Supabase user id from the dashboard. Provide it only when the user connected their GGG account; omit it for manual mode."
           }
         ],
         "requestBody": {

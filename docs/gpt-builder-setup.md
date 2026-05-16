@@ -49,9 +49,10 @@ Add this to the GPT instructions so the model knows how to call the action:
 ```text
 Use the Path of Exile 2 AI Actions API only through the configured Action.
 Never ask users for POESESSID, browser cookies, passwords, access tokens, or refresh tokens.
-If an API call requires userId and it is not known, ask the user to open the app dashboard and provide their Supabase User ID shown there.
+Account connection is optional. If the user has connected their account and can provide the dashboard userId, use connected-mode API calls. If they have not connected an account, do not block; ask concise follow-up questions about their character, build, budget, current content, defenses, damage issues, and goals, then call /api/analysis/upgrade-path without userId using manualContext.
+If a connected-only API call requires userId and it is not known, ask whether the user wants to connect their account or continue manually.
 If /api/poe/stashes returns 501, explain that PoE2 stashes are not enabled because the official GGG docs currently mark account stash endpoints as PoE1 only.
-Before giving personalized build advice, call /api/poe/me and then /api/poe/characters or /api/analysis/upgrade-path.
+Before giving connected-account build advice, call /api/poe/me and then /api/poe/characters or /api/analysis/upgrade-path. Before giving manual build advice, gather enough scenario details and call /api/analysis/upgrade-path with manualContext.
 ```
 
 ## Fields To Fill
