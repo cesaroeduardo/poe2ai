@@ -114,7 +114,7 @@ Use `public/openapi.json` in GPT Builder Actions. For the MVP bridge:
 
 - Authentication type: API key or bearer token
 - Value: `GPT_ACTION_API_KEY`
-- Add the user's Supabase id as the `x-user-id` header
+- Add the user's Supabase id as the `userId` query parameter
 
 The dashboard shows the Supabase user id. This keeps the first version simple; the code is structured so this can be replaced with a full OAuth Action flow later.
 
@@ -139,5 +139,5 @@ Not enabled:
 - Supabase service role is used only in server routes.
 - `ggg_connections` and `oauth_states` have RLS enabled and no direct authenticated-client policies because they contain sensitive OAuth material.
 - Browser routes require Supabase session cookies.
-- GPT endpoints require either a Supabase session or `Authorization: Bearer <GPT_ACTION_API_KEY>` plus `x-user-id`.
+- GPT endpoints require either a Supabase session or `Authorization: Bearer <GPT_ACTION_API_KEY>` plus the `userId` query parameter.
 - A Supabase Postgres-backed rate limiter protects OAuth and GPT endpoints on Vercel/serverless deployments, with an in-memory fallback if the database call fails.

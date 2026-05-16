@@ -20,21 +20,10 @@
       "ActionBearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Set to GPT_ACTION_API_KEY. Include x-user-id with the Supabase user id for the MVP bridge."
+        "description": "Set to GPT_ACTION_API_KEY. Pass userId as a query parameter with the Supabase user id for the MVP bridge."
       }
     },
-    "parameters": {
-      "UserIdHeader": {
-        "name": "x-user-id",
-        "in": "header",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "format": "uuid"
-        },
-        "description": "Supabase user id whose GGG connection should be used."
-      }
-    },
+    "parameters": {},
     "schemas": {
       "Error": {
         "type": "object",
@@ -192,17 +181,17 @@
       "get": {
         "operationId": "getPoeAccountSummary",
         "summary": "Get safe connected account summary",
-        "description": "Returns a safe summary of the user's connected Path of Exile account. Requires Bearer API key and x-user-id. Never returns OAuth tokens.",
+        "description": "Returns a safe summary of the user's connected Path of Exile account. Requires Bearer API key and the userId query parameter. Never returns OAuth tokens.",
         "parameters": [
           {
-            "name": "x-user-id",
-            "in": "header",
+            "name": "userId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id whose GGG connection should be used."
+            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
           }
         ],
         "responses": {
@@ -226,17 +215,17 @@
       "get": {
         "operationId": "listPoe2Characters",
         "summary": "List Path of Exile 2 characters",
-        "description": "Returns the user's Path of Exile 2 characters from the official GGG account character endpoint. Requires Bearer API key and x-user-id.",
+        "description": "Returns the user's Path of Exile 2 characters from the official GGG account character endpoint. Requires Bearer API key and the userId query parameter.",
         "parameters": [
           {
-            "name": "x-user-id",
-            "in": "header",
+            "name": "userId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id whose GGG connection should be used."
+            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
           }
         ],
         "responses": {
@@ -263,14 +252,14 @@
         "description": "Returns character detail from the official GGG PoE2 character endpoint, including equipment and build-related data when available.",
         "parameters": [
           {
-            "name": "x-user-id",
-            "in": "header",
+            "name": "userId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id whose GGG connection should be used."
+            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
           },
           {
             "name": "characterId",
@@ -306,14 +295,14 @@
         "description": "Currently returns 501 because official GGG docs mark account stash endpoints as PoE1 only. Do not use this for PoE2 recommendations unless later enabled.",
         "parameters": [
           {
-            "name": "x-user-id",
-            "in": "header",
+            "name": "userId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id whose GGG connection should be used."
+            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
           }
         ],
         "responses": {
@@ -337,14 +326,14 @@
         "description": "Fetches character data and packages it with user goal/budget context so the GPT can reason about upgrade priorities.",
         "parameters": [
           {
-            "name": "x-user-id",
-            "in": "header",
+            "name": "userId",
+            "in": "query",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             },
-            "description": "Supabase user id whose GGG connection should be used."
+            "description": "Supabase user id shown in the app dashboard. Used to select the connected GGG account for this MVP bridge."
           }
         ],
         "requestBody": {

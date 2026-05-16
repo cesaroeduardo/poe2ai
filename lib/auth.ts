@@ -40,7 +40,7 @@ export async function getActionAuthContext(request: NextRequest): Promise<AuthCo
   const expectedApiKey = env.gptActionApiKey();
   const authorization = request.headers.get("authorization");
   const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
-  const actionUserId = request.headers.get("x-user-id");
+  const actionUserId = request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id");
 
   if (expectedApiKey && bearer === expectedApiKey && actionUserId) {
     return { userId: actionUserId, source: "gpt-action" };

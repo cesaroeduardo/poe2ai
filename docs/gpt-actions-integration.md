@@ -8,10 +8,10 @@ The MVP uses API-key authentication between ChatGPT and this backend:
 - Auth style: Bearer
 - Secret value: `GPT_ACTION_API_KEY`
 
-The request must also include:
+The request must also include the user's Supabase id as a query parameter:
 
-```http
-x-user-id: <supabase-user-id>
+```text
+?userId=<supabase-user-id>
 ```
 
 That user id tells the backend which encrypted GGG connection to use. This is a bridge design for the first version; the code is structured so the Action can move to OAuth later.
@@ -49,10 +49,9 @@ The GPT should not ask the user for POESESSID, cookies, passwords, or OAuth toke
 
 ## Future OAuth Action Upgrade
 
-A later version can replace the `x-user-id` bridge with GPT Actions OAuth. That will require:
+A later version can replace the `userId` bridge with GPT Actions OAuth. That will require:
 
 - An OAuth authorization endpoint exposed by this app or Supabase.
 - Token issuance scoped to the GPT Action.
 - Mapping Action tokens to Supabase users.
 - Updating `public/openapi.json` security schemes from API key bearer auth to OAuth.
-

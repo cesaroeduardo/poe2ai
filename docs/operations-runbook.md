@@ -35,7 +35,7 @@ GPT Action flow:
 ```bash
 curl \
   -H "Authorization: Bearer $GPT_ACTION_API_KEY" \
-  -H "x-user-id: <supabase-user-id>" \
+  "https://poe2ai.vercel.app/api/poe/me?userId=<supabase-user-id>"
   https://poe2ai.vercel.app/api/poe/me
 ```
 
@@ -51,7 +51,7 @@ Check Supabase Auth Site URL and Redirect URLs. Production should use the canoni
 
 ### GPT Action gets 401
 
-Check the GPT Action auth mode is Bearer API key and the secret matches `GPT_ACTION_API_KEY`. Also confirm `x-user-id` is present.
+Check the GPT Action auth mode is Bearer API key and the secret matches `GPT_ACTION_API_KEY`. Also confirm `userId` is present.
 
 ### GPT Action gets 409
 
@@ -60,4 +60,3 @@ The Supabase user exists but has not connected GGG yet, or the connection was di
 ### Stashes return 501
 
 Expected for the MVP. GGG docs currently mark account stash endpoints as PoE1 only.
-

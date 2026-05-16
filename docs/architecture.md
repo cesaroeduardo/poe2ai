@@ -38,7 +38,7 @@ sequenceDiagram
   App->>GGG: Exchange code for tokens
   App->>GGG: Fetch /profile
   App->>Supabase: Store encrypted tokens
-  GPT->>App: Bearer GPT_ACTION_API_KEY + x-user-id
+  GPT->>App: Bearer GPT_ACTION_API_KEY + ?userId=
   App->>Supabase: Load encrypted connection
   App->>GGG: Call official account/character endpoints
   App->>GPT: Return safe JSON, never tokens
@@ -55,4 +55,3 @@ Confirmed official endpoints used by the MVP:
 - PoE2 character detail: `GET https://api.pathofexile.com/character/poe2/{name}`
 
 Stashes are intentionally not enabled for PoE2. GGG docs currently mark account stash endpoints as PoE1 only, so `/api/poe/stashes` returns `501`.
-
