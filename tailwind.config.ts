@@ -3,6 +3,11 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
+    fontFamily: {
+      sans: ["var(--font-plus-jakarta-sans)", "Arial", "Helvetica", "sans-serif"],
+      heading: ["var(--font-bricolage-grotesque)", "Arial", "Helvetica", "sans-serif"],
+      poe: ["var(--font-plus-jakarta-sans)", "Arial", "Helvetica", "sans-serif"],
+    },
     extend: {
       borderRadius: {
         lg: "var(--radius)",
@@ -25,37 +30,34 @@ const config: Config = {
         ring: "var(--ring)",
 
         poe: {
-          base:            "#0a0804",
-          raised:          "#110d0a",
-          overlay:         "#1a1410",
-          border:          "#2a1f14",
-          "border-subtle": "#1c1510",
+          base:            "#050303",
+          raised:          "#120908",
+          overlay:         "#1e0f0c",
+          border:          "#3a2118",
+          "border-subtle": "#24130f",
 
-          text:     "#f1e4c2",
-          muted:    "#9d9d9d",
-          rust:     "#837053",
-          disabled: "#4a4540",
+          text:     "#f4dfc7",
+          muted:    "#b39b8f",
+          rust:     "#8f6250",
+          disabled: "#5a4740",
 
-          gold:           "#c8a862",
-          "gold-bright":  "#e8c87a",
-          "gold-dim":     "#a88842",
-          "gold-surface": "#2a1f0a",
+          gold:           "#ff5a2e",
+          "gold-bright":  "#ffb066",
+          "gold-dim":     "#b82f1b",
+          "gold-surface": "#30110b",
 
-          crimson:           "#8b1a1a",
-          "crimson-bright":  "#c0392b",
-          "crimson-surface": "#1a0808",
+          crimson:           "#9f1f14",
+          "crimson-bright":  "#ff3d22",
+          "crimson-surface": "#2a0806",
 
-          teal:           "#0f766e",
-          "teal-surface": "#0a1a18",
+          teal:           "#d67839",
+          "teal-surface": "#2a1408",
         },
         // Legacy aliases — kept during migration
-        ink:     "#0a0804",
-        ember:   "#c8a862",
-        steel:   "#9d9d9d",
-        verdant: "#0f766e",
-      },
-      fontFamily: {
-        poe: ["FontinRegular", "Verdana", "Arial", "Helvetica", "sans-serif"],
+        ink:     "#050303",
+        ember:   "#ff5a2e",
+        steel:   "#b39b8f",
+        verdant: "#d67839",
       },
       letterSpacing: {
         "poe-wide":   "0.08em",
@@ -64,9 +66,9 @@ const config: Config = {
       },
       boxShadow: {
         "poe-sm":   "0 1px 3px rgba(0,0,0,0.6)",
-        "poe-md":   "0 4px 12px rgba(0,0,0,0.7), 0 0 0 1px rgba(200,168,98,0.06)",
-        "poe-lg":   "0 8px 32px rgba(0,0,0,0.8), 0 0 0 1px rgba(200,168,98,0.08)",
-        "poe-gold": "0 0 24px rgba(200,168,98,0.15)",
+        "poe-md":   "0 4px 12px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,90,46,0.08)",
+        "poe-lg":   "0 8px 32px rgba(0,0,0,0.82), 0 0 0 1px rgba(255,90,46,0.1)",
+        "poe-gold": "0 0 24px rgba(255,90,46,0.2)",
       },
     },
   },

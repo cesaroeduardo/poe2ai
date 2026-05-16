@@ -1,75 +1,55 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MessageSquare } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-const EXAMPLE_QUESTIONS = [
-  "Qual o próximo passo para evoluir minha build?",
-  "Quais itens devo priorizar para meu Monk?",
-  "Onde farmar Chaos Orbs com eficiência?",
-  "Meu personagem aguenta mapas T15?",
-  "Qual a melhor árvore de passivas para dano de fogo?",
-  "Como melhorar minha defesa sem perder DPS?",
-];
-
-const STEPS = [
-  {
-    number: "01",
-    title: "Conecte sua conta",
-    body: "Autorize o acesso à sua conta Path of Exile 2 com um clique. Seus dados ficam seguros.",
-  },
-  {
-    number: "02",
-    title: "Abra o ChatGPT",
-    body: "Acesse o assistente PoE2 AI direto no ChatGPT. Já configurado com seus personagens e itens.",
-  },
-  {
-    number: "03",
-    title: "Pergunte qualquer coisa",
-    body: "Build, farm, itens, passivas — o AI responde com base no seu personagem real.",
-  },
-];
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
+import { SiteLogo } from "@/components/site-logo";
+import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
+  const locale = await getLocale();
+  const dictionary = await getDictionary(locale);
+  const { common, home } = dictionary;
 
   return (
-    <main className="min-h-screen bg-poe-base text-poe-text overflow-x-hidden">
-
-      {/* Nav */}
+    <main className="min-h-screen overflow-x-hidden bg-poe-base text-poe-text">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
-        <span className="text-sm font-semibold uppercase tracking-poe-widest text-poe-gold">
-          PoE2 AI
-        </span>
-        <div className="flex items-center gap-3">
+        <SiteLogo />
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <LanguageSwitcher locale={locale} label={common.language} />
           <Button asChild variant="ghost" size="sm">
-            <a href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai" target="_blank" rel="noopener noreferrer">
-              Abrir no ChatGPT
+            <a
+              href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {common.openInChatGPT}
               <ExternalLink className="ml-1 h-3 w-3" aria-hidden="true" />
             </a>
           </Button>
           <Button asChild variant="ghost" size="sm">
             <Link href={user ? "/dashboard" : "/login"}>
-              {user ? "Dashboard" : "Sign in"}
+              {user ? common.dashboard : common.signIn}
             </Link>
           </Button>
         </div>
       </nav>
 
-      {/* Hero */}
       <section className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pb-12 pt-8 md:grid-cols-[1fr_480px] md:gap-0 md:pt-4">
-
-        {/* Left */}
         <div className="relative z-10">
-          <Badge variant="gold" className="mb-6">Path of Exile 2 + ChatGPT</Badge>
+          <Badge variant="gold" className="mb-6">
+            {home.badge}
+          </Badge>
           <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-poe-text md:text-6xl lg:text-7xl">
-            Seu guia de<br />
-            <span className="text-poe-gold">build pessoal</span>
+            {home.headlinePrefix}
+            <br />
+            <span className="text-poe-gold">{home.headlineHighlight}</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-8 text-poe-muted">
-            Conecte sua conta PoE2 e pergunte ao AI sobre builds, itens e farm — respostas baseadas no seu personagem real.
+            {home.heroBody}
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild variant="primary">
@@ -78,66 +58,55 @@ export default async function HomePage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Abrir no ChatGPT
+                {common.openInChatGPT}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
             <Button asChild variant="ghost">
               <Link href={user ? "/dashboard" : "/login"}>
-                {user ? "Meu dashboard" : "Conectar conta"}
+                {user ? common.myDashboard : common.connectAccount}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>
         </div>
 
-        {/* Right — character image */}
         <div className="relative flex items-end justify-center md:justify-end">
           <div
             className="pointer-events-none absolute inset-0 -top-20"
             aria-hidden="true"
             style={{
               background:
-                "radial-gradient(ellipse 60% 80% at 50% 60%, rgba(200,168,98,0.18) 0%, rgba(200,168,98,0.06) 40%, transparent 70%)",
+                "radial-gradient(ellipse 60% 80% at 50% 60%, rgba(255,90,46,0.22) 0%, rgba(159,31,20,0.1) 42%, transparent 72%)",
             }}
           />
           <div
             className="pointer-events-none absolute bottom-0 left-1/2 h-32 w-4/5 -translate-x-1/2"
             aria-hidden="true"
             style={{
-              background: "radial-gradient(ellipse at center, rgba(200,168,98,0.12) 0%, transparent 70%)",
+              background: "radial-gradient(ellipse at center, rgba(255,61,34,0.16) 0%, transparent 70%)",
               filter: "blur(12px)",
             }}
           />
-          <div className="relative h-[480px] w-[380px] md:h-[560px] md:w-[440px]">
-            <Image
-              src="/images/hero-character.webp"
-              alt="Path of Exile 2 character"
-              fill
-              priority
-              className="object-contain object-bottom drop-shadow-[0_0_40px_rgba(200,168,98,0.25)]"
-            />
-          </div>
+          <HeroCoin3DClient className="relative h-[380px] w-[340px] md:h-[560px] md:w-[440px]" />
         </div>
       </section>
 
-      {/* Divider */}
       <div className="mx-auto max-w-6xl px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      {/* Example questions */}
       <section className="mx-auto w-full max-w-6xl px-6 py-16">
         <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-          O que você pode perguntar
+          {home.questionEyebrow}
         </p>
         <h2 className="mb-10 text-2xl font-bold text-poe-text">
-          Perguntas reais, respostas do seu personagem
+          {home.questionTitle}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {EXAMPLE_QUESTIONS.map((q) => (
+          {home.exampleQuestions.map((question) => (
             <a
-              key={q}
+              key={question}
               href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
               target="_blank"
               rel="noopener noreferrer"
@@ -147,33 +116,29 @@ export default async function HomePage() {
                 className="mt-0.5 h-4 w-4 shrink-0 text-poe-gold opacity-60 transition-opacity group-hover:opacity-100"
                 aria-hidden="true"
               />
-              <span className="text-sm leading-6 text-poe-muted group-hover:text-poe-text transition-colors">
-                &ldquo;{q}&rdquo;
+              <span className="text-sm leading-6 text-poe-muted transition-colors group-hover:text-poe-text">
+                &ldquo;{question}&rdquo;
               </span>
             </a>
           ))}
         </div>
       </section>
 
-      {/* Divider */}
       <div className="mx-auto max-w-6xl px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      {/* How it works */}
       <section className="mx-auto w-full max-w-6xl px-6 py-16">
         <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-          Como funciona
+          {home.stepEyebrow}
         </p>
-        <h2 className="mb-10 text-2xl font-bold text-poe-text">
-          Em 3 passos
-        </h2>
+        <h2 className="mb-10 text-2xl font-bold text-poe-text">{home.stepTitle}</h2>
         <div className="grid gap-6 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
+          {home.steps.map((step, index) => (
             <div key={step.number} className="flex gap-5">
               <div className="flex flex-col items-center">
                 <span className="text-2xl font-bold text-poe-gold opacity-40">{step.number}</span>
-                {i < STEPS.length - 1 && (
+                {index < home.steps.length - 1 && (
                   <div className="mt-2 w-px flex-1 bg-poe-border" />
                 )}
               </div>
@@ -186,25 +151,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* CTA strip */}
       <section className="mx-auto w-full max-w-6xl px-6 pb-16">
         <div className="relative overflow-hidden rounded-md border border-poe-border bg-poe-raised p-8 text-center shadow-poe-md">
           <div
             className="pointer-events-none absolute inset-0"
             aria-hidden="true"
             style={{
-              background: "radial-gradient(ellipse at 50% 0%, rgba(200,168,98,0.08) 0%, transparent 60%)",
+              background: "radial-gradient(ellipse at 50% 0%, rgba(255,90,46,0.12) 0%, rgba(159,31,20,0.06) 36%, transparent 64%)",
             }}
           />
           <p className="relative mb-2 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-            Pronto para jogar melhor?
+            {home.ctaEyebrow}
           </p>
           <h2 className="relative mb-2 text-2xl font-bold text-poe-text">
-            Conecte e pergunte agora
+            {home.ctaTitle}
           </h2>
-          <p className="relative mb-6 text-sm text-poe-muted">
-            Conecte sua conta uma vez. O AI cuida do resto.
-          </p>
+          <p className="relative mb-6 text-sm text-poe-muted">{home.ctaBody}</p>
           <div className="relative flex flex-wrap justify-center gap-3">
             <Button asChild variant="primary">
               <a
@@ -212,24 +174,27 @@ export default async function HomePage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Abrir no ChatGPT
+                {common.openInChatGPT}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
             <Button asChild variant="ghost">
               <Link href={user ? "/dashboard" : "/login"}>
-                {user ? "Meu dashboard" : "Conectar conta"}
+                {user ? common.myDashboard : common.connectAccount}
               </Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="mx-auto w-full max-w-6xl px-6 pb-8">
-        <p className="text-xs leading-5 text-poe-rust">
-          Não afiliado à Grinding Gear Games. Path of Exile 2 é marca registrada da GGG.
-        </p>
+        <p className="text-xs leading-5 text-poe-rust">{home.footer}</p>
+        <Link
+          href="/privacy"
+          className="mt-3 inline-flex text-xs font-semibold uppercase tracking-poe-wider text-poe-gold transition-colors hover:text-poe-gold-bright"
+        >
+          {home.privacyLink}
+        </Link>
       </footer>
     </main>
   );

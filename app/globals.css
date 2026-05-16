@@ -2,52 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: FontinRegular;
-  src: url("/fonts/FontinRegular.woff2") format("woff2"),
-       url("/fonts/FontinRegular.woff") format("woff");
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
 
   /* shadcn CSS variable layer — mapped to poe-* tokens */
-  --background: #0a0804;
-  --foreground: #f1e4c2;
+  --background: #050303;
+  --foreground: #f4dfc7;
 
-  --card: #110d0a;
-  --card-foreground: #f1e4c2;
+  --card: #120908;
+  --card-foreground: #f4dfc7;
 
-  --popover: #1a1410;
-  --popover-foreground: #f1e4c2;
+  --popover: #1e0f0c;
+  --popover-foreground: #f4dfc7;
 
-  --primary: #c8a862;
-  --primary-foreground: #0a0804;
+  --primary: #ff5a2e;
+  --primary-foreground: #050303;
 
-  --secondary: #2a1f14;
-  --secondary-foreground: #f1e4c2;
+  --secondary: #3a2118;
+  --secondary-foreground: #f4dfc7;
 
-  --muted: #110d0a;
-  --muted-foreground: #9d9d9d;
+  --muted: #120908;
+  --muted-foreground: #b39b8f;
 
-  --accent: #2a1f0a;
-  --accent-foreground: #c8a862;
+  --accent: #30110b;
+  --accent-foreground: #ff5a2e;
 
-  --destructive: #8b1a1a;
-  --destructive-foreground: #f1e4c2;
+  --destructive: #9f1f14;
+  --destructive-foreground: #f4dfc7;
 
-  --border: #2a1f14;
-  --input: #2a1f14;
-  --ring: #c8a862;
+  --border: #3a2118;
+  --input: #3a2118;
+  --ring: #ff5a2e;
 
   --radius: 4px;
 }
 
 body {
-  background: #0a0804;
-  color: #f1e4c2;
-  font-family: FontinRegular, Verdana, Arial, Helvetica, sans-serif;
+  background: #050303;
+  color: #f4dfc7;
+  font-family: var(--font-plus-jakarta-sans), Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-bricolage-grotesque), Arial, Helvetica, sans-serif;
 }
 
 button,

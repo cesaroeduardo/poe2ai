@@ -17,7 +17,6 @@ const buttonVariants = cva(
           "border border-poe-border bg-transparent text-poe-text hover:border-poe-gold hover:text-poe-gold",
         danger:
           "bg-poe-crimson text-poe-text hover:bg-poe-crimson-bright",
-        // shadcn compat aliases
         default:
           "bg-poe-gold text-poe-base hover:bg-poe-gold-bright active:bg-poe-gold-dim",
         destructive:
@@ -48,10 +47,11 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
+  loadingLabel?: string;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading, disabled, children, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading, loadingLabel = "Working...", disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
@@ -67,7 +67,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
               className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
               aria-hidden="true"
             />
-            Working…
+            {loadingLabel}
           </>
         ) : (
           children

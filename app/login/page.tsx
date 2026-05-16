@@ -4,24 +4,30 @@ import { getCurrentUser } from "@/lib/auth";
 import { isMockMode } from "@/lib/ggg/mock";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteLogo } from "@/components/site-logo";
+import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
   if (user) redirect("/dashboard");
 
   const mockMode = isMockMode();
+  const locale = await getLocale();
+  const dictionary = await getDictionary(locale);
 
   return (
     <main className="flex min-h-screen items-center justify-center px-6 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-6">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-            Path of Exile 2 AI
-          </p>
-          <h1 className="text-3xl font-bold text-poe-text">Sign in</h1>
-          <p className="mt-2 text-sm leading-6 text-poe-muted">
-            Connect your account to access the dashboard and start the GGG OAuth flow.
-          </p>
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <SiteLogo className="mb-4" />
+            <h1 className="text-3xl font-bold text-poe-text">{dictionary.login.title}</h1>
+            <p className="mt-2 text-sm leading-6 text-poe-muted">
+              {dictionary.login.body}
+            </p>
+          </div>
+          <LanguageSwitcher locale={locale} label={dictionary.common.language} />
         </div>
 
         <Card>
@@ -29,15 +35,15 @@ export default async function LoginPage() {
             <div className="space-y-4">
               <form method="POST" action="/api/auth/mock">
                 <Button type="submit" variant="primary" className="w-full">
-                  Sign in as MockExile
+                  {dictionary.login.mockSignIn}
                 </Button>
               </form>
               <p className="text-center text-xs text-poe-rust">
-                Mock mode active — no Supabase required
+                {dictionary.login.mockMode}
               </p>
             </div>
           ) : (
-            <AuthForm />
+            <AuthForm dictionary={dictionary} />
           )}
         </Card>
       </div>

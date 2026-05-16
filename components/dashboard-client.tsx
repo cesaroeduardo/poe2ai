@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LogOut, Plug, RefreshCw, Unplug } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import type { Dictionary } from "@/lib/i18n";
 
 type Status = {
   connected: boolean;
@@ -19,22 +20,30 @@ type Status = {
 
 type Character = Record<string, unknown>;
 
-export function DashboardClient({ email, mockMode }: { email: string; mockMode: boolean }) {
+export function DashboardClient({
+  email,
+  mockMode,
+  dictionary,
+}: {
+  email: string;
+  mockMode: boolean;
+  dictionary: Dictionary;
+}) {
   const [status, setStatus] = useState<Status | null>(null);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [message, setMessage] = useState<{ text: string; type: "error" | "info" } | null>(null);
   const [loading, setLoading] = useState(true);
 
   const connectionBadge = useMemo(() => {
-    if (!status) return <Badge>Checking…</Badge>;
+    if (!status) return <Badge>{dictionary.dashboard.checking}</Badge>;
     return status.connected ? (
-      <Badge variant="success">Connected</Badge>
+      <Badge variant="success">{dictionary.dashboard.connected}</Badge>
     ) : (
-      <Badge variant="default">Disconnected</Badge>
+      <Badge variant="default">{dictionary.dashboard.disconnected}</Badge>
     );
-  }, [status]);
+  }, [dictionary, status]);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setMessage(null);
 
@@ -47,26 +56,28 @@ export function DashboardClient({ email, mockMode }: { email: string; mockMode: 
       const payload = await charRes.json();
       setCharacters(Array.isArray(payload.characters) ? payload.characters : []);
       if (!charRes.ok) {
-        setMessage({ text: payload.error ?? "Unable to load characters.", type: "error" });
+        setMessage({ text: payload.error ?? dictionary.dashboard.unableToLoadCharacters, type: "error" });
       }
     } else {
       setCharacters([]);
     }
 
     setLoading(false);
-  }
+  }, [dictionary]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function disconnect() {
     setMessage(null);
     const res = await fetch("/api/auth/ggg/disconnect", { method: "POST" });
     const payload = await res.json();
     if (!res.ok) {
-      setMessage({ text: payload.error ?? "Unable to disconnect.", type: "error" });
+      setMessage({ text: payload.error ?? dictionary.dashboard.unableToDisconnect, type: "error" });
       return;
     }
-    setMessage({ text: "GGG account disconnected.", type: "info" });
+    setMessage({ text: dictionary.dashboard.disconnectedMessage, type: "info" });
     await load();
   }
 
@@ -83,28 +94,27 @@ export function DashboardClient({ email, mockMode }: { email: string; mockMode: 
 
   return (
     <div className="grid gap-5">
-
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <p className="text-sm text-poe-muted">{email}</p>
             <div className="mt-2 flex items-center gap-3">
-              <h2 className="text-2xl font-bold text-poe-text">GGG Connection</h2>
+              <h2 className="text-2xl font-bold text-poe-text">{dictionary.dashboard.gggConnection}</h2>
               {connectionBadge}
             </div>
             {status?.account && (
               <dl className="mt-4 grid gap-1 text-sm text-poe-muted">
                 <div className="flex gap-2">
-                  <dt className="text-poe-rust">Account</dt>
-                  <dd className="text-poe-text">{status.account.name ?? "Unknown"}</dd>
+                  <dt className="text-poe-rust">{dictionary.dashboard.account}</dt>
+                  <dd className="text-poe-text">{status.account.name ?? dictionary.common.unknown}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="text-poe-rust">GGG ID</dt>
-                  <dd className="font-mono text-xs text-poe-text">{status.account.id ?? "Unknown"}</dd>
+                  <dt className="text-poe-rust">{dictionary.dashboard.gggId}</dt>
+                  <dd className="font-mono text-xs text-poe-text">{status.account.id ?? dictionary.common.unknown}</dd>
                 </div>
                 <div className="flex gap-2">
-                  <dt className="text-poe-rust">Scopes</dt>
-                  <dd className="text-poe-text">{status.account.scopes?.join(", ") || "Unknown"}</dd>
+                  <dt className="text-poe-rust">{dictionary.dashboard.scopes}</dt>
+                  <dd className="text-poe-text">{status.account.scopes?.join(", ") || dictionary.common.unknown}</dd>
                 </div>
               </dl>
             )}
@@ -114,20 +124,20 @@ export function DashboardClient({ email, mockMode }: { email: string; mockMode: 
             <Button asChild variant="primary" size="sm">
               <a href="/api/auth/ggg/start">
                 <Plug className="h-3.5 w-3.5" aria-hidden="true" />
-                Connect GGG
+                {dictionary.dashboard.connectGgg}
               </a>
             </Button>
             <Button variant="ghost" size="sm" onClick={disconnect}>
               <Unplug className="h-3.5 w-3.5" aria-hidden="true" />
-              Disconnect
+              {dictionary.dashboard.disconnect}
             </Button>
-            <Button variant="ghost" size="sm" onClick={load} aria-label="Refresh status">
+            <Button variant="ghost" size="sm" onClick={load} aria-label={dictionary.dashboard.refreshStatus}>
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Refresh
+              {dictionary.dashboard.refresh}
             </Button>
             <Button variant="ghost" size="sm" onClick={signOut}>
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign out
+              {dictionary.common.signOut}
             </Button>
           </div>
         </div>
@@ -149,8 +159,8 @@ export function DashboardClient({ email, mockMode }: { email: string; mockMode: 
 
       <Card>
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-poe-text">Characters</h2>
-          {loading && <span className="text-xs text-poe-muted">Loading…</span>}
+          <h2 className="text-xl font-bold text-poe-text">{dictionary.dashboard.characters}</h2>
+          {loading && <span className="text-xs text-poe-muted">{dictionary.common.loading}</span>}
         </div>
 
         {characters.length > 0 ? (
@@ -161,26 +171,24 @@ export function DashboardClient({ email, mockMode }: { email: string; mockMode: 
                 className="rounded border border-poe-border bg-poe-overlay p-4 transition-colors hover:border-poe-gold/30"
               >
                 <h3 className="font-semibold text-poe-text">
-                  {String(character.name ?? "Unnamed character")}
+                  {String(character.name ?? dictionary.dashboard.unnamedCharacter)}
                 </h3>
                 <p className="mt-2 text-sm text-poe-muted">
-                  {String(character.class ?? "Unknown class")} · Lv {String(character.level ?? "?")}
+                  {String(character.class ?? dictionary.dashboard.unknownClass)} - {dictionary.dashboard.level}{" "}
+                  {String(character.level ?? "?")}
                 </p>
                 <p className="mt-1">
-                  <Badge variant="default">{String(character.league ?? "Unknown league")}</Badge>
+                  <Badge variant="default">{String(character.league ?? dictionary.dashboard.unknownLeague)}</Badge>
                 </p>
               </div>
             ))}
           </div>
         ) : (
           <p className="text-sm leading-6 text-poe-muted">
-            {status?.connected
-              ? "No characters returned by the GGG API yet."
-              : "Connect your GGG account to list characters."}
+            {status?.connected ? dictionary.dashboard.noCharacters : dictionary.dashboard.connectToList}
           </p>
         )}
       </Card>
-
     </div>
   );
 }

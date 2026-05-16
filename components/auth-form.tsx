@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Dictionary } from "@/lib/i18n";
 
-export function AuthForm() {
+export function AuthForm({ dictionary }: { dictionary: Dictionary }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,7 +36,7 @@ export function AuthForm() {
     }
 
     if (mode === "sign-up" && !result.data.session) {
-      setInfo("Check your email to confirm your account, then sign in.");
+      setInfo(dictionary.auth.confirmEmail);
       return;
     }
 
@@ -47,7 +48,7 @@ export function AuthForm() {
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-1.5">
         <label htmlFor="email" className="text-sm font-medium text-poe-text">
-          Email <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
+          {dictionary.auth.email} <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
         </label>
         <Input
           id="email"
@@ -60,7 +61,7 @@ export function AuthForm() {
       </div>
       <div className="space-y-1.5">
         <label htmlFor="password" className="text-sm font-medium text-poe-text">
-          Password <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
+          {dictionary.auth.password} <span className="text-poe-crimson-bright" aria-hidden="true">*</span>
         </label>
         <Input
           id="password"
@@ -85,8 +86,8 @@ export function AuthForm() {
       )}
 
       <div className="space-y-2 pt-1">
-        <Button type="submit" loading={loading} className="w-full">
-          {mode === "sign-in" ? "Sign in" : "Create account"}
+        <Button type="submit" loading={loading} loadingLabel={dictionary.common.working} className="w-full">
+          {mode === "sign-in" ? dictionary.common.signIn : dictionary.auth.createAccount}
         </Button>
         <Button
           type="button"
@@ -94,7 +95,7 @@ export function AuthForm() {
           className="w-full"
           onClick={() => { setMode(mode === "sign-in" ? "sign-up" : "sign-in"); setError(null); setInfo(null); }}
         >
-          {mode === "sign-in" ? "Create a new account" : "I already have an account"}
+          {mode === "sign-in" ? dictionary.auth.createNewAccount : dictionary.auth.alreadyHaveAccount}
         </Button>
       </div>
     </form>
