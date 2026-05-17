@@ -18,14 +18,37 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export async function generateMetadata(): Promise<Metadata> {
   const dictionary = await getDictionary();
+  const { title, description } = dictionary.metadata;
 
   return {
-    title: dictionary.metadata.title,
-    description: dictionary.metadata.description,
+    metadataBase: new URL("https://poe2ai.vercel.app"),
+    title,
+    description,
     icons: {
       icon: "/images/favicon.png",
       shortcut: "/images/favicon.png",
       apple: "/images/favicon.png",
+    },
+    openGraph: {
+      title,
+      description,
+      url: "https://poe2ai.vercel.app",
+      siteName: "PoE2 AI",
+      images: [
+        {
+          url: "/images/coin/coin-color.png",
+          width: 1200,
+          height: 630,
+          alt: "PoE2 AI — Path of Exile 2 AI Build Assistant",
+        },
+      ],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/images/coin/coin-color.png"],
     },
   };
 }

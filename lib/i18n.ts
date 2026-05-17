@@ -31,8 +31,9 @@ export const dictionaries = {
       unknown: "Unknown",
     },
     metadata: {
-      title: "Path of Exile 2 AI",
-      description: "OAuth bridge for personalized Path of Exile 2 analysis.",
+      title: "PoE2 AI — Ask AI About Your Path of Exile 2 Build",
+      description:
+        "Connect your PoE2 account and get AI-powered build advice, item analysis, and farming tips based on your real characters.",
     },
     home: {
       badge: "Path of Exile 2 + ChatGPT",
@@ -188,8 +189,9 @@ export const dictionaries = {
       unknown: "Desconhecido",
     },
     metadata: {
-      title: "Path of Exile 2 AI",
-      description: "Ponte OAuth para analises personalizadas de Path of Exile 2.",
+      title: "PoE2 AI — Pergunte à IA Sobre Sua Build de Path of Exile 2",
+      description:
+        "Conecte sua conta PoE2 e receba conselhos de build, análise de itens e dicas de farm baseadas nos seus personagens reais.",
     },
     home: {
       badge: "Path of Exile 2 + ChatGPT",
@@ -345,8 +347,9 @@ export const dictionaries = {
       unknown: "Desconocido",
     },
     metadata: {
-      title: "Path of Exile 2 AI",
-      description: "Puente OAuth para analisis personalizado de Path of Exile 2.",
+      title: "PoE2 AI — Pregunta a la IA Sobre Tu Build de Path of Exile 2",
+      description:
+        "Conecta tu cuenta de PoE2 y obtén consejos de build, análisis de objetos y tips de farmeo basados en tus personajes reales.",
     },
     home: {
       badge: "Path of Exile 2 + ChatGPT",
@@ -502,8 +505,9 @@ export const dictionaries = {
       unknown: "Inconnu",
     },
     metadata: {
-      title: "Path of Exile 2 AI",
-      description: "Passerelle OAuth pour une analyse personnalisee de Path of Exile 2.",
+      title: "PoE2 AI — Demandez à l'IA Votre Build Path of Exile 2",
+      description:
+        "Connectez votre compte PoE2 et obtenez des conseils de build, analyses d'objets et astuces de farm basés sur vos vrais personnages.",
     },
     home: {
       badge: "Path of Exile 2 + ChatGPT",
