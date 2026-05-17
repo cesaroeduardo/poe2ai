@@ -16,11 +16,14 @@ type HeroCoin3DProps = {
   cameraPosition?: [number, number, number];
 };
 
-const COIN_RADIUS = 1.28;
-const COIN_THICKNESS = 0.18;
-const FACE_SEGMENTS = 112;
-const FACE_RINGS = 36;
-const TAU = Math.PI * 2;
+const COIN_RADIUS = .85;
+const COIN_THICKNESS = 0.1;
+const FACE_SEGMENTS = 192;
+const FACE_RINGS = 192;
+const BASE_ROTATION_X = -0.04;
+const BASE_ROTATION_Y = -0.18;
+const MAX_INTERACTION_ROTATION = THREE.MathUtils.degToRad(10);
+const IDLE_ROTATION_RANGE = THREE.MathUtils.degToRad(2.5);
 
 function createCoinFaceGeometry(radius: number, segments: number, rings: number) {
   const positions: number[] = [];
@@ -95,8 +98,7 @@ function CoinScene({
   rotationSpeed,
 }: CoinSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const spinRef = useRef(-0.34);
-  const targetRotation = useRef({ x: -0.1, y: -0.34 });
+  const targetRotation = useRef({ x: BASE_ROTATION_X, y: BASE_ROTATION_Y });
   const reducedMotion = useReducedMotion();
   const viewport = useThree((state) => state.viewport);
   const [colorMap, displacementMap, normalMap] = useTexture([
@@ -126,23 +128,17 @@ function CoinScene({
 
   useEffect(() => () => faceGeometry.dispose(), [faceGeometry]);
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (!groupRef.current) {
       return;
     }
 
-    const safeDelta = Math.min(delta, 1 / 30);
-    const pointerX = -state.pointer.y * 0.1;
-    const pointerY = state.pointer.x * 0.22;
+    const pointerX = THREE.MathUtils.clamp(-state.pointer.y * 0.1, -MAX_INTERACTION_ROTATION * 0.35, MAX_INTERACTION_ROTATION * 0.35);
+    const pointerY = THREE.MathUtils.clamp(state.pointer.x * MAX_INTERACTION_ROTATION, -MAX_INTERACTION_ROTATION, MAX_INTERACTION_ROTATION);
+    const idleRotation = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * rotationSpeed) * IDLE_ROTATION_RANGE;
 
-    spinRef.current += reducedMotion ? 0 : rotationSpeed * safeDelta;
-    if (spinRef.current > TAU || spinRef.current < -TAU) {
-      spinRef.current = THREE.MathUtils.euclideanModulo(spinRef.current, TAU);
-      groupRef.current.rotation.y = THREE.MathUtils.euclideanModulo(groupRef.current.rotation.y, TAU);
-    }
-
-    targetRotation.current.x = reducedMotion ? -0.08 : -0.1 + pointerX;
-    targetRotation.current.y = reducedMotion ? -0.28 : spinRef.current + pointerY;
+    targetRotation.current.x = reducedMotion ? BASE_ROTATION_X : BASE_ROTATION_X + pointerX;
+    targetRotation.current.y = BASE_ROTATION_Y + pointerY + idleRotation;
 
     groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotation.current.x, 0.045);
     groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotation.current.y, 0.04);
@@ -152,7 +148,7 @@ function CoinScene({
   const scale = viewport.width < 4.5 ? 0.86 : 1;
 
   return (
-    <group ref={groupRef} scale={scale} rotation={[-0.1, -0.34, 0]}>
+    <group ref={groupRef} scale={scale} rotation={[BASE_ROTATION_X, BASE_ROTATION_Y, 0]}>
       <mesh position={[0, 0, COIN_THICKNESS / 2 + 0.012]} geometry={faceGeometry}>
         <meshStandardMaterial
           map={colorMap}
@@ -169,7 +165,7 @@ function CoinScene({
         />
       </mesh>
 
-      <mesh rotation={[0, 0, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[COIN_RADIUS, COIN_RADIUS, COIN_THICKNESS, 112, 1, true]} />
         <meshStandardMaterial color="#3c2218" metalness={0.92} roughness={0.48} />
       </mesh>

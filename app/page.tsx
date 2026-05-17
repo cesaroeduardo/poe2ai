@@ -38,7 +38,19 @@ export default async function HomePage() {
         </div>
       </nav>
 
-      <section className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pb-12 pt-8 md:grid-cols-[1fr_480px] md:gap-0 md:pt-4">
+      <section className="relative mx-auto grid min-h-[560px] w-full max-w-6xl grid-cols-1 items-center overflow-visible px-6 pb-12 pt-8 md:min-h-[620px] md:grid-cols-[minmax(0,1fr)_420px] md:pt-4">
+        <div className="pointer-events-none absolute inset-y-[-120px] right-[-260px] z-0 h-[760px] w-[760px] opacity-95 sm:right-[-180px] md:right-[-160px] md:h-[900px] md:w-[900px] lg:right-[-220px] lg:h-[980px] lg:w-[980px]">
+          <div
+            className="absolute inset-0"
+            aria-hidden="true"
+            style={{
+              background:
+                "radial-gradient(ellipse 58% 60% at 52% 50%, rgba(255,90,46,0.18) 0%, rgba(159,31,20,0.08) 42%, transparent 72%)",
+            }}
+          />
+          <HeroCoin3DClient className="absolute inset-0" />
+        </div>
+
         <div className="relative z-10">
           <Badge variant="gold" className="mb-6">
             {home.badge}
@@ -71,9 +83,9 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="relative flex items-end justify-center md:justify-end">
+        <div className="pointer-events-none relative z-0 hidden md:block">
           <div
-            className="pointer-events-none absolute inset-0 -top-20"
+            className="absolute inset-0 -top-20"
             aria-hidden="true"
             style={{
               background:
@@ -81,14 +93,13 @@ export default async function HomePage() {
             }}
           />
           <div
-            className="pointer-events-none absolute bottom-0 left-1/2 h-32 w-4/5 -translate-x-1/2"
+            className="absolute bottom-0 left-1/2 h-32 w-4/5 -translate-x-1/2"
             aria-hidden="true"
             style={{
               background: "radial-gradient(ellipse at center, rgba(255,61,34,0.16) 0%, transparent 70%)",
               filter: "blur(12px)",
             }}
           />
-          <HeroCoin3DClient className="relative h-[380px] w-[340px] md:h-[560px] md:w-[440px]" />
         </div>
       </section>
 
