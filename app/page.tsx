@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink, MessageSquare } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
 import { LiveDemoSection } from "@/components/LiveDemoSection";
 import { SiteLogo } from "@/components/site-logo";
+import { QuestionCard } from "@/components/QuestionCard";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function HomePage() {
@@ -117,21 +118,7 @@ export default async function HomePage() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {home.exampleQuestions.map((question) => (
-            <a
-              key={question}
-              href={`https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai?prompt=${encodeURIComponent(question)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-start gap-3 rounded-md border border-poe-border bg-poe-raised p-4 shadow-poe-md transition-colors duration-200 hover:border-poe-gold/40 hover:bg-poe-overlay"
-            >
-              <MessageSquare
-                className="mt-0.5 h-4 w-4 shrink-0 text-poe-gold opacity-60 transition-opacity group-hover:opacity-100"
-                aria-hidden="true"
-              />
-              <span className="text-sm leading-6 text-poe-muted transition-colors group-hover:text-poe-text">
-                &ldquo;{question}&rdquo;
-              </span>
-            </a>
+            <QuestionCard key={question} question={question} />
           ))}
         </div>
       </section>
