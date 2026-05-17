@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
+import { LiveDemoSection } from "@/components/LiveDemoSection";
 import { SiteLogo } from "@/components/site-logo";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 
@@ -118,7 +119,7 @@ export default async function HomePage() {
           {home.exampleQuestions.map((question) => (
             <a
               key={question}
-              href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
+              href={`https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai?prompt=${encodeURIComponent(question)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-start gap-3 rounded-md border border-poe-border bg-poe-raised p-4 shadow-poe-md transition-colors duration-200 hover:border-poe-gold/40 hover:bg-poe-overlay"
@@ -139,6 +140,21 @@ export default async function HomePage() {
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
+      <LiveDemoSection
+        eyebrow={home.demoEyebrow}
+        title={home.demoTitle}
+        userLabel={home.demoUserLabel}
+        aiLabel={home.demoAiLabel}
+        userMessage={home.demoUserMessage}
+        aiMessage={home.demoAiMessage}
+        userMessage2={home.demoUserMessage2}
+        aiMessage2={home.demoAiMessage2}
+      />
+
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
+      </div>
+
       <section className="mx-auto w-full max-w-6xl px-6 py-16">
         <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
           {home.stepEyebrow}
@@ -149,9 +165,7 @@ export default async function HomePage() {
             <div key={step.number} className="flex gap-5">
               <div className="flex flex-col items-center">
                 <span className="text-2xl font-bold text-poe-gold opacity-40">{step.number}</span>
-                {index < home.steps.length - 1 && (
-                  <div className="mt-2 w-px flex-1 bg-poe-border" />
-                )}
+                <div className="mt-2 w-px flex-1 bg-poe-border" />
               </div>
               <div className="pb-6">
                 <h3 className="mb-2 text-base font-semibold text-poe-text">{step.title}</h3>
@@ -198,14 +212,36 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <footer className="mx-auto w-full max-w-6xl px-6 pb-8">
-        <p className="text-xs leading-5 text-poe-rust">{home.footer}</p>
-        <Link
-          href="/privacy"
-          className="mt-3 inline-flex text-xs font-semibold uppercase tracking-poe-wider text-poe-gold transition-colors hover:text-poe-gold-bright"
-        >
-          {home.privacyLink}
-        </Link>
+      <footer className="mx-auto w-full max-w-6xl px-6 pb-10 pt-2 text-center">
+        <div className="flex flex-col items-center gap-5">
+          <p className="text-xs text-poe-rust">{home.footer}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link
+              href="/privacy"
+              className="text-xs text-poe-rust transition-colors hover:text-poe-gold"
+            >
+              {home.privacyLink}
+            </Link>
+            <span className="text-poe-border text-xs">·</span>
+            <a
+              href="https://twitter.com/reidophotoshops"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-poe-rust transition-colors hover:text-poe-text"
+            >
+              Made with ♥ by @reidophotoshops
+            </a>
+            <span className="text-poe-border text-xs">·</span>
+            <a
+              href="https://buymeacoffee.com/reidophotoshops?new=1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-poe-rust transition-colors hover:text-poe-text"
+            >
+              ☕ Buy me a coffee
+            </a>
+          </div>
+        </div>
       </footer>
     </main>
   );

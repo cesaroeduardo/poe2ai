@@ -48,6 +48,16 @@ export const dictionaries = {
       ctaEyebrow: "Ready to play better?",
       ctaTitle: "Connect and ask now",
       ctaBody: "Connect your account once. AI handles the rest.",
+      demoEyebrow: "See it in action",
+      demoTitle: "Ask while you play",
+      demoUserLabel: "You",
+      demoAiLabel: "PoE2 AI",
+      demoUserMessage: "What's the next item I should upgrade in my build?",
+      demoAiMessage:
+        "Your Helmet is the priority — your Evasion is too low for your level and your Elemental Resistances aren't capped. Look for a high Evasion base with 500+ Evasion Rating, 70+ Life, and two Resistance mods to cap your Fire and Cold.",
+      demoUserMessage2: "How can I increase my Poison damage?",
+      demoAiMessage2:
+        "Add Heightened Toxicity support to your main skill — it multiplies Poison damage per stack. Pair it with a Chaos DoT Multiplier belt and Virulent Arrows if you're on a bow build.",
       footer: "Not affiliated with Grinding Gear Games. Path of Exile 2 is a registered trademark of GGG.",
       privacyLink: "Privacy Policy",
       exampleQuestions: [
@@ -206,6 +216,16 @@ export const dictionaries = {
       ctaEyebrow: "Pronto para jogar melhor?",
       ctaTitle: "Conecte e pergunte agora",
       ctaBody: "Conecte sua conta uma vez. A IA cuida do resto.",
+      demoEyebrow: "Veja em ação",
+      demoTitle: "Pergunte enquanto joga",
+      demoUserLabel: "Você",
+      demoAiLabel: "PoE2 AI",
+      demoUserMessage: "Qual o próximo item que devo trocar na minha build?",
+      demoAiMessage:
+        "O Helmet é a prioridade — sua Evasão está baixa para o nível e suas Resistências Elementais estão fora do cap. Busque uma base de alta Evasão com 500+ de Evasion Rating, 70+ de Vida e dois mods de Resistência para capar Fogo e Frio.",
+      demoUserMessage2: "Como posso aumentar meu dano de Poison?",
+      demoAiMessage2:
+        "Adicione o suporte Heightened Toxicity na habilidade principal — multiplica dano de Poison por pilha. Combine com cinto de Multiplicador de DoT de Caos e Virulent Arrows em build de arco.",
       footer: "Nao afiliado a Grinding Gear Games. Path of Exile 2 e marca registrada da GGG.",
       privacyLink: "Politica de Privacidade",
       exampleQuestions: [
@@ -364,6 +384,16 @@ export const dictionaries = {
       ctaEyebrow: "Listo para jugar mejor?",
       ctaTitle: "Conecta y pregunta ahora",
       ctaBody: "Conecta tu cuenta una vez. La IA se encarga del resto.",
+      demoEyebrow: "Véalo en acción",
+      demoTitle: "Pregunta mientras juegas",
+      demoUserLabel: "Tú",
+      demoAiLabel: "PoE2 AI",
+      demoUserMessage: "¿Cuál es el próximo objeto que debería cambiar en mi build?",
+      demoAiMessage:
+        "El Casco es la prioridad — tu Evasión está baja para tu nivel y tus Resistencias Elementales no están al cap. Busca una base de alta Evasión con 500+ de Evasion Rating, 70+ de Vida y dos mods de Resistencia para llegar al cap de Fuego y Frío.",
+      demoUserMessage2: "¿Cómo puedo aumentar mi daño de Veneno?",
+      demoAiMessage2:
+        "Agrega el soporte Heightened Toxicity a tu habilidad principal — multiplica el daño de Veneno por pila. Combínalo con un cinturón de Multiplicador de DoT de Caos y Virulent Arrows en una build de arco.",
       footer: "No afiliado a Grinding Gear Games. Path of Exile 2 es una marca registrada de GGG.",
       privacyLink: "Politica de Privacidad",
       exampleQuestions: [
@@ -522,6 +552,16 @@ export const dictionaries = {
       ctaEyebrow: "Pret a mieux jouer ?",
       ctaTitle: "Connectez et demandez maintenant",
       ctaBody: "Connectez votre compte une seule fois. L'IA s'occupe du reste.",
+      demoEyebrow: "Voir en action",
+      demoTitle: "Posez des questions en jouant",
+      demoUserLabel: "Vous",
+      demoAiLabel: "PoE2 AI",
+      demoUserMessage: "Quel est le prochain objet que je devrais changer dans mon build ?",
+      demoAiMessage:
+        "Le Casque est la priorité — votre Évasion est trop basse pour votre niveau et vos Résistances Élémentaires ne sont pas au cap. Cherchez une base haute Évasion avec 500+ d'Évasion, 70+ Vie et deux mods de Résistance pour capper Feu et Froid.",
+      demoUserMessage2: "Comment puis-je augmenter mes dégâts de Poison ?",
+      demoAiMessage2:
+        "Ajoutez le support Heightened Toxicity à votre compétence principale — il multiplie les dégâts de Poison par pile. Associez-le à une ceinture Multiplicateur de DoT de Chaos et Virulent Arrows pour une build arc.",
       footer: "Non affilie a Grinding Gear Games. Path of Exile 2 est une marque deposee de GGG.",
       privacyLink: "Politique de Confidentialite",
       exampleQuestions: [

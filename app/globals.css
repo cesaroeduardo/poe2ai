@@ -60,6 +60,11 @@ textarea {
   outline-offset: 3px;
 }
 
+@keyframes voice-bar {
+  0%, 100% { transform: scaleY(0.14); }
+  50% { transform: scaleY(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
