@@ -68,9 +68,19 @@ function useReducedMotion() {
 function CoinScene({ rotationSpeed }: { rotationSpeed: number }) {
   const groupRef = useRef<THREE.Group>(null);
   const targetRotation = useRef({ x: BASE_ROTATION_X, y: BASE_ROTATION_Y });
+  const mouse = useRef({ x: 0, y: 0 });
   const reducedMotion = useReducedMotion();
   const viewport = useThree((state) => state.viewport);
   const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
 
   const [colorMap, heightMap, normalMap] = useTexture([
     "/images/coin/coin-color.png",
@@ -111,13 +121,16 @@ function CoinScene({ rotationSpeed }: { rotationSpeed: number }) {
   useFrame((state) => {
     if (!groupRef.current) return;
 
+    const mx = mouse.current.x;
+    const my = mouse.current.y;
+
     const pointerX = THREE.MathUtils.clamp(
-      -state.pointer.y * 0.1,
+      -my * 0.1,
       -MAX_INTERACTION_ROTATION * 0.35,
       MAX_INTERACTION_ROTATION * 0.35,
     );
     const pointerY = THREE.MathUtils.clamp(
-      state.pointer.x * MAX_INTERACTION_ROTATION,
+      mx * MAX_INTERACTION_ROTATION,
       -MAX_INTERACTION_ROTATION,
       MAX_INTERACTION_ROTATION,
     );
@@ -140,7 +153,7 @@ function CoinScene({ rotationSpeed }: { rotationSpeed: number }) {
     );
     groupRef.current.rotation.z = THREE.MathUtils.lerp(
       groupRef.current.rotation.z,
-      state.pointer.x * 0.045,
+      mx * 0.045,
       0.04,
     );
   });
@@ -232,6 +245,7 @@ export function HeroCoin3D({
         dpr={[1, 1.25]}
         frameloop="demand"
         performance={{ min: 0.55 }}
+        style={{ pointerEvents: "none" }}
       >
         <FrameLimiter />
         <CoinLights />
