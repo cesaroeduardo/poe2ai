@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "PoE2 AI",
       images: [
         {
-          url: "/images/coin/coin-color.png",
+          url: "/images/og-image.png",
           width: 1200,
           height: 630,
           alt: "PoE2 AI — Path of Exile 2 AI Build Assistant",
@@ -48,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["/images/coin/coin-color.png"],
+      images: ["/images/og-image.png"],
     },
   };
 }

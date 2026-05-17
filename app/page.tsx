@@ -8,6 +8,7 @@ import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
 import { LiveDemoSection } from "@/components/LiveDemoSection";
 import { SiteLogo } from "@/components/site-logo";
 import { QuestionCard } from "@/components/QuestionCard";
+import { ChatGPTLink } from "@/components/ChatGPTLink";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function HomePage() {
@@ -23,14 +24,14 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-center justify-end gap-3">
           <LanguageSwitcher locale={locale} label={common.language} />
           <Button asChild variant="ghost" size="sm">
-            <a
+            <ChatGPTLink
               href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
               target="_blank"
               rel="noopener noreferrer"
             >
               {common.openInChatGPT}
               <ExternalLink className="ml-1 h-3 w-3" aria-hidden="true" />
-            </a>
+            </ChatGPTLink>
           </Button>
           <Button asChild variant="ghost" size="sm">
             <Link href={user ? "/dashboard" : "/login"}>
@@ -67,14 +68,14 @@ export default async function HomePage() {
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <Button asChild variant="primary">
-              <a
+              <ChatGPTLink
                 href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {common.openInChatGPT}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </ChatGPTLink>
             </Button>
             <Button asChild variant="ghost">
               <Link href={user ? "/dashboard" : "/login"}>
@@ -181,14 +182,14 @@ export default async function HomePage() {
           <p className="relative mb-6 text-sm text-poe-muted">{home.ctaBody}</p>
           <div className="relative flex flex-wrap justify-center gap-3">
             <Button asChild variant="primary">
-              <a
+              <ChatGPTLink
                 href="https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {common.openInChatGPT}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </ChatGPTLink>
             </Button>
             <Button asChild variant="ghost">
               <Link href={user ? "/dashboard" : "/login"}>
