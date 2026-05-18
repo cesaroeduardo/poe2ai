@@ -1,30 +1,54 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect } from "react";
 import { MessageSquare, ExternalLink } from "lucide-react";
 
 const CHATGPT_URL =
   "https://chatgpt.com/g/g-6a089cde4f58819194cb855c60449cd6-path-of-exile-2-ai";
 
-export function QuestionCard({ question }: { question: string }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+let audio: HTMLAudioElement | null = null;
+let unlocked = false;
 
-  function handleMouseEnter() {
-    if (!audioRef.current) {
-      audioRef.current = new Audio("/sound/alertsound6.mp3");
-    }
-    audioRef.current.currentTime = 0;
-    audioRef.current.volume = 0.2;
-    audioRef.current.playbackRate = 1.5;
-    audioRef.current.play().catch(() => {});
-  }
+function init() {
+  if (typeof window === "undefined" || audio) return;
+  audio = new Audio("/sound/alertsound6.mp3");
+  audio.volume = 0.2;
+  audio.playbackRate = 1.5;
+}
+
+function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  init();
+  audio
+    ?.play()
+    .then(() => {
+      audio!.pause();
+      audio!.currentTime = 0;
+    })
+    .catch(() => {});
+  document.removeEventListener("pointerdown", unlock);
+}
+
+function playSound() {
+  if (!unlocked || !audio) return;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+export function QuestionCard({ question }: { question: string }) {
+  useEffect(() => {
+    init();
+    document.addEventListener("pointerdown", unlock);
+    return () => document.removeEventListener("pointerdown", unlock);
+  }, []);
 
   return (
     <a
       href={`${CHATGPT_URL}?prompt=${encodeURIComponent(question)}`}
       target="_blank"
       rel="noopener noreferrer"
-      onMouseEnter={handleMouseEnter}
+      onMouseEnter={playSound}
       className="group relative flex items-start gap-3 rounded-md border border-poe-border bg-poe-raised p-4 shadow-poe-md transition-colors duration-200 hover:border-poe-gold/40 hover:bg-poe-overlay"
     >
       <ExternalLink
