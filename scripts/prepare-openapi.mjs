@@ -13,7 +13,7 @@ const appUrl = normalizeUrl(
     process.env.NEXT_PUBLIC_VERCEL_URL ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL ||
     process.env.VERCEL_URL ||
-    "https://poe2ai.vercel.app"
+    "https://luminarchai.vercel.app"
 );
 
 const openApi = JSON.parse(await readFile(openApiPath, "utf8"));

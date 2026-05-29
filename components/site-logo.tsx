@@ -14,7 +14,7 @@ export function SiteLogo({ className }: { className?: string }) {
         className="h-9 w-9 rounded-sm object-contain"
       />
       <span className="font-heading text-sm font-semibold uppercase tracking-poe-widest text-poe-gold">
-        LuminarchAI
+        Luminarch AI
       </span>
     </Link>
   );

@@ -28,13 +28,13 @@ GGG_SCOPES=account:profile account:characters
 
 ENCRYPTION_KEY=
 GPT_ACTION_API_KEY=
-NEXT_PUBLIC_APP_URL=https://poe2ai.vercel.app
+NEXT_PUBLIC_APP_URL=https://luminarchai.vercel.app
 ```
 
 `GGG_REDIRECT_URI` is optional if `NEXT_PUBLIC_APP_URL` is set. The app will derive:
 
 ```text
-https://poe2ai.vercel.app/api/auth/ggg/callback
+https://luminarchai.vercel.app/api/auth/ggg/callback
 ```
 
 You can still set `GGG_REDIRECT_URI` explicitly if the registered GGG redirect needs to differ.
@@ -43,9 +43,9 @@ You can still set `GGG_REDIRECT_URI` explicitly if the registered GGG redirect n
 
 In Supabase Auth URL Configuration:
 
-- Site URL: `https://poe2ai.vercel.app`
+- Site URL: `https://luminarchai.vercel.app`
 - Redirect URLs:
-  - `https://poe2ai.vercel.app/**`
+  - `https://luminarchai.vercel.app/**`
   - `http://localhost:3000/**`
   - optionally `https://*-<your-vercel-team-or-account>.vercel.app/**` for Vercel preview deployments
 
@@ -56,7 +56,7 @@ Supabase documents that Vercel preview URLs can be allowlisted with wildcard red
 In the GGG developer application settings, register the exact production callback:
 
 ```text
-https://poe2ai.vercel.app/api/auth/ggg/callback
+https://luminarchai.vercel.app/api/auth/ggg/callback
 ```
 
 GGG confidential clients require secure registered redirect URIs. Do not rely on localhost or preview URLs for the production OAuth app unless GGG has explicitly approved that redirect.

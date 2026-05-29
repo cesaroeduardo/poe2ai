@@ -18,8 +18,8 @@
 After deploy:
 
 ```bash
-curl https://poe2ai.vercel.app/api/health
-curl https://poe2ai.vercel.app/openapi.json
+curl https://luminarchai.vercel.app/api/health
+curl https://luminarchai.vercel.app/openapi.json
 ```
 
 Browser flow:
@@ -35,8 +35,8 @@ GPT Action flow:
 ```bash
 curl \
   -H "Authorization: Bearer $GPT_ACTION_API_KEY" \
-  "https://poe2ai.vercel.app/api/poe/me?userId=<supabase-user-id>"
-  https://poe2ai.vercel.app/api/poe/me
+  "https://luminarchai.vercel.app/api/poe/me?userId=<supabase-user-id>"
+  https://luminarchai.vercel.app/api/poe/me
 ```
 
 ## Common Issues

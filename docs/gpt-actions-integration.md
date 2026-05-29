@@ -23,7 +23,7 @@ Manual analysis does not require `userId`. For users who have not connected GGG,
 Use the deployed schema:
 
 ```text
-https://poe2ai.vercel.app/openapi.json
+https://luminarchai.vercel.app/openapi.json
 ```
 
 During Vercel builds, `scripts/prepare-openapi.mjs` sets the OpenAPI `servers[0].url` to `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, or `VERCEL_URL`.

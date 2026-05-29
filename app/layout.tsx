@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = dictionary.metadata;
 
   return {
-    metadataBase: new URL("https://poe2ai.vercel.app"),
+    metadataBase: new URL("https://luminarchai.vercel.app"),
     title,
     description,
     icons: {
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: "https://poe2ai.vercel.app",
+      url: "https://luminarchai.vercel.app",
       siteName: "LuminarchAI",
       images: [
         {
