@@ -18,7 +18,7 @@ export function isLocale(value: string | undefined | null): value is Locale {
 export const dictionaries = {
   en: {
     common: {
-      appName: "Path of Exile 2 AI",
+      appName: "LuminarchAI",
       openInChatGPT: "Open in ChatGPT",
       dashboard: "Dashboard",
       signIn: "Sign in",
@@ -31,7 +31,7 @@ export const dictionaries = {
       unknown: "Unknown",
     },
     metadata: {
-      title: "PoE2 AI | Ask AI About Your Path of Exile 2 Build",
+      title: "LuminarchAI | Ask AI About Your Path of Exile 2 Build",
       description:
         "Connect your PoE2 account and get AI-powered build advice, item analysis, and farming tips based on your real characters.",
     },
@@ -51,7 +51,7 @@ export const dictionaries = {
       demoEyebrow: "See it in action",
       demoTitle: "Ask while you play",
       demoUserLabel: "You",
-      demoAiLabel: "PoE2 AI",
+      demoAiLabel: "LuminarchAI",
       demoUserMessage: "What's the next item I should upgrade in my build?",
       demoAiMessage:
         "Your Helmet is the priority, your Evasion is too low for your level and your Elemental Resistances aren't capped. Look for a high Evasion base with 500+ Evasion Rating, 70+ Life, and two Resistance mods to cap your Fire and Cold.",
@@ -77,7 +77,7 @@ export const dictionaries = {
         {
           number: "02",
           title: "Open ChatGPT",
-          body: "Use the PoE2 AI assistant directly in ChatGPT, already configured with your characters and items.",
+          body: "Use the LuminarchAI assistant directly in ChatGPT, already configured with your characters and items.",
         },
         {
           number: "03",
@@ -130,7 +130,7 @@ export const dictionaries = {
         {
           title: "What This App Does",
           paragraphs: [
-            "Path of Exile 2 AI connects your Supabase-authenticated app account to your Grinding Gear Games account using official OAuth. The app exposes limited API endpoints so a configured GPT can help analyze your Path of Exile account and character data.",
+            "LuminarchAI connects your Supabase-authenticated app account to your Grinding Gear Games account using official OAuth. The app exposes limited API endpoints so a configured GPT can help analyze your Path of Exile account and character data.",
             "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
           ],
         },
@@ -180,13 +180,13 @@ export const dictionaries = {
     },
     notFound: {
       title: "Page not found",
-      body: "This route is not part of the Path of Exile 2 AI bridge.",
+      body: "This route is not part of the LuminarchAI bridge.",
       backHome: "Back home",
     },
   },
   pt: {
     common: {
-      appName: "Path of Exile 2 AI",
+      appName: "LuminarchAI",
       openInChatGPT: "Abrir no ChatGPT",
       dashboard: "Dashboard",
       signIn: "Entrar",
@@ -199,7 +199,7 @@ export const dictionaries = {
       unknown: "Desconhecido",
     },
     metadata: {
-      title: "PoE2 AI | Pergunte à IA Sobre Sua Build de Path of Exile 2",
+      title: "LuminarchAI | Pergunte à IA Sobre Sua Build de Path of Exile 2",
       description:
         "Conecte sua conta PoE2 e receba conselhos de build, análise de itens e dicas de farm baseadas nos seus personagens reais.",
     },
@@ -219,7 +219,7 @@ export const dictionaries = {
       demoEyebrow: "Veja em ação",
       demoTitle: "Pergunte enquanto joga",
       demoUserLabel: "Você",
-      demoAiLabel: "PoE2 AI",
+      demoAiLabel: "LuminarchAI",
       demoUserMessage: "Qual o próximo item que devo trocar na minha build?",
       demoAiMessage:
         "O Helmet é a prioridade, sua Evasão está baixa para o nível e suas Resistências Elementais estão fora do cap. Busque uma base de alta Evasão com 500+ de Evasion Rating, 70+ de Vida e dois mods de Resistência para capar Fogo e Frio.",
@@ -245,7 +245,7 @@ export const dictionaries = {
         {
           number: "02",
           title: "Abra o ChatGPT",
-          body: "Acesse o assistente PoE2 AI direto no ChatGPT, ja configurado com seus personagens e itens.",
+          body: "Acesse o assistente LuminarchAI direto no ChatGPT, ja configurado com seus personagens e itens.",
         },
         {
           number: "03",
@@ -298,7 +298,7 @@ export const dictionaries = {
         {
           title: "O Que Este App Faz",
           paragraphs: [
-            "Path of Exile 2 AI conecta sua conta autenticada no app via Supabase a sua conta Grinding Gear Games usando OAuth oficial. O app expoe endpoints limitados para que um GPT configurado ajude a analisar sua conta e seus personagens de Path of Exile.",
+            "LuminarchAI conecta sua conta autenticada no app via Supabase a sua conta Grinding Gear Games usando OAuth oficial. O app expoe endpoints limitados para que um GPT configurado ajude a analisar sua conta e seus personagens de Path of Exile.",
             "Este produto nao e afiliado nem endossado pela Grinding Gear Games.",
           ],
         },
@@ -348,13 +348,13 @@ export const dictionaries = {
     },
     notFound: {
       title: "Pagina nao encontrada",
-      body: "Esta rota nao faz parte da ponte Path of Exile 2 AI.",
+      body: "Esta rota nao faz parte da ponte LuminarchAI.",
       backHome: "Voltar ao inicio",
     },
   },
   es: {
     common: {
-      appName: "Path of Exile 2 AI",
+      appName: "LuminarchAI",
       openInChatGPT: "Abrir en ChatGPT",
       dashboard: "Panel",
       signIn: "Iniciar sesion",
@@ -367,7 +367,7 @@ export const dictionaries = {
       unknown: "Desconocido",
     },
     metadata: {
-      title: "PoE2 AI | Pregunta a la IA Sobre Tu Build de Path of Exile 2",
+      title: "LuminarchAI | Pregunta a la IA Sobre Tu Build de Path of Exile 2",
       description:
         "Conecta tu cuenta de PoE2 y obtén consejos de build, análisis de objetos y tips de farmeo basados en tus personajes reales.",
     },
@@ -387,7 +387,7 @@ export const dictionaries = {
       demoEyebrow: "Véalo en acción",
       demoTitle: "Pregunta mientras juegas",
       demoUserLabel: "Tú",
-      demoAiLabel: "PoE2 AI",
+      demoAiLabel: "LuminarchAI",
       demoUserMessage: "¿Cuál es el próximo objeto que debería cambiar en mi build?",
       demoAiMessage:
         "El Casco es la prioridad, tu Evasión está baja para tu nivel y tus Resistencias Elementales no están al cap. Busca una base de alta Evasión con 500+ de Evasion Rating, 70+ de Vida y dos mods de Resistencia para llegar al cap de Fuego y Frío.",
@@ -413,7 +413,7 @@ export const dictionaries = {
         {
           number: "02",
           title: "Abre ChatGPT",
-          body: "Usa el asistente PoE2 AI directamente en ChatGPT, ya configurado con tus personajes y objetos.",
+          body: "Usa el asistente LuminarchAI directamente en ChatGPT, ya configurado con tus personajes y objetos.",
         },
         {
           number: "03",
@@ -466,7 +466,7 @@ export const dictionaries = {
         {
           title: "Que Hace Esta App",
           paragraphs: [
-            "Path of Exile 2 AI conecta tu cuenta autenticada en la app mediante Supabase con tu cuenta de Grinding Gear Games usando OAuth oficial. La app expone endpoints limitados para que un GPT configurado pueda ayudarte a analizar tu cuenta y datos de personajes de Path of Exile.",
+            "LuminarchAI conecta tu cuenta autenticada en la app mediante Supabase con tu cuenta de Grinding Gear Games usando OAuth oficial. La app expone endpoints limitados para que un GPT configurado pueda ayudarte a analizar tu cuenta y datos de personajes de Path of Exile.",
             "Este producto no esta afiliado ni respaldado por Grinding Gear Games.",
           ],
         },
@@ -516,13 +516,13 @@ export const dictionaries = {
     },
     notFound: {
       title: "Pagina no encontrada",
-      body: "Esta ruta no forma parte del puente Path of Exile 2 AI.",
+      body: "Esta ruta no forma parte del puente LuminarchAI.",
       backHome: "Volver al inicio",
     },
   },
   fr: {
     common: {
-      appName: "Path of Exile 2 AI",
+      appName: "LuminarchAI",
       openInChatGPT: "Ouvrir dans ChatGPT",
       dashboard: "Tableau de bord",
       signIn: "Se connecter",
@@ -535,7 +535,7 @@ export const dictionaries = {
       unknown: "Inconnu",
     },
     metadata: {
-      title: "PoE2 AI | Demandez à l'IA Votre Build Path of Exile 2",
+      title: "LuminarchAI | Demandez à l'IA Votre Build Path of Exile 2",
       description:
         "Connectez votre compte PoE2 et obtenez des conseils de build, analyses d'objets et astuces de farm basés sur vos vrais personnages.",
     },
@@ -555,7 +555,7 @@ export const dictionaries = {
       demoEyebrow: "Voir en action",
       demoTitle: "Posez des questions en jouant",
       demoUserLabel: "Vous",
-      demoAiLabel: "PoE2 AI",
+      demoAiLabel: "LuminarchAI",
       demoUserMessage: "Quel est le prochain objet que je devrais changer dans mon build ?",
       demoAiMessage:
         "Le Casque est la priorité, votre Évasion est trop basse pour votre niveau et vos Résistances Élémentaires ne sont pas au cap. Cherchez une base haute Évasion avec 500+ d'Évasion, 70+ Vie et deux mods de Résistance pour capper Feu et Froid.",
@@ -581,7 +581,7 @@ export const dictionaries = {
         {
           number: "02",
           title: "Ouvrez ChatGPT",
-          body: "Utilisez l'assistant PoE2 AI directement dans ChatGPT, deja configure avec vos personnages et objets.",
+          body: "Utilisez l'assistant LuminarchAI directement dans ChatGPT, deja configure avec vos personnages et objets.",
         },
         {
           number: "03",
@@ -634,7 +634,7 @@ export const dictionaries = {
         {
           title: "Ce Que Fait Cette App",
           paragraphs: [
-            "Path of Exile 2 AI connecte votre compte app authentifie via Supabase a votre compte Grinding Gear Games avec OAuth officiel. L'app expose des endpoints limites afin qu'un GPT configure puisse analyser votre compte Path of Exile et vos personnages.",
+            "LuminarchAI connecte votre compte app authentifie via Supabase a votre compte Grinding Gear Games avec OAuth officiel. L'app expose des endpoints limites afin qu'un GPT configure puisse analyser votre compte Path of Exile et vos personnages.",
             "Ce produit n'est ni affilie ni approuve par Grinding Gear Games.",
           ],
         },
@@ -684,7 +684,7 @@ export const dictionaries = {
     },
     notFound: {
       title: "Page introuvable",
-      body: "Cette route ne fait pas partie de la passerelle Path of Exile 2 AI.",
+      body: "Cette route ne fait pas partie de la passerelle LuminarchAI.",
       backHome: "Retour a l'accueil",
     },
   },

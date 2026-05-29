@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Path of Exile 2 AI Actions API",
+    "title": "LuminarchAI Actions API",
     "version": "0.1.0",
     "description": "Secure backend bridge for GPT Actions. Tokens are never returned by any endpoint."
   },

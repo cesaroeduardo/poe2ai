@@ -140,7 +140,7 @@ export function LiveDemoSection({
             ) : (
               <Image
                 src="/images/favicon.png"
-                alt="PoE2 AI"
+                alt="LuminarchAI"
                 width={16}
                 height={16}
                 className="h-4 w-4 object-contain"

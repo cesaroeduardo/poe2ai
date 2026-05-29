@@ -47,7 +47,7 @@ https://poe2ai.vercel.app/privacy
 Add this to the GPT instructions so the model knows how to call the action:
 
 ```text
-Use the Path of Exile 2 AI Actions API only through the configured Action.
+Use the LuminarchAI Actions API only through the configured Action.
 Never ask users for POESESSID, browser cookies, passwords, access tokens, or refresh tokens.
 Account connection is optional. If the user has connected their account and can provide the dashboard userId, use connected-mode API calls. If they have not connected an account, do not block; ask concise follow-up questions about their character, build, budget, current content, defenses, damage issues, and goals, then call /api/analysis/upgrade-path without userId using manualContext.
 If a connected-only API call requires userId and it is not known, ask whether the user wants to connect their account or continue manually.

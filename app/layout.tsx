@@ -33,13 +33,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: "https://poe2ai.vercel.app",
-      siteName: "PoE2 AI",
+      siteName: "LuminarchAI",
       images: [
         {
           url: "/images/og-image.png",
           width: 1200,
           height: 630,
-          alt: "PoE2 AI — Path of Exile 2 AI Build Assistant",
+          alt: "LuminarchAI — Build Assistant for Path of Exile 2",
         },
       ],
       type: "website",

@@ -1,7 +1,7 @@
 ---
 name: poe2-ai-design-system
 version: 1.0.0
-product: PoE2 AI
+product: LuminarchAI
 brand: Path of Exile 2
 
 colors:
@@ -155,11 +155,11 @@ components:
     padding: "2px {space.2}"
 ---
 
-# PoE2 AI — Design System
+# LuminarchAI — Design System
 
 ## Overview
 
-PoE2 AI bridges Path of Exile 2 accounts to GPT Actions. Interface must feel native to the PoE2 universe — dark gothic atmosphere, gold accent hierarchy, FontinRegular typography — while meeting WCAG 2.2 AA contrast and keyboard-first interaction standards.
+LuminarchAI bridges Path of Exile 2 accounts to GPT Actions. Interface must feel native to the PoE2 universe — dark gothic atmosphere, gold accent hierarchy, FontinRegular typography — while meeting WCAG 2.2 AA contrast and keyboard-first interaction standards.
 
 ---
 
@@ -236,7 +236,7 @@ Eyebrow text above headings = `font.size.sm` + `font.weight.medium` + `tracking.
 
 ```
 SECURE OAUTH BRIDGE          ← eyebrow (gold, xs/sm, tracking.widest)
-Path of Exile 2 AI           ← H1 (text.primary, 4xl–5xl, tight)
+LuminarchAI           ← H1 (text.primary, 4xl–5xl, tight)
 Connect your account...      ← body (text.secondary, md, relaxed)
 ```
 

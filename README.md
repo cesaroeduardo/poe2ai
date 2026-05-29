@@ -1,6 +1,6 @@
-# Path of Exile 2 AI OAuth Bridge
+# LuminarchAI OAuth Bridge
 
-Next.js + Supabase backend/auth bridge for a GPT named "Path of Exile 2 AI". It lets a user sign in with Supabase, connect a Grinding Gear Games account through official OAuth 2.1, stores encrypted server-side tokens, and exposes safe REST endpoints for GPT Actions.
+Next.js + Supabase backend/auth bridge for a GPT named "LuminarchAI". It lets a user sign in with Supabase, connect a Grinding Gear Games account through official OAuth 2.1, stores encrypted server-side tokens, and exposes safe REST endpoints for GPT Actions.
 
 ## Stack
 

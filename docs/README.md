@@ -1,4 +1,4 @@
-# Path of Exile 2 AI Developer Context
+# LuminarchAI Developer Context
 
 This folder explains how the app is structured, how it connects Supabase, Grinding Gear Games OAuth, Vercel, and GPT Actions, and what future engineers should know before changing production behavior.
 

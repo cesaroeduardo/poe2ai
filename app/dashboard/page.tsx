@@ -21,7 +21,7 @@ export default async function DashboardPage() {
             <p className="text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
               {dictionary.common.dashboard}
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-poe-text">Path of Exile 2 AI</h1>
+            <h1 className="mt-1 text-3xl font-bold text-poe-text">LuminarchAI</h1>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <LanguageSwitcher locale={locale} label={dictionary.common.language} />

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This app is the backend/auth bridge for the GPT "Path of Exile 2 AI". It lets a user sign into this app with Supabase Auth, connect a Grinding Gear Games account through official GGG OAuth, and expose a small JSON API that GPT Actions can call.
+This app is the backend/auth bridge for the GPT "LuminarchAI". It lets a user sign into this app with Supabase Auth, connect a Grinding Gear Games account through official GGG OAuth, and expose a small JSON API that GPT Actions can call.
 
 The app must never ask for or store `POESESSID`, browser cookies, or GGG credentials. It stores only OAuth tokens, encrypted server-side before persistence.
 

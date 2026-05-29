@@ -64,7 +64,7 @@ The official docs list these required items:
 Use this as a starting point, but edit it in your own voice before sending.
 
 ```text
-Subject: OAuth application request for Path of Exile 2 AI
+Subject: OAuth application request for LuminarchAI
 
 Hello Grinding Gear Games team,
 
@@ -76,7 +76,7 @@ PoE account name:
 dudadecesaro#4588
 
 Application name:
-Path of Exile 2 AI
+LuminarchAI
 
 Client type requested:
 Confidential Client
@@ -97,7 +97,7 @@ account:characters
 Reason: the app needs to retrieve the user's own Path of Exile 2 characters and character detail data so it can provide personalized build analysis.
 
 Application description:
-Path of Exile 2 AI (https://poe2ai.vercel.app) is a personal project I built as an exploration of how large language models can serve as learning tools in complex domains. PoE2 is exactly the kind of game where newer players face a steep learning curve — build theory, passive tree pathing, itemisation, endgame progression — and I wanted to see whether an LLM with access to a player's own character data could meaningfully help someone understand and improve their build.
+LuminarchAI (https://poe2ai.vercel.app) is a personal project I built as an exploration of how large language models can serve as learning tools in complex domains. PoE2 is exactly the kind of game where newer players face a steep learning curve — build theory, passive tree pathing, itemisation, endgame progression — and I wanted to see whether an LLM with access to a player's own character data could meaningfully help someone understand and improve their build.
 
 The immediate motivation was practical: several friends recently started playing PoE2 for the first time and were feeling lost. I wanted to give them something useful — a way to connect their own account, get their character data surfaced, and ask questions about it in plain language. The app bridges a user's GGG account to a GPT Action so they can do exactly that.
 
@@ -116,6 +116,74 @@ Contact email:
 dudadecesaro@hotmail.com
 
 Thank you for considering this request. I genuinely appreciate what your team has built, and I want to engage with the official API the right way.
+```
+
+## Reply To GGG Name Feedback
+
+If GGG asks for a new name because the original application name could imply an association with an official resource, reply in the existing email thread with the updated application name and the same registration details.
+
+```text
+Subject: Re: OAuth application request for LuminarchAI
+
+Hi GGG OAuth Team,
+
+Thank you for the clarification. I understand the concern.
+
+I would like to rename the application to:
+
+LuminarchAI
+
+The app will be presented as an independent third-party build assistant for Path of Exile 2 players, not as an official Path of Exile or Grinding Gear Games resource. References to Path of Exile 2 will be descriptive only, such as "LuminarchAI, a third-party build assistant for Path of Exile 2".
+
+I will update the public app title, metadata, documentation, GPT Action name, and visible notices so the application name is "LuminarchAI".
+
+The app will continue to include a visible notice that it is not affiliated with, endorsed by, or associated with Grinding Gear Games.
+
+Updated application details:
+
+PoE account name:
+dudadecesaro#4588
+
+Application name:
+LuminarchAI
+
+Client type requested:
+Confidential Client
+
+Grant types requested:
+authorization_code with PKCE
+refresh_token
+
+Redirect URI:
+https://poe2ai.vercel.app/api/auth/ggg/callback
+
+Scopes requested:
+
+account:profile
+Reason: the app needs to identify the connected GGG account and display to the user that their account is linked.
+
+account:characters
+Reason: the app needs to retrieve the user's own Path of Exile 2 characters and character detail data so it can provide personalized build analysis.
+
+Application description:
+LuminarchAI (https://poe2ai.vercel.app) is an independent third-party build assistant for Path of Exile 2 players. It connects a user's own GGG account through OAuth so a configured GPT Action can help them understand their character data, ask build questions in plain language, and receive personalized analysis.
+
+The app does not ask for or store POESESSID, browser cookies, Path of Exile passwords, or unofficial credentials. OAuth tokens are stored server-side only and encrypted before persistence. The app uses the official GGG OAuth flow and only official developer API endpoints documented by GGG.
+
+The app currently uses:
+- GET https://api.pathofexile.com/profile
+- GET https://api.pathofexile.com/character/poe2
+- GET https://api.pathofexile.com/character/poe2/{characterName}
+
+The app does not enable PoE2 stash access because the current official docs mark account stash endpoints as PoE1 only.
+
+Contact email:
+dudadecesaro@hotmail.com
+
+Please let me know if this updated name is acceptable.
+
+Regards,
+Eduardo
 ```
 
 ## After Approval
