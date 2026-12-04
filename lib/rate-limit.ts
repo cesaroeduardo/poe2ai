@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 
 type Bucket = {
@@ -14,7 +13,7 @@ type RateLimitRow = {
 
 const buckets = new Map<string, Bucket>();
 
-export function getClientIp(request: NextRequest) {
+export function getClientIp(request: { headers: { get(name: string): string | null } }) {
   return (
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||

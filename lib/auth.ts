@@ -9,6 +9,26 @@ export type AuthContext = {
   source: "supabase" | "gpt-action";
 };
 
+export function bearerToken(authorizationHeader: string | null) {
+  return authorizationHeader?.startsWith("Bearer ") ? authorizationHeader.slice("Bearer ".length) : null;
+}
+
+export function gptActionKeyMatches(authorizationHeader: string | null, expectedApiKey: string | undefined) {
+  const bearer = bearerToken(authorizationHeader);
+  return Boolean(expectedApiKey && bearer === expectedApiKey);
+}
+
+export function resolveGptActionUserId(input: {
+  authorizationHeader: string | null;
+  expectedApiKey: string | undefined;
+  userId: string | null;
+}) {
+  if (gptActionKeyMatches(input.authorizationHeader, input.expectedApiKey) && input.userId) {
+    return input.userId;
+  }
+  return null;
+}
+
 export async function getCurrentUser() {
   if (isMockMode()) {
     const cookieStore = await cookies();
@@ -48,12 +68,13 @@ export async function getActionAuthContext(request: NextRequest): Promise<AuthCo
     return { userId: user.id, source: "supabase" };
   }
 
-  const expectedApiKey = env.gptActionApiKey();
-  const authorization = request.headers.get("authorization");
-  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
-  const actionUserId = request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id");
+  const actionUserId = resolveGptActionUserId({
+    authorizationHeader: request.headers.get("authorization"),
+    expectedApiKey: env.gptActionApiKey(),
+    userId: request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id")
+  });
 
-  if (expectedApiKey && bearer === expectedApiKey && actionUserId) {
+  if (actionUserId) {
     return { userId: actionUserId, source: "gpt-action" };
   }
 
@@ -79,14 +100,10 @@ export async function requireActionApiKey(request: NextRequest) {
     return { source: "supabase" as const, userId: user.id };
   }
 
-  const expectedApiKey = env.gptActionApiKey();
-  const authorization = request.headers.get("authorization");
-  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
-
-  if (expectedApiKey && bearer === expectedApiKey) {
+  if (gptActionKeyMatches(request.headers.get("authorization"), env.gptActionApiKey())) {
     return {
       source: "gpt-action" as const,
-      userId: request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id") ?? null
+      userId: request.nextUrl.searchParams.get("userId") ?? request.headers.get("x-user-id")
     };
   }
 

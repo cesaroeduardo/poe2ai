@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "luminarch",
+  "version": "0.1.0",
+  "description": "Path of Exile 2 build advice from the signed-in Luminarch account. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+  "author": {
+    "name": "Luminarch",
+    "email": "dudadecesaro@hotmail.com",
+    "url": "https://luminarchai.vercel.app"
+  },
+  "homepage": "https://luminarchai.vercel.app",
+  "repository": "https://github.com/cesaroeduardo/poe2ai",
+  "license": "UNLICENSED",
+  "keywords": ["path-of-exile", "poe2", "builds"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/luminarch-upgrade/SKILL.md",
+      "interface": {
+        "displayName": "Luminarch",
+        "shortDescription": "Path of Exile 2 build advice for your own account.",
+        "longDescription": "Reads the signed-in Luminarch account and, when connected, official Path of Exile 2 character data. Manual mode works without a Grinding Gear Games connection. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+        "developerName": "Luminarch",
+        "category": "Games",
+        "capabilities": ["Read"],
+        "websiteURL": "https://luminarchai.vercel.app",
+        "privacyPolicyURL": "https://luminarchai.vercel.app/privacy",
+        "termsOfServiceURL": "https://luminarchai.vercel.app/terms",
+        "defaultPrompt": [
+          "Look at my connected Path of Exile 2 characters and suggest the next upgrades.",
+          "I have not connected Grinding Gear Games. Help me plan upgrades from the character details I describe."
+        ],
+        "brandColor": "#c8a862",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

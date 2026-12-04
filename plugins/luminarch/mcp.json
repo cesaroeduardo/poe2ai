@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "luminarch": {
+      "type": "streamable-http",
+      "url": "https://luminarchai.vercel.app/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "cimd"
+            },
+            "baseScopes": ["luminarch:read", "openid", "email", "profile"],
+            "resource": "https://luminarchai.vercel.app/api/mcp"
+          }
+        }
+      }
+    }
+  }
+}
