@@ -1,6 +1,6 @@
 {
   "name": "luminarch-companion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Luminarch Companion — lightweight Path of Exile 2 desktop companion (Client.txt + Ctrl+Alt+C sync, no overlay)",
   "license": "MIT",
@@ -48,6 +48,7 @@
       "dist-renderer/**",
       "vendor/guia/**",
       "package.json",
+      "!node_modules/**",
       "!**/.next/**"
     ],
     "win": {
