@@ -54,6 +54,9 @@ export default async function OauthAuthorizePage({
       exp: Date.now() + 10 * 60 * 1000
     });
   } catch (error) {
+    if (!(error instanceof OauthError)) {
+      console.error("mcp oauth authorize unexpected error", error);
+    }
     const description = error instanceof OauthError ? error.message : "Authorization request is invalid.";
     const code = error instanceof OauthError ? error.oauthError : "invalid_request";
     redirect(`/oauth/error?error=${encodeURIComponent(code)}&error_description=${encodeURIComponent(description)}`);

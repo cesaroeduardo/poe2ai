@@ -1,7 +1,7 @@
 import { OAUTH_SCOPES, mcpResourceUrl, protectedResourceMetadataUrl, REQUIRED_TOOL_SCOPE } from "@/lib/mcp/constants";
 
 export function issuerFromAppUrl(appUrl: string) {
-  return appUrl.replace(/\/+$/, "");
+  return appUrl.trim().replace(/\/+$/, "");
 }
 
 export function authorizationServerMetadata(appUrl: string) {
