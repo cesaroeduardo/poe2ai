@@ -98,6 +98,7 @@ export type CompanionSnapshot = {
     linked: boolean;
     deviceId: string | null;
     userId: string | null;
+    email: string | null;
     revoked: boolean;
   };
   gggStatus: {
@@ -130,4 +131,10 @@ export type CreateOrUpdateCharacterInput = {
   mainSkill?: string | null;
   league?: string | null;
   isActive?: boolean;
+};
+
+export type CompanionAuthInput = {
+  mode: "signin" | "signup";
+  email: string;
+  password: string;
 };

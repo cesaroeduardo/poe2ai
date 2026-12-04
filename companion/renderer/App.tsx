@@ -16,6 +16,9 @@ function formatTime(iso: string | null) {
 
 export function App() {
   const [snapshot, setSnapshot] = useState<CompanionSnapshot | null>(null);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
   const [linkCodeInput, setLinkCodeInput] = useState("");
   const [notice, setNotice] = useState<{ text: string; type: "info" | "err" } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -76,6 +79,36 @@ export function App() {
     setCharLevel(c.level ? String(c.level) : "1");
     setCharSkill(c.mainSkill ?? "");
     setShowCharModal(true);
+  }
+
+  async function handlePasswordAuth(e: React.FormEvent) {
+    e.preventDefault();
+    if (!authEmail.trim() || !authPassword) return;
+    setBusy(true);
+    setNotice(null);
+    const res = await window.luminarch.authWithPassword({
+      mode: authMode,
+      email: authEmail.trim(),
+      password: authPassword
+    });
+    setBusy(false);
+    if (!res.ok) {
+      setNotice({ text: res.error ?? "Não foi possível entrar na conta.", type: "err" });
+      return;
+    }
+    setAuthPassword("");
+    if (res.needsEmailConfirmation) {
+      setAuthMode("signin");
+      setNotice({
+        text: res.message ?? "Conta criada! Confirme seu e-mail e depois faça login.",
+        type: "info"
+      });
+      return;
+    }
+    setNotice({
+      text: authMode === "signup" ? "Conta criada e PC conectado!" : "Login realizado e PC conectado!",
+      type: "info"
+    });
   }
 
   async function handleLinkCode(e: React.FormEvent) {
@@ -175,6 +208,13 @@ export function App() {
         </div>
 
         <div className="status-grid">
+          {linkStatus.linked && linkStatus.email && (
+            <div className="status-row" style={{ gridColumn: "1 / -1" }}>
+              <div className="status-label">Conta conectada</div>
+              <div className="status-value mono">{linkStatus.email}</div>
+            </div>
+          )}
+
           <div className="status-row">
             <div className="status-label">Client.txt</div>
             <div className="status-value">
@@ -224,26 +264,81 @@ export function App() {
         {!linkStatus.linked && (
           <div style={{ marginTop: 14, paddingTop: 12 }}>
             <div className="divider" style={{ marginBottom: 12 }} />
-            <div className="row" style={{ marginBottom: 10 }}>
-              <button className="btn primary" onClick={() => void handleGggOAuth()} disabled={busy}>
-                Entrar com OAuth GGG (PKCE)
-              </button>
-              <button className="btn" onClick={() => void window.luminarch.openDashboard()}>
-                Abrir Dashboard
+            <div className="row space-between" style={{ marginBottom: 10 }}>
+              <span className="status-label">
+                {authMode === "signin" ? "Entrar na sua conta Luminarch" : "Criar conta Luminarch"}
+              </span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setAuthMode((m) => (m === "signin" ? "signup" : "signin"));
+                  setNotice(null);
+                }}
+              >
+                {authMode === "signin" ? "Criar conta" : "Já tenho conta"}
               </button>
             </div>
-            <form className="row" onSubmit={handleLinkCode}>
+            <form onSubmit={handlePasswordAuth} style={{ display: "grid", gap: 8 }}>
               <input
-                className="input mono"
-                style={{ flex: 1 }}
-                placeholder="Código de vínculo (ex: ABCD-1234)"
-                value={linkCodeInput}
-                onChange={(e) => setLinkCodeInput(e.target.value)}
+                className="input"
+                type="email"
+                autoComplete="email"
+                placeholder="Seu e-mail"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+                required
               />
-              <button className="btn primary" type="submit" disabled={busy || !linkCodeInput.trim()}>
-                Vincular
+              <input
+                className="input"
+                type="password"
+                autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+                placeholder={authMode === "signin" ? "Sua senha" : "Crie uma senha (mín. 6 caracteres)"}
+                minLength={6}
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+                required
+              />
+              <button
+                className="btn primary"
+                type="submit"
+                disabled={busy || !authEmail.trim() || authPassword.length < 6}
+              >
+                {busy
+                  ? "Conectando..."
+                  : authMode === "signin"
+                    ? "Entrar e conectar PC"
+                    : "Criar conta e conectar PC"}
               </button>
             </form>
+
+            <details style={{ marginTop: 12 }}>
+              <summary className="muted" style={{ cursor: "pointer", userSelect: "none" }}>
+                Outras opções (código do dashboard / OAuth GGG)
+              </summary>
+              <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+                <form className="row" onSubmit={handleLinkCode}>
+                  <input
+                    className="input mono"
+                    style={{ flex: 1 }}
+                    placeholder="Código de vínculo (ex: ABCD-1234)"
+                    value={linkCodeInput}
+                    onChange={(e) => setLinkCodeInput(e.target.value)}
+                  />
+                  <button className="btn" type="submit" disabled={busy || !linkCodeInput.trim()}>
+                    Vincular
+                  </button>
+                </form>
+                <div className="row">
+                  <button className="btn" type="button" onClick={() => void handleGggOAuth()} disabled={busy}>
+                    Entrar com OAuth GGG (PKCE)
+                  </button>
+                  <button className="btn" type="button" onClick={() => void window.luminarch.openDashboard()}>
+                    Abrir Dashboard
+                  </button>
+                </div>
+              </div>
+            </details>
           </div>
         )}
       </section>

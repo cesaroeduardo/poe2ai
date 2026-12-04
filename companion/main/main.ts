@@ -4,6 +4,7 @@ import path from "node:path";
 import areasSeed from "../vendor/guia/areas-seed.json";
 import { parseCompanionItem } from "../shared/item-adapter";
 import type {
+  CompanionAuthInput,
   CompanionCopiedItem,
   CompanionSettings,
   CompanionSlot,
@@ -50,6 +51,7 @@ function buildSnapshot(): CompanionSnapshot {
   const syncState = syncEngine.getState();
   const deviceId = db.getMeta("device_id");
   const userId = db.getMeta("user_id");
+  const userEmail = db.getMeta("user_email");
   const hasToken = Boolean(secrets.loadDeviceToken());
 
   return {
@@ -59,6 +61,7 @@ function buildSnapshot(): CompanionSnapshot {
       linked: Boolean(deviceId && hasToken && !syncState.revoked),
       deviceId,
       userId,
+      email: userEmail,
       revoked: syncState.revoked
     },
     gggStatus: {
@@ -247,6 +250,52 @@ function registerIpc() {
     return { selected };
   });
 
+  ipcMain.handle("companion:auth-password", async (_event, input: CompanionAuthInput) => {
+    const settings = db.getSettings();
+    const apiBase = settings.apiBaseUrl.replace(/\/+$/, "");
+    try {
+      const res = await fetch(`${apiBase}/api/companion/auth`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: input.mode,
+          email: input.email.trim(),
+          password: input.password,
+          deviceName: os.hostname(),
+          appVersion: app.getVersion()
+        })
+      });
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!res.ok) {
+        return { ok: false, error: String(data.error ?? "Não foi possível entrar na conta.") };
+      }
+      if (data.needsEmailConfirmation) {
+        return {
+          ok: true,
+          needsEmailConfirmation: true,
+          message: String(data.message ?? "Conta criada! Confirme seu e-mail e depois faça login.")
+        };
+      }
+      if (typeof data.deviceToken !== "string" || typeof data.deviceId !== "string") {
+        return { ok: false, error: "Resposta inválida do servidor ao vincular dispositivo." };
+      }
+
+      secrets.saveDeviceToken(data.deviceToken);
+      db.setMeta("device_id", data.deviceId);
+      db.setMeta("user_id", typeof data.userId === "string" ? data.userId : null);
+      db.setMeta("user_email", typeof data.email === "string" ? data.email : input.email.trim());
+      syncEngine.resetRevokedState();
+      void syncEngine.syncNow();
+      broadcastSnapshot();
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "Erro de rede ao conectar ao servidor."
+      };
+    }
+  });
+
   ipcMain.handle("companion:link-code", async (_event, code: string) => {
     const settings = db.getSettings();
     const apiBase = settings.apiBaseUrl.replace(/\/+$/, "");
@@ -315,6 +364,7 @@ function registerIpc() {
     secrets.clearDeviceToken();
     db.setMeta("device_id", null);
     db.setMeta("user_id", null);
+    db.setMeta("user_email", null);
     db.setMeta("sync_cursor", null);
     syncEngine.resetRevokedState();
     broadcastSnapshot();

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type {
+  CompanionAuthInput,
   CompanionSettings,
   CompanionSlot,
   CompanionSnapshot,
@@ -11,6 +12,9 @@ export interface LuminarchBridge {
   onSnapshot(listener: (snapshot: CompanionSnapshot) => void): () => void;
   detectClientLog(): Promise<{ found: string | null; candidates: string[] }>;
   pickClientLog(): Promise<{ selected: string | null }>;
+  authWithPassword(
+    input: CompanionAuthInput
+  ): Promise<{ ok: boolean; needsEmailConfirmation?: boolean; message?: string; error?: string }>;
   linkWithCode(code: string): Promise<{ ok: boolean; error?: string }>;
   startGggOAuth(): Promise<{ ok: boolean; linked?: boolean; message?: string; error?: string }>;
   unlinkDevice(): Promise<{ ok: boolean }>;
@@ -31,6 +35,7 @@ const api: LuminarchBridge = {
   },
   detectClientLog: () => ipcRenderer.invoke("companion:detect-log"),
   pickClientLog: () => ipcRenderer.invoke("companion:pick-log"),
+  authWithPassword: (input) => ipcRenderer.invoke("companion:auth-password", input),
   linkWithCode: (code) => ipcRenderer.invoke("companion:link-code", code),
   startGggOAuth: () => ipcRenderer.invoke("companion:ggg-oauth"),
   unlinkDevice: () => ipcRenderer.invoke("companion:unlink"),

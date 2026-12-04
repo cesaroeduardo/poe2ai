@@ -7,6 +7,14 @@ export const linkDeviceSchema = z.object({
   appVersion: z.string().trim().min(1).max(40).optional()
 });
 
+export const companionAuthSchema = z.object({
+  mode: z.enum(["signin", "signup"]).default("signin"),
+  email: z.string().trim().email().max(254),
+  password: z.string().min(6).max(128),
+  deviceName: z.string().trim().min(1).max(120).optional(),
+  appVersion: z.string().trim().min(1).max(40).optional()
+});
+
 export const companionOauthExchangeSchema = z.object({
   code: z.string().min(1).max(2048),
   codeVerifier: z.string().min(43).max(128),
