@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,15 @@ export function McpClientsPanel({
   appUrl: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const mcpUrl = `${appUrl.replace(/\/+$/, "")}/api/mcp`;
+  const [origin, setOrigin] = useState(() => appUrl.replace(/\/+$/, ""));
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      setOrigin(window.location.origin.replace(/\/+$/, ""));
+    }
+  }, []);
+
+  const mcpUrl = `${origin}/api/mcp`;
 
   async function copyUrl() {
     try {
