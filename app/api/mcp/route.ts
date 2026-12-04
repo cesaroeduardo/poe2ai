@@ -5,6 +5,7 @@ import { handleMcpPost } from "@/lib/mcp/http";
 import { wwwAuthenticate } from "@/lib/mcp/oauth/metadata";
 import { getOauthStore } from "@/lib/mcp/oauth/supabase-store";
 import { poeService } from "@/lib/poe/service";
+import { getCompanionStore } from "@/lib/companion/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,7 +41,8 @@ export async function POST(request: Request) {
     appUrl: env.appUrl(),
     poe: poeService,
     loadIdentity: loadAccountIdentity,
-    store: getOauthStore()
+    store: getOauthStore(),
+    companion: getCompanionStore()
   });
   return withCors(response);
 }

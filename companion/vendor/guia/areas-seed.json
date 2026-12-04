@@ -1,0 +1,680 @@
+{
+  "catalogVersion": "35a78c9",
+  "areas": [
+    {
+      "areaId": "g1_1",
+      "act": 1,
+      "nameEn": "The Riverbank",
+      "namePt": "Margem do Rio",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_town",
+      "act": 1,
+      "nameEn": "Clearfell Encampment",
+      "namePt": "Acampamento Clearfell",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_2",
+      "act": 1,
+      "nameEn": "Clearfell",
+      "namePt": "Clearfell",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 2
+    },
+    {
+      "areaId": "g1_3",
+      "act": 1,
+      "nameEn": "Mud Burrow",
+      "namePt": "Buraco de Lama",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_4",
+      "act": 1,
+      "nameEn": "The Grelwood",
+      "namePt": "Grelwood",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 2
+    },
+    {
+      "areaId": "g1_5",
+      "act": 1,
+      "nameEn": "The Red Vale",
+      "namePt": "O Vale Vermelho",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 4
+    },
+    {
+      "areaId": "g1_6",
+      "act": 1,
+      "nameEn": "The Grim Tangle",
+      "namePt": "O Emaranhado Cruel",
+      "town": false,
+      "levelMin": 4,
+      "levelMax": 5
+    },
+    {
+      "areaId": "g1_7",
+      "act": 1,
+      "nameEn": "Cemetery of the Eternals",
+      "namePt": "O Cemitério dos Eternos",
+      "town": false,
+      "levelMin": 5,
+      "levelMax": 6
+    },
+    {
+      "areaId": "g1_8",
+      "act": 1,
+      "nameEn": "Mausoleum of the Praetor",
+      "namePt": "Mausoléu do Pretor",
+      "town": false,
+      "levelMin": 7,
+      "levelMax": 7
+    },
+    {
+      "areaId": "g1_9",
+      "act": 1,
+      "nameEn": "Tomb of the Consort",
+      "namePt": "A Tumba da Consorte",
+      "town": false,
+      "levelMin": 6,
+      "levelMax": 7
+    },
+    {
+      "areaId": "g1_10",
+      "act": 1,
+      "nameEn": "Root Hollow",
+      "namePt": "Raiz Oca",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_11",
+      "act": 1,
+      "nameEn": "Hunting Grounds",
+      "namePt": "Campos de Caça",
+      "town": false,
+      "levelMin": 7,
+      "levelMax": 8
+    },
+    {
+      "areaId": "g1_12",
+      "act": 1,
+      "nameEn": "Freythorn",
+      "namePt": "Freythorn",
+      "town": false,
+      "levelMin": 9,
+      "levelMax": 10
+    },
+    {
+      "areaId": "g1_13_1",
+      "act": 1,
+      "nameEn": "Ogham Farmlands",
+      "namePt": "Glebas de Ogham",
+      "town": false,
+      "levelMin": 8,
+      "levelMax": 9
+    },
+    {
+      "areaId": "g1_13_2",
+      "act": 1,
+      "nameEn": "Ogham Village",
+      "namePt": "Vilarejo de Ogham",
+      "town": false,
+      "levelMin": 10,
+      "levelMax": 11
+    },
+    {
+      "areaId": "g1_14",
+      "act": 1,
+      "nameEn": "Manor Ramparts",
+      "namePt": "As Muralhas da Mansão",
+      "town": false,
+      "levelMin": 11,
+      "levelMax": 12
+    },
+    {
+      "areaId": "g1_15",
+      "act": 1,
+      "nameEn": "Ogham Manor",
+      "namePt": "Mansão de Ogham",
+      "town": false,
+      "levelMin": 12,
+      "levelMax": 13
+    },
+    {
+      "areaId": "g2_1",
+      "act": 2,
+      "nameEn": "Vastiri Outskirts",
+      "namePt": "Arredores de Vastiri",
+      "town": false,
+      "levelMin": 13,
+      "levelMax": 14
+    },
+    {
+      "areaId": "g2_town",
+      "act": 2,
+      "nameEn": "Ardura Caravan",
+      "namePt": "A Caravana Ardura",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g2_2",
+      "act": 2,
+      "nameEn": "Traitor's Passage",
+      "namePt": "Estreito da Traidora",
+      "town": false,
+      "levelMin": 16.5,
+      "levelMax": 17.5
+    },
+    {
+      "areaId": "g2_3a",
+      "act": 2,
+      "nameEn": "Halani Gates",
+      "namePt": "Os Portões Halani",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g2_3",
+      "act": 2,
+      "nameEn": "Halani Gates",
+      "namePt": "Os Portões Halani",
+      "town": false,
+      "levelMin": 17.5,
+      "levelMax": 18.5
+    },
+    {
+      "areaId": "g2_4_1",
+      "act": 2,
+      "nameEn": "Keth",
+      "namePt": "Keth",
+      "town": false,
+      "levelMin": 18.5,
+      "levelMax": 19
+    },
+    {
+      "areaId": "g2_4_2",
+      "act": 2,
+      "nameEn": "Lost City",
+      "namePt": "A Cidade Perdida",
+      "town": false,
+      "levelMin": 19,
+      "levelMax": 20
+    },
+    {
+      "areaId": "g2_4_3",
+      "act": 2,
+      "nameEn": "Buried Shrines",
+      "namePt": "Santuários Enterrados",
+      "town": false,
+      "levelMin": 20,
+      "levelMax": 21
+    },
+    {
+      "areaId": "g2_5_1",
+      "act": 2,
+      "nameEn": "Mastodon Badlands",
+      "namePt": "Sertão dos Mastodontes",
+      "town": false,
+      "levelMin": 21,
+      "levelMax": 21.5
+    },
+    {
+      "areaId": "g2_5_2",
+      "act": 2,
+      "nameEn": "Bone Pits",
+      "namePt": "Os Fossos de Ossos",
+      "town": false,
+      "levelMin": 21.5,
+      "levelMax": 22.5
+    },
+    {
+      "areaId": "g2_6",
+      "act": 2,
+      "nameEn": "Valley of the Titans",
+      "namePt": "Vale dos Titãs",
+      "town": false,
+      "levelMin": 22.5,
+      "levelMax": 23.5
+    },
+    {
+      "areaId": "g2_7",
+      "act": 2,
+      "nameEn": "Titan Grotto",
+      "namePt": "A Gruta do Titã",
+      "town": false,
+      "levelMin": 23.5,
+      "levelMax": 24
+    },
+    {
+      "areaId": "g2_8",
+      "act": 2,
+      "nameEn": "Deshar",
+      "namePt": "Deshar",
+      "town": false,
+      "levelMin": 24,
+      "levelMax": 25
+    },
+    {
+      "areaId": "g2_9_1",
+      "act": 2,
+      "nameEn": "Path of Mourning",
+      "namePt": "Caminho do Luto",
+      "town": false,
+      "levelMin": 25,
+      "levelMax": 26
+    },
+    {
+      "areaId": "g2_9_2",
+      "act": 2,
+      "nameEn": "Spires of Deshar",
+      "namePt": "As Torres de Deshar",
+      "town": false,
+      "levelMin": 26,
+      "levelMax": 27
+    },
+    {
+      "areaId": "g2_10_1",
+      "act": 2,
+      "nameEn": "Mawdun Quarry",
+      "namePt": "Pedreira Mawdun",
+      "town": false,
+      "levelMin": 14,
+      "levelMax": 15.5
+    },
+    {
+      "areaId": "g2_10_2",
+      "act": 2,
+      "nameEn": "Mawdun Mine",
+      "namePt": "Mina Mawdun",
+      "town": false,
+      "levelMin": 15.5,
+      "levelMax": 16.5
+    },
+    {
+      "areaId": "g2_12",
+      "act": 2,
+      "nameEn": "The Dreadnought",
+      "namePt": "Couraçado",
+      "town": false,
+      "levelMin": 27,
+      "levelMax": 28.5
+    },
+    {
+      "areaId": "g2_13",
+      "act": 2,
+      "nameEn": "Trial of the Sekhemas",
+      "namePt": "Provação das Sekhemas",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_1",
+      "act": 3,
+      "nameEn": "Sandswept Marsh",
+      "namePt": "Pântano das Areias",
+      "town": false,
+      "levelMin": 28.5,
+      "levelMax": 29
+    },
+    {
+      "areaId": "g3_town",
+      "act": 3,
+      "nameEn": "Ziggurat Encampment",
+      "namePt": "Acampamento Zigurate",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_2_1",
+      "act": 3,
+      "nameEn": "Infested Barrens",
+      "namePt": "Terras Infestadas",
+      "town": false,
+      "levelMin": 31,
+      "levelMax": 32
+    },
+    {
+      "areaId": "g3_2_2",
+      "act": 3,
+      "nameEn": "Matlan Waterways",
+      "namePt": "As Hidrovias de Matlan",
+      "town": false,
+      "levelMin": 34,
+      "levelMax": 35
+    },
+    {
+      "areaId": "g3_4",
+      "act": 3,
+      "nameEn": "Venom Crypts",
+      "namePt": "As Criptas Venenosas",
+      "town": false,
+      "levelMin": 30,
+      "levelMax": 31
+    },
+    {
+      "areaId": "g3_3",
+      "act": 3,
+      "nameEn": "Jungle Ruins",
+      "namePt": "Ruínas da Selva",
+      "town": false,
+      "levelMin": 29,
+      "levelMax": 30
+    },
+    {
+      "areaId": "g3_5",
+      "act": 3,
+      "nameEn": "Chimeral Wetlands",
+      "namePt": "Pantanal Quimérico",
+      "town": false,
+      "levelMin": 32,
+      "levelMax": 33
+    },
+    {
+      "areaId": "g3_6_1",
+      "act": 3,
+      "nameEn": "Jiquani's Machinarium",
+      "namePt": "Maquinário de Jiquani",
+      "town": false,
+      "levelMin": 33,
+      "levelMax": 33
+    },
+    {
+      "areaId": "g3_6_2",
+      "act": 3,
+      "nameEn": "Jiquani's Sanctum",
+      "namePt": "Santuário de Jiquani",
+      "town": false,
+      "levelMin": 33,
+      "levelMax": 34
+    },
+    {
+      "areaId": "g3_7",
+      "act": 3,
+      "nameEn": "Azak Bog",
+      "namePt": "O Charco Azak",
+      "town": false,
+      "levelMin": 35,
+      "levelMax": 36
+    },
+    {
+      "areaId": "g3_8",
+      "act": 3,
+      "nameEn": "Drowned City",
+      "namePt": "A Cidade Submersa",
+      "town": false,
+      "levelMin": 36,
+      "levelMax": 36
+    },
+    {
+      "areaId": "g3_9",
+      "act": 3,
+      "nameEn": "Molten Vault",
+      "namePt": "Cofre Derretido",
+      "town": false,
+      "levelMin": 37,
+      "levelMax": 37
+    },
+    {
+      "areaId": "g3_10_airlock",
+      "act": 3,
+      "nameEn": "Temple of Chaos",
+      "namePt": "O Templo do Caos",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_11",
+      "act": 3,
+      "nameEn": "Apex of Filth",
+      "namePt": "Ápice da Imundície",
+      "town": false,
+      "levelMin": 36,
+      "levelMax": 37
+    },
+    {
+      "areaId": "g3_12",
+      "act": 3,
+      "nameEn": "Temple of Kopec",
+      "namePt": "Templo de Kopec",
+      "town": false,
+      "levelMin": 37,
+      "levelMax": 38
+    },
+    {
+      "areaId": "g3_14",
+      "act": 3,
+      "nameEn": "Utzaal",
+      "namePt": "Utzaal",
+      "town": false,
+      "levelMin": 38,
+      "levelMax": 39
+    },
+    {
+      "areaId": "g3_16",
+      "act": 3,
+      "nameEn": "Aggorat",
+      "namePt": "Aggorat",
+      "town": false,
+      "levelMin": 39,
+      "levelMax": 40
+    },
+    {
+      "areaId": "g3_17",
+      "act": 3,
+      "nameEn": "Black Chambers",
+      "namePt": "As Câmaras Sombrias",
+      "town": false,
+      "levelMin": 40,
+      "levelMax": 41
+    },
+    {
+      "areaId": "g4_town",
+      "act": 4,
+      "nameEn": "Kingsmarch",
+      "namePt": "Kingsmarch",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_1_1",
+      "act": 4,
+      "nameEn": "Isle of Kin",
+      "namePt": "Ilha da Família",
+      "town": false,
+      "levelMin": 41,
+      "levelMax": 41.5
+    },
+    {
+      "areaId": "g4_1_2",
+      "act": 4,
+      "nameEn": "Volcanic Warrens",
+      "namePt": "Galerias Vulcânicas",
+      "town": false,
+      "levelMin": 41.5,
+      "levelMax": 42
+    },
+    {
+      "areaId": "g4_2_1",
+      "act": 4,
+      "nameEn": "Kedge Bay",
+      "namePt": "Baía Ancoreta",
+      "town": false,
+      "levelMin": 42,
+      "levelMax": 42.5
+    },
+    {
+      "areaId": "g4_2_2",
+      "act": 4,
+      "nameEn": "Journey's End",
+      "namePt": "Fim da Jornada",
+      "town": false,
+      "levelMin": 42.5,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_3_1",
+      "act": 4,
+      "nameEn": "Whakapanu Island",
+      "namePt": "Ilha Whakapanu",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_3_2",
+      "act": 4,
+      "nameEn": "Singing Caverns",
+      "namePt": "Cavernas Cantoras",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_4_1",
+      "act": 4,
+      "nameEn": "Eye of Hinekora",
+      "namePt": "Olho de Hinekora",
+      "town": false,
+      "levelMin": 45,
+      "levelMax": 46
+    },
+    {
+      "areaId": "g4_4_2",
+      "act": 4,
+      "nameEn": "Halls of the Dead",
+      "namePt": "Salão dos Mortos",
+      "town": false,
+      "levelMin": 46,
+      "levelMax": 47
+    },
+    {
+      "areaId": "g4_4_3",
+      "act": 4,
+      "nameEn": "Trial of the Ancestors",
+      "namePt": "Provação dos Ancestrais",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_5_1",
+      "act": 4,
+      "nameEn": "Abandoned Prison",
+      "namePt": "Prisão Abandonada",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 44
+    },
+    {
+      "areaId": "g4_5_2",
+      "act": 4,
+      "nameEn": "Solitary Confinement",
+      "namePt": "Confinamento Solitário",
+      "town": false,
+      "levelMin": 44,
+      "levelMax": 44
+    },
+    {
+      "areaId": "g4_7",
+      "act": 4,
+      "nameEn": "Shrike Island",
+      "namePt": "Ilha dos Peneireiros",
+      "town": false,
+      "levelMin": 44,
+      "levelMax": 45
+    },
+    {
+      "areaId": "g4_8a",
+      "act": 4,
+      "nameEn": "Arastas",
+      "namePt": "Arastas",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_8b",
+      "act": 4,
+      "nameEn": "Arastas",
+      "namePt": "Arastas",
+      "town": false,
+      "levelMin": 47,
+      "levelMax": 47
+    },
+    {
+      "areaId": "g4_10",
+      "act": 4,
+      "nameEn": "The Excavation",
+      "namePt": "A Excavação",
+      "town": false,
+      "levelMin": 47,
+      "levelMax": 48
+    },
+    {
+      "areaId": "g4_11_1a",
+      "act": 4,
+      "nameEn": "Ngakanu",
+      "namePt": "Ngakanu",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_11_1b",
+      "act": 4,
+      "nameEn": "Ngakanu",
+      "namePt": "Ngakanu",
+      "town": false,
+      "levelMin": 48,
+      "levelMax": 48
+    },
+    {
+      "areaId": "g4_11_2",
+      "act": 4,
+      "nameEn": "Heart of the Tribe",
+      "namePt": "Coração da Tribo",
+      "town": false,
+      "levelMin": 49,
+      "levelMax": 49
+    },
+    {
+      "areaId": "g4_13",
+      "act": 4,
+      "nameEn": "Plunder's Point",
+      "namePt": "Ponto dos Saqueadores",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g_endgame_town",
+      "act": 8,
+      "nameEn": "Ziggurat Refuge",
+      "namePt": "O Refúgio Zigurate",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    }
+  ]
+}

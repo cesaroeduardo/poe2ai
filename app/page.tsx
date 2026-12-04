@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
@@ -55,9 +54,6 @@ export default async function HomePage() {
         </div>
 
         <div className="relative z-10">
-          <Badge variant="gold" className="mb-6">
-            {home.badge}
-          </Badge>
           <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-poe-text md:text-6xl lg:text-7xl">
             {home.headlinePrefix}
             <br />
@@ -111,12 +107,6 @@ export default async function HomePage() {
       </div>
 
       <section className="mx-auto w-full max-w-6xl px-6 py-16">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-          {home.questionEyebrow}
-        </p>
-        <h2 className="mb-10 text-2xl font-bold text-poe-text">
-          {home.questionTitle}
-        </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {home.exampleQuestions.map((question) => (
             <QuestionCard key={question} question={question} />
@@ -129,8 +119,6 @@ export default async function HomePage() {
       </div>
 
       <LiveDemoSection
-        eyebrow={home.demoEyebrow}
-        title={home.demoTitle}
         userLabel={home.demoUserLabel}
         aiLabel={home.demoAiLabel}
         userMessage={home.demoUserMessage}
@@ -144,10 +132,6 @@ export default async function HomePage() {
       </div>
 
       <section className="mx-auto w-full max-w-6xl px-6 py-16">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-          {home.stepEyebrow}
-        </p>
-        <h2 className="mb-10 text-2xl font-bold text-poe-text">{home.stepTitle}</h2>
         <div className="grid gap-6 sm:grid-cols-3">
           {home.steps.map((step, index) => (
             <div key={step.number} className="flex gap-5">
@@ -164,6 +148,68 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
+      </div>
+
+      <section className="mx-auto flex w-full max-w-6xl items-center justify-center gap-4 px-6 py-10">
+        <span className="text-sm font-medium text-poe-muted">{home.worksWithLabel}</span>
+        <div className="flex items-center -space-x-2.5">
+          {[
+            {
+              name: "ChatGPT",
+              bg: "bg-[#101414]",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#10a37f]" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M12 3a4.5 4.5 0 0 1 4.2 2.9 4.5 4.5 0 0 1 2.9 6.6 4.5 4.5 0 0 1-3.2 6.8 4.5 4.5 0 0 1-7.8 0 4.5 4.5 0 0 1-3.2-6.8 4.5 4.5 0 0 1 2.9-6.6A4.5 4.5 0 0 1 12 3z" />
+                  <circle cx="12" cy="12" r="2.2" />
+                </svg>
+              ),
+            },
+            {
+              name: "Claude",
+              bg: "bg-[#1c120d]",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#d97757]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9M7.5 4.5l9 15M16.5 4.5l-9 15" />
+                </svg>
+              ),
+            },
+            {
+              name: "Gemini",
+              bg: "bg-[#101420]",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#60a5fa]" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" />
+                </svg>
+              ),
+            },
+            {
+              name: "Grokbot",
+              bg: "bg-[#141112]",
+              icon: (
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-poe-text" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M7 17L17 7" />
+                </svg>
+              ),
+            },
+          ].map((ai) => (
+            <div
+              key={ai.name}
+              title={ai.name}
+              aria-label={ai.name}
+              className={`group relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-poe-base ${ai.bg} ring-1 ring-poe-border shadow-poe-sm transition-all duration-200 hover:z-20 hover:-translate-y-2 hover:ring-poe-gold`}
+            >
+              {ai.icon}
+              <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-poe-border bg-poe-raised px-2 py-0.5 text-[11px] font-medium text-poe-text opacity-0 shadow-poe-sm transition-opacity duration-150 group-hover:opacity-100">
+                {ai.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto w-full max-w-6xl px-6 pb-16">
         <div className="relative overflow-hidden rounded-md border border-poe-border bg-poe-raised p-8 text-center shadow-poe-md">
           <div
@@ -173,9 +219,6 @@ export default async function HomePage() {
               background: "radial-gradient(ellipse at 50% 0%, rgba(255,90,46,0.12) 0%, rgba(159,31,20,0.06) 36%, transparent 64%)",
             }}
           />
-          <p className="relative mb-2 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-            {home.ctaEyebrow}
-          </p>
           <h2 className="relative mb-2 text-2xl font-bold text-poe-text">
             {home.ctaTitle}
           </h2>

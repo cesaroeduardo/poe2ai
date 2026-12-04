@@ -1,8 +1,15 @@
 .next
+.vercel
 node_modules
+companion/node_modules
+companion/dist-main
+companion/dist-renderer
+companion/release
 .env
 .env.local
 .env.*.local
 coverage
 dist
 *.tsbuildinfo
+
+.vercel

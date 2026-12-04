@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+companion/node_modules
+companion/release
+companion/dist-main
+companion/dist-renderer

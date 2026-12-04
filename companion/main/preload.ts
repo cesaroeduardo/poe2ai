@@ -1,0 +1,45 @@
+import { contextBridge, ipcRenderer } from "electron";
+import type {
+  CompanionSettings,
+  CompanionSlot,
+  CompanionSnapshot,
+  CreateOrUpdateCharacterInput
+} from "../shared/types";
+
+export interface LuminarchBridge {
+  getSnapshot(): Promise<CompanionSnapshot>;
+  onSnapshot(listener: (snapshot: CompanionSnapshot) => void): () => void;
+  detectClientLog(): Promise<{ found: string | null; candidates: string[] }>;
+  pickClientLog(): Promise<{ selected: string | null }>;
+  linkWithCode(code: string): Promise<{ ok: boolean; error?: string }>;
+  startGggOAuth(): Promise<{ ok: boolean; linked?: boolean; message?: string; error?: string }>;
+  unlinkDevice(): Promise<{ ok: boolean }>;
+  syncNow(): Promise<{ ok: boolean; error?: string }>;
+  saveCharacter(input: CreateOrUpdateCharacterInput): Promise<{ ok: boolean; error?: string }>;
+  selectActiveCharacter(characterId: string): Promise<{ ok: boolean }>;
+  assignLastItemSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
+  updateSettings(patch: Partial<CompanionSettings>): Promise<CompanionSettings>;
+  openDashboard(): Promise<void>;
+}
+
+const api: LuminarchBridge = {
+  getSnapshot: () => ipcRenderer.invoke("companion:get-snapshot"),
+  onSnapshot: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, snapshot: CompanionSnapshot) => listener(snapshot);
+    ipcRenderer.on("companion:snapshot", handler);
+    return () => ipcRenderer.removeListener("companion:snapshot", handler);
+  },
+  detectClientLog: () => ipcRenderer.invoke("companion:detect-log"),
+  pickClientLog: () => ipcRenderer.invoke("companion:pick-log"),
+  linkWithCode: (code) => ipcRenderer.invoke("companion:link-code", code),
+  startGggOAuth: () => ipcRenderer.invoke("companion:ggg-oauth"),
+  unlinkDevice: () => ipcRenderer.invoke("companion:unlink"),
+  syncNow: () => ipcRenderer.invoke("companion:sync-now"),
+  saveCharacter: (input) => ipcRenderer.invoke("companion:save-character", input),
+  selectActiveCharacter: (characterId) => ipcRenderer.invoke("companion:select-character", characterId),
+  assignLastItemSlot: (slot) => ipcRenderer.invoke("companion:assign-item-slot", slot),
+  updateSettings: (patch) => ipcRenderer.invoke("companion:update-settings", patch),
+  openDashboard: () => ipcRenderer.invoke("companion:open-dashboard")
+};
+
+contextBridge.exposeInMainWorld("luminarch", api);

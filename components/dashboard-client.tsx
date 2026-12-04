@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { CompanionPanel } from "@/components/companion-panel";
+import { ManualCharacterPanel } from "@/components/manual-character-panel";
+import { McpClientsPanel } from "@/components/mcp-clients-panel";
 import type { Dictionary } from "@/lib/i18n";
 
 type Status = {
@@ -23,10 +26,14 @@ type Character = Record<string, unknown>;
 export function DashboardClient({
   email,
   mockMode,
+  manualModeEnabled,
+  appUrl,
   dictionary,
 }: {
   email: string;
   mockMode: boolean;
+  manualModeEnabled: boolean;
+  appUrl: string;
   dictionary: Dictionary;
 }) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -189,6 +196,12 @@ export function DashboardClient({
           </p>
         )}
       </Card>
+
+      <CompanionPanel dictionary={dictionary} />
+
+      <McpClientsPanel dictionary={dictionary} appUrl={appUrl} />
+
+      {manualModeEnabled && <ManualCharacterPanel dictionary={dictionary} />}
     </div>
   );
 }

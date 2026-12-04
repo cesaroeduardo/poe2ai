@@ -22,32 +22,66 @@ export function AuthForm({ dictionary, nextPath = "/dashboard" }: { dictionary: 
     setError(null);
     setInfo(null);
 
-    const supabase = createClient();
-    const result =
-      mode === "sign-in"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
-            }
-          });
+    try {
+      const supabase = createClient();
+      const result =
+        mode === "sign-in"
+          ? await supabase.auth.signInWithPassword({ email, password })
+          : await supabase.auth.signUp({
+              email,
+              password,
+              options: {
+                emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+              }
+            });
 
-    setLoading(false);
+      if (result.error) {
+        setError(result.error.message);
+        return;
+      }
 
-    if (result.error) {
-      setError(result.error.message);
+      if (mode === "sign-up" && !result.data.session) {
+        setInfo(dictionary.auth.confirmEmail);
+        return;
+      }
+
+      router.replace(nextPath);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Authentication failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function sendMagicLink() {
+    if (!email.trim()) {
+      setError(`${dictionary.auth.email} is required.`);
       return;
     }
+    setLoading(true);
+    setError(null);
+    setInfo(null);
 
-    if (mode === "sign-up" && !result.data.session) {
-      setInfo(dictionary.auth.confirmEmail);
-      return;
+    try {
+      const supabase = createClient();
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+        }
+      });
+
+      if (otpError) {
+        setError(otpError.message);
+        return;
+      }
+      setInfo(dictionary.auth.magicLinkSent);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to send magic link.");
+    } finally {
+      setLoading(false);
     }
-
-    router.replace(nextPath);
-    router.refresh();
   }
 
   return (
@@ -94,6 +128,15 @@ export function AuthForm({ dictionary, nextPath = "/dashboard" }: { dictionary: 
       <div className="space-y-2 pt-1">
         <Button type="submit" loading={loading} loadingLabel={dictionary.common.working} className="w-full">
           {mode === "sign-in" ? dictionary.common.signIn : dictionary.auth.createAccount}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="w-full"
+          disabled={loading}
+          onClick={() => void sendMagicLink()}
+        >
+          {dictionary.auth.magicLink}
         </Button>
         <Button
           type="button"

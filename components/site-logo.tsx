@@ -7,14 +7,14 @@ export function SiteLogo({ className }: { className?: string }) {
     <Link href="/" className={cn("inline-flex items-center gap-3", className)}>
       <Image
         src="/images/favicon.png"
-        alt="LuminarchAI"
+        alt="Luminarch Companion"
         width={36}
         height={36}
         priority
         className="h-9 w-9 rounded-sm object-contain"
       />
       <span className="font-heading text-sm font-semibold uppercase tracking-poe-widest text-poe-gold">
-        Luminarch AI
+        Luminarch Companion
       </span>
     </Link>
   );

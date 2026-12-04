@@ -4,6 +4,7 @@ import { MCP_SERVER_INSTRUCTIONS } from "@/lib/mcp/instructions";
 import { handleMcpPost, type McpRuntime } from "@/lib/mcp/http";
 import { createMemoryOauthStore } from "@/lib/mcp/oauth/store";
 import { issueTokenSet } from "@/lib/mcp/oauth/tokens";
+import { createMemoryCompanionStore, type CompanionStore } from "@/lib/companion/store";
 import type { PoeService } from "@/lib/poe/service";
 
 const issuer = "http://localhost:3000";
@@ -13,7 +14,9 @@ beforeAll(() => {
   process.env.ENCRYPTION_KEY = "test-encryption-key";
 });
 
-function runtime(overrides?: Partial<PoeService> & { seen?: { userId?: string; input?: unknown } }): McpRuntime {
+function runtime(
+  overrides?: Partial<PoeService> & { seen?: { userId?: string; input?: unknown }; companion?: CompanionStore }
+): McpRuntime {
   const seen = overrides?.seen ?? {};
   const poe = {
     async getAccountSummary(userId: string) {
@@ -54,6 +57,7 @@ function runtime(overrides?: Partial<PoeService> & { seen?: { userId?: string; i
       displayName: "Duda"
     }),
     store: createMemoryOauthStore(),
+    companion: overrides?.companion ?? createMemoryCompanionStore(),
     limit: async () => ({ ok: true })
   };
 }
@@ -103,7 +107,12 @@ describe("mcp tools", () => {
       "get_account_status",
       "list_characters",
       "get_character_equipment",
-      "prepare_upgrade_path"
+      "prepare_upgrade_path",
+      "get_companion_context",
+      "get_catalog_area",
+      "parse_item_text",
+      "list_companion_characters",
+      "get_companion_gear"
     ]);
     for (const tool of tools) {
       expect(tool.annotations.readOnlyHint).toBe(true);

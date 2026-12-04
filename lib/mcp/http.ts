@@ -7,6 +7,7 @@ import { verifyAccessToken } from "@/lib/mcp/oauth/tokens";
 import type { OauthStore } from "@/lib/mcp/oauth/store";
 import type { AccountIdentity } from "@/lib/identity";
 import type { PoeService } from "@/lib/poe/service";
+import type { CompanionStore } from "@/lib/companion/store";
 
 const DISCOVERY_METHODS = new Set(["initialize", "ping", "tools/list", "resources/list", "prompts/list"]);
 
@@ -15,6 +16,7 @@ export type McpRuntime = {
   poe: PoeService;
   loadIdentity: (userId: string) => Promise<AccountIdentity>;
   store: OauthStore;
+  companion?: CompanionStore;
   limit?: (key: string, limit: number, windowMs: number) => Promise<{ ok: boolean }>;
 };
 
@@ -94,6 +96,7 @@ export async function handleMcpPost(request: Request, runtime: McpRuntime) {
     appUrl,
     poe: runtime.poe,
     loadIdentity: runtime.loadIdentity,
+    companion: runtime.companion,
     limit: runtime.limit
   });
   const transport = new WebStandardStreamableHTTPServerTransport({

@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/dashboard-client";
-import { getCurrentUser } from "@/lib/auth";
-import { isMockMode } from "@/lib/ggg/mock";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SiteLogo } from "@/components/site-logo";
+import { getCurrentUser } from "@/lib/auth";
+import { env } from "@/lib/env";
+import { isMockMode } from "@/lib/ggg/mock";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function DashboardPage() {
@@ -21,7 +22,7 @@ export default async function DashboardPage() {
             <p className="text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
               {dictionary.common.dashboard}
             </p>
-            <h1 className="mt-1 text-3xl font-bold text-poe-text">LuminarchAI</h1>
+            <h1 className="mt-1 text-3xl font-bold text-poe-text">Luminarch Companion</h1>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <LanguageSwitcher locale={locale} label={dictionary.common.language} />
@@ -33,6 +34,8 @@ export default async function DashboardPage() {
         <DashboardClient
           email={user.email ?? ""}
           mockMode={isMockMode()}
+          manualModeEnabled={env.manualModeEnabled()}
+          appUrl={env.appUrl()}
           dictionary={dictionary}
         />
       </div>

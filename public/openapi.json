@@ -441,6 +441,118 @@
           }
         }
       }
+    },
+    "/api/companion/context": {
+      "get": {
+        "operationId": "getCompanionCurrentContext",
+        "summary": "Get the player's current area, act, guide steps and permanent bonuses",
+        "description": "Returns the latest area observed by Luminarch Companion, matching campaign guide steps, permanent bonuses, and next steps. If no area was sent yet, returns area: null with a note.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Supabase user id shown in the app dashboard."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current companion area context"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/areas/{areaId}": {
+      "get": {
+        "operationId": "getCatalogArea",
+        "summary": "Get campaign guide steps and permanent bonuses for a Path of Exile 2 area",
+        "description": "Looks up an area by id (e.g. g1_2) or name (e.g. Clearfell) from the Guia do Exilado catalog (MIT, zahduk).",
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Area id (e.g. g1_2) or area name."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Area details, guide steps, bonuses, and next steps"
+          },
+          "404": {
+            "description": "Area not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/parse-item": {
+      "post": {
+        "operationId": "parseItemText",
+        "summary": "Parse a Ctrl+Alt+C or Ctrl+C item text pasted by the user",
+        "description": "Parses Path of Exile 2 item text in English or Portuguese on the server and returns ParsedItem, GGG item format, and modifier tier/roll details.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Raw item text copied in Path of Exile 2 (Ctrl+C or Ctrl+Alt+C)."
+                  },
+                  "slot": {
+                    "type": "string",
+                    "description": "Optional equipment slot (e.g. Helm, Weapon, Ring)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Parsed item payload"
+          },
+          "400": {
+            "description": "Input does not look like a PoE2 item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

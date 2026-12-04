@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Geist } from "next/font/google";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const bricolageGrotesque = Bricolage_Grotesque({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-bricolage-grotesque",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -33,15 +27,15 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: "https://luminarchai.vercel.app",
-      siteName: "LuminarchAI",
-      images: [
-        {
-          url: "/images/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "LuminarchAI — Build Assistant for Path of Exile 2",
-        },
-      ],
+        siteName: "Luminarch Companion",
+        images: [
+          {
+            url: "/images/og-image.png",
+            width: 1200,
+            height: 630,
+            alt: "Luminarch Companion — Build Assistant for Path of Exile 2",
+          },
+        ],
       type: "website",
     },
     twitter: {
@@ -60,8 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <body
         className={cn(
-          bricolageGrotesque.variable,
-          plusJakartaSans.variable,
+          geist.variable,
           "min-h-screen bg-poe-base text-poe-text antialiased"
         )}
       >

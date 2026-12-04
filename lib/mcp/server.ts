@@ -8,6 +8,10 @@ import { wwwAuthenticate } from "@/lib/mcp/oauth/metadata";
 import type { AccountIdentity } from "@/lib/identity";
 import type { PoeService } from "@/lib/poe/service";
 import { upgradePathSchema } from "@/lib/schemas";
+import { getCatalogAreaDetail } from "@/lib/catalog/store";
+import { parseCopiedItemText } from "@/lib/catalog/item-parser";
+import { COMPANION_SLOTS } from "@/lib/catalog/types";
+import { getCompanionStore, type CompanionStore } from "@/lib/companion/store";
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -80,9 +84,11 @@ export function createLuminarchMcpServer(options: {
   appUrl: string;
   poe: PoeService;
   loadIdentity: (userId: string) => Promise<AccountIdentity>;
+  companion?: CompanionStore;
   limit?: Limiter;
 }) {
   const limit = options.limit ?? defaultLimiter;
+  const companion = options.companion ?? getCompanionStore();
   const appUrl = options.appUrl.replace(/\/+$/, "");
   const server = new McpServer(
     { name: "luminarch", version: "0.1.0" },
@@ -290,6 +296,206 @@ export function createLuminarchMcpServer(options: {
         return textResult(summary, result);
       } catch (error) {
         return toolError(error instanceof Error ? error.message : "Unable to prepare upgrade-path analysis.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_companion_context",
+    {
+      title: "Get companion campaign context",
+      description:
+        "Use this when the player asks about quests, what to do next, current area, or permanent campaign bonuses. Returns the latest area reported by Luminarch Companion, guide steps, next steps, and permanent bonuses. Do not pass a user id. If area is null or stale is true, ask the player which area they are in and call get_catalog_area.",
+      inputSchema: {},
+      outputSchema: {
+        area: z.any().nullable(),
+        guideSteps: z.array(z.any()),
+        bonuses: z.array(z.any()),
+        nextSteps: z.array(z.any()),
+        activeCharacter: z.any().nullable(),
+        source: z.literal("companion"),
+        stale: z.boolean(),
+        catalogVersion: z.string(),
+        note: z.string().optional()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async (_args, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:get_companion_context:${auth.userId}`, 60, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      try {
+        const ctx = await companion.getCompanionContext(auth.userId);
+        const text = ctx.area
+          ? `Current area: ${ctx.area.nameEn} (Act ${ctx.area.act ?? "?"}, ${ctx.guideSteps.length} guide step(s), ${ctx.bonuses.length} bonus(es))${ctx.stale ? " [stale >30m]" : ""}.`
+          : ctx.note ?? "No area reported by Luminarch Companion yet. Ask the user where they are and call get_catalog_area.";
+        return textResult(text, ctx as unknown as Record<string, unknown>);
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to load companion context.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_catalog_area",
+    {
+      title: "Get campaign area guide",
+      description:
+        "Use this to look up a Path of Exile 2 campaign area by id (e.g. g1_2) or name (e.g. Clearfell) and return its guide steps, permanent bonuses, and next steps from the Guia do Exilado catalog (MIT, zahduk). Do not invent quest rewards not present in the response.",
+      inputSchema: {
+        areaId: z
+          .string()
+          .min(1)
+          .max(120)
+          .describe("Area id (e.g. g1_2) or area name in English or Portuguese (e.g. Clearfell).")
+      },
+      outputSchema: {
+        area: z.any(),
+        guideSteps: z.array(z.any()),
+        bonuses: z.array(z.any()),
+        nextSteps: z.array(z.any()),
+        catalogVersion: z.string(),
+        attribution: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ areaId }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:get_catalog_area:${auth.userId}`, 60, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      try {
+        const detail = await getCatalogAreaDetail(areaId);
+        if (!detail) {
+          return toolError(`Area "${areaId}" was not found in the campaign catalog.`);
+        }
+        return textResult(
+          `Area ${detail.area.nameEn} (${detail.area.id}, Act ${detail.area.act ?? "?"}): ${detail.guideSteps.length} step(s), ${detail.bonuses.length} permanent bonus(es).`,
+          detail as unknown as Record<string, unknown>
+        );
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to load area details.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "parse_item_text",
+    {
+      title: "Parse PoE2 item text",
+      description:
+        "Use this whenever the player pastes a Path of Exile 2 item copied with Ctrl+C or Ctrl+Alt+C (in English or Portuguese). Parses rarity, base, item level, modifiers, tiers, and roll quality on the server and returns both ParsedItem and GGG item format.",
+      inputSchema: {
+        text: z
+          .string()
+          .min(1)
+          .max(20_000)
+          .describe("Raw item text copied from Path of Exile 2 (Ctrl+C or Ctrl+Alt+C) in EN or PT."),
+        slot: z
+          .enum(COMPANION_SLOTS)
+          .optional()
+          .describe("Optional equipment slot to assign as inventoryId (e.g. Helm, Weapon, Ring).")
+      },
+      outputSchema: {
+        ok: z.literal(true),
+        gameLang: z.enum(["en", "pt"]),
+        advanced: z.boolean(),
+        parsed: z.any(),
+        gggItem: z.any(),
+        modDetails: z.array(z.any()),
+        untranslatedLines: z.array(z.string())
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ text, slot }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:parse_item_text:${auth.userId}`, 60, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      const result = parseCopiedItemText(text, { slot });
+      if (!result.ok) {
+        return toolError(result.error);
+      }
+      const label = [result.gggItem.name, result.gggItem.typeLine].filter(Boolean).join(" — ");
+      return textResult(
+        `Parsed ${result.gameLang.toUpperCase()} item (${result.advanced ? "Ctrl+Alt+C advanced" : "Ctrl+C basic"}): ${label} (${result.modDetails.length} mod(s)).`,
+        result as unknown as Record<string, unknown>
+      );
+    }
+  );
+
+  server.registerTool(
+    "list_companion_characters",
+    {
+      title: "List manual companion characters",
+      description:
+        "Use this when the player asks about their build, character, or upgrades and GGG is not connected (or to check manual/companion characters). Returns the manual characters saved in Luminarch Companion or the dashboard and which one is active. Do not pass a user id.",
+      inputSchema: {},
+      outputSchema: {
+        characters: z.array(z.any())
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async (_args, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:list_companion_characters:${auth.userId}`, 60, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      try {
+        const characters = await companion.listCharacters(auth.userId);
+        return textResult(
+          characters.length > 0
+            ? `Found ${characters.length} manual/companion character(s).`
+            : "No manual/companion characters saved yet. Ask the user for their build details or let them add characters in the Luminarch dashboard or Companion.",
+          { characters }
+        );
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to load companion characters.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_companion_gear",
+    {
+      title: "Get manual companion character gear",
+      description:
+        "Use this after list_companion_characters to read the equipped items and modDetails for one manual/companion character in standard GGG item format. Pass characterId from list_companion_characters. Do not pass a user id.",
+      inputSchema: {
+        characterId: z
+          .string()
+          .uuid()
+          .describe("UUID of the manual/companion character returned by list_companion_characters.")
+      },
+      outputSchema: {
+        character: z.any(),
+        modDetails: z.record(z.string(), z.array(z.any())),
+        updatedAt: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ characterId }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:get_companion_gear:${auth.userId}`, 60, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      try {
+        const gearPayload = await companion.getCharacterGear(auth.userId, characterId);
+        if (!gearPayload) {
+          return toolError(`Manual/companion character "${characterId}" was not found.`);
+        }
+        return textResult(
+          `Loaded manual gear for ${gearPayload.character.name} (${gearPayload.character.equipment.length} equipped slot(s)).`,
+          gearPayload as unknown as Record<string, unknown>
+        );
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to load companion gear.");
       }
     }
   );

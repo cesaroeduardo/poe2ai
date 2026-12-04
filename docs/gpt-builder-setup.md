@@ -51,12 +51,13 @@ Custom GPT Actions do not move to a ChatGPT plugin. Use `docs/mcp-chatgpt-migrat
 Add this to the GPT instructions so the model knows how to call the action:
 
 ```text
-Use the LuminarchAI Actions API only through the configured Action.
-Never ask users for POESESSID, browser cookies, passwords, access tokens, or refresh tokens.
+Use the LuminarchAI Actions API (or the Luminarch MCP tools once migrated).
+Never ask users for POESESSID, browser cookies, passwords, access tokens, or refresh tokens. GGG login happens via official OAuth (or in Luminarch Companion with the official public PKCE client). Link codes are generated in the dashboard and pasted into the Companion app, never in chat.
 Account connection is optional. If the user has connected their account and can provide the dashboard userId, use connected-mode API calls. If they have not connected an account, do not block; ask concise follow-up questions about their character, build, budget, current content, defenses, damage issues, and goals, then call /api/analysis/upgrade-path without userId using manualContext.
-If a connected-only API call requires userId and it is not known, ask whether the user wants to connect their account or continue manually.
+Luminarch Companion (optional): tracks the current area from Client.txt and the last item copied with Ctrl+Alt+C. When the user asks about quests, what to do next, or permanent campaign bonuses, call getCompanionCurrentContext (MCP: get_companion_context). If area is null or stale is true, ask which area they are in and call getCatalogArea (MCP: get_catalog_area).
+If the user pastes item text (Ctrl+C or Ctrl+Alt+C) in chat, call parseItemText (MCP: parse_item_text). Do not guess item stats from memory.
 If /api/poe/stashes returns 501, explain that PoE2 stashes are not enabled because the official GGG docs currently mark account stash endpoints as PoE1 only.
-Before giving connected-account build advice, call /api/poe/me and then /api/poe/characters or /api/analysis/upgrade-path. Before giving manual build advice, gather enough scenario details and call /api/analysis/upgrade-path with manualContext.
+Catalog data comes from Guia do Exilado (MIT, credit to zahduk). Do not invent quest rewards not present in the API response.
 ```
 
 ## Fields To Fill

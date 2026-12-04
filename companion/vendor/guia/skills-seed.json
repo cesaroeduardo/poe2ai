@@ -1,0 +1,1017 @@
+{
+  "catalogVersion": "35a78c9",
+  "skills": [
+    {
+      "en": "Acidic Concoction",
+      "pt": "Composto Ácido"
+    },
+    {
+      "en": "Align Fate",
+      "pt": "Alinhar Destinos"
+    },
+    {
+      "en": "Ancestral Spirits",
+      "pt": "Espíritos Ancestrais"
+    },
+    {
+      "en": "Animus Exchange",
+      "pt": "Troca de Ânimo"
+    },
+    {
+      "en": "Animus Splinters",
+      "pt": "Fragmentos de Ânimo"
+    },
+    {
+      "en": "Apocalypse",
+      "pt": "Apocalipse"
+    },
+    {
+      "en": "Arbiters Reach",
+      "pt": "Alcance do Árbitro"
+    },
+    {
+      "en": "Archon of Chayula",
+      "pt": "Arconte de Chayula"
+    },
+    {
+      "en": "Arctic Howl",
+      "pt": "Uivo Ártico"
+    },
+    {
+      "en": "Armour Piercing Rounds",
+      "pt": "Munições Fura-armadura"
+    },
+    {
+      "en": "Artillery Ballista",
+      "pt": "Balista de Artilharia"
+    },
+    {
+      "en": "Attrition",
+      "pt": "Atrito"
+    },
+    {
+      "en": "Axe Slash",
+      "pt": "Golpe com Machado"
+    },
+    {
+      "en": "Azmerian Swarms",
+      "pt": "Enxames Azmeri"
+    },
+    {
+      "en": "Azmerian Wolf",
+      "pt": "Lobo Azmeri"
+    },
+    {
+      "en": "Barkskin",
+      "pt": "Pele de Casca de Árvore"
+    },
+    {
+      "en": "Barrier Invocation",
+      "pt": "Invocação de Barreira"
+    },
+    {
+      "en": "Bitter Dead",
+      "pt": "Morto Mordaz"
+    },
+    {
+      "en": "Black Powder Blitz",
+      "pt": "Ataque da Pólvora Negra"
+    },
+    {
+      "en": "Bleeding Concoction",
+      "pt": "Composto Sangrento"
+    },
+    {
+      "en": "Blink",
+      "pt": "Teletransporte"
+    },
+    {
+      "en": "Blood Boil",
+      "pt": "Furúnculo Sangrento"
+    },
+    {
+      "en": "Bow Shot",
+      "pt": "Disparo com Arco"
+    },
+    {
+      "en": "Breachlords Amalgam",
+      "pt": "Amálgama do Lorde da Fenda"
+    },
+    {
+      "en": "Breachlords Rift",
+      "pt": "Fissura do Lorde da Fenda"
+    },
+    {
+      "en": "Briarpatch",
+      "pt": "Espinheiro"
+    },
+    {
+      "en": "Bursting Fen Toad",
+      "pt": "Sapo do Brejo Explosivo"
+    },
+    {
+      "en": "Cackling Companions",
+      "pt": "Companheiras de Alcateia"
+    },
+    {
+      "en": "Called Shots",
+      "pt": "Disparos Anunciados"
+    },
+    {
+      "en": "Cast on Block",
+      "pt": "Conjurar ao Bloquear"
+    },
+    {
+      "en": "Cast on Charm Use",
+      "pt": "Conjurar ao Usar Patuás"
+    },
+    {
+      "en": "Cast on Dodge",
+      "pt": "Conjurar com Cambalhota Evasiva"
+    },
+    {
+      "en": "Cathas Brilliance",
+      "pt": "Genialidade de Catha"
+    },
+    {
+      "en": "Chaotic Surge",
+      "pt": "Fúria Caótica"
+    },
+    {
+      "en": "Charge Regulation",
+      "pt": "Gerenciamento de Cargas"
+    },
+    {
+      "en": "Charged Staff",
+      "pt": "Cajado Energizado"
+    },
+    {
+      "en": "Claw Stab",
+      "pt": "Golpe com Garra"
+    },
+    {
+      "en": "Cluster Grenade",
+      "pt": "Salva de Granadas"
+    },
+    {
+      "en": "Concussive Runes",
+      "pt": "Runas Concussivas"
+    },
+    {
+      "en": "Conductive Runes",
+      "pt": "Runas Condutoras"
+    },
+    {
+      "en": "Consecrate",
+      "pt": "Consagrar"
+    },
+    {
+      "en": "Crackling Palm",
+      "pt": "Palma Crepitante"
+    },
+    {
+      "en": "Cross Slash",
+      "pt": "Talho Cruzado"
+    },
+    {
+      "en": "Crossbow Shot",
+      "pt": "Disparo com Besta"
+    },
+    {
+      "en": "Crushing Fear",
+      "pt": "Medo Devastador"
+    },
+    {
+      "en": "Dagger Stab",
+      "pt": "Golpe com Adaga"
+    },
+    {
+      "en": "Decompose",
+      "pt": "Decomposição"
+    },
+    {
+      "en": "Defiance Banner",
+      "pt": "Estandarte Desafiador"
+    },
+    {
+      "en": "Demon Form",
+      "pt": "Forma Demoníaca"
+    },
+    {
+      "en": "Detonate Living",
+      "pt": "Detonar os Vivos"
+    },
+    {
+      "en": "Devour",
+      "pt": "Devorar"
+    },
+    {
+      "en": "DNT UNUSED",
+      "pt": "[DNT] UNUSED"
+    },
+    {
+      "en": "Dread Banner",
+      "pt": "Estandarte Horrendo"
+    },
+    {
+      "en": "Elemental Expression",
+      "pt": "Manifestação Elemental"
+    },
+    {
+      "en": "Elemental Invocation",
+      "pt": "Invocação Elemental"
+    },
+    {
+      "en": "Elemental Storm",
+      "pt": "Tormenta Elemental"
+    },
+    {
+      "en": "Elemental Surge",
+      "pt": "Fúria Elemental"
+    },
+    {
+      "en": "Emergency Reload",
+      "pt": "Recarregamento de Emergência"
+    },
+    {
+      "en": "Encase in Jade",
+      "pt": "Envolver em Jade"
+    },
+    {
+      "en": "Entangle",
+      "pt": "Emaranhar"
+    },
+    {
+      "en": "Eshs Prowess",
+      "pt": "Proeza de Esh"
+    },
+    {
+      "en": "Eternal March",
+      "pt": "Marcha Eterna"
+    },
+    {
+      "en": "Explosive Concoction",
+      "pt": "Composto Explosivo"
+    },
+    {
+      "en": "Explosive Grenade",
+      "pt": "Granada Explosiva"
+    },
+    {
+      "en": "Explosive Shot",
+      "pt": "Disparo Explosivo"
+    },
+    {
+      "en": "Explosive Transmutation",
+      "pt": "Transmutação Explosiva"
+    },
+    {
+      "en": "Falling Thunder",
+      "pt": "Pancada Trovejante"
+    },
+    {
+      "en": "Feral Invocation",
+      "pt": "Invocação Feral"
+    },
+    {
+      "en": "Ferocious Roar",
+      "pt": "Rugido Feroz"
+    },
+    {
+      "en": "Fire Spell on Hit",
+      "pt": "Magia de Fogo ao Atingir"
+    },
+    {
+      "en": "Fist Of Kalguur",
+      "pt": "Punho de Kalguur"
+    },
+    {
+      "en": "Flail Strike",
+      "pt": "Golpe com Mangual"
+    },
+    {
+      "en": "Flame Breath",
+      "pt": "Sopro de Chamas"
+    },
+    {
+      "en": "Flash Grenade",
+      "pt": "Granada Ofuscante"
+    },
+    {
+      "en": "Flicker Strike",
+      "pt": "Golpe Súbito"
+    },
+    {
+      "en": "Fragmentation Rounds",
+      "pt": "Munições de Fragmentação"
+    },
+    {
+      "en": "Fragments Of The Past",
+      "pt": "Fragmentos do Passado"
+    },
+    {
+      "en": "Freezing Mark",
+      "pt": "Marca Congelante"
+    },
+    {
+      "en": "Frostflame Nova",
+      "pt": "Nova de Chamas Gélidas"
+    },
+    {
+      "en": "Frozen Locus",
+      "pt": "Zona Congelante"
+    },
+    {
+      "en": "Fulminating Concoction",
+      "pt": "Composto Fulminante"
+    },
+    {
+      "en": "Furious Slam",
+      "pt": "Pancada Furiosa"
+    },
+    {
+      "en": "Fury of the Mountain",
+      "pt": "Furor da Montanha"
+    },
+    {
+      "en": "Future-Past",
+      "pt": "Passado e Futuro"
+    },
+    {
+      "en": "Galvanic Shards",
+      "pt": "Fragmentos Galvânicos"
+    },
+    {
+      "en": "Gas Grenade",
+      "pt": "Granada Gasosa"
+    },
+    {
+      "en": "Gathering Storm",
+      "pt": "Tempestade Iminente"
+    },
+    {
+      "en": "Gelid Palm",
+      "pt": "Palma Gélida"
+    },
+    {
+      "en": "Gemini Surge",
+      "pt": "Fúria Gêmea"
+    },
+    {
+      "en": "Ghost Dance",
+      "pt": "Dança Fantasma"
+    },
+    {
+      "en": "Glacial Bolt",
+      "pt": "Seta Glacial"
+    },
+    {
+      "en": "Glacial Cascade",
+      "pt": "Cascata Glacial"
+    },
+    {
+      "en": "Grim Pillars",
+      "pt": "Pilares Funestos"
+    },
+    {
+      "en": "Hailstorm Rounds",
+      "pt": "Munições de Saraivada de Granizo"
+    },
+    {
+      "en": "Hand of Chayula",
+      "pt": "Mão de Chayula"
+    },
+    {
+      "en": "Harbinger of Madness",
+      "pt": "Emissário da Loucura"
+    },
+    {
+      "en": "Healing Runes",
+      "pt": "Runas Curativas"
+    },
+    {
+      "en": "Her Declaration",
+      "pt": "Sua Declaração"
+    },
+    {
+      "en": "Herald of Ash",
+      "pt": "Arauto Vulcânico"
+    },
+    {
+      "en": "Herald of Blood",
+      "pt": "Arauto Sangrento"
+    },
+    {
+      "en": "Herald of Ice",
+      "pt": "Arauto Glacial"
+    },
+    {
+      "en": "Herald of the Royal Queen",
+      "pt": "Arauto da Rainha"
+    },
+    {
+      "en": "Herald of Thunder",
+      "pt": "Arauto Trovejante"
+    },
+    {
+      "en": "High Velocity Rounds",
+      "pt": "Munições de Alta Velocidade"
+    },
+    {
+      "en": "Hollow Focus",
+      "pt": "Concentração Oca"
+    },
+    {
+      "en": "Hollow Form",
+      "pt": "Forma Oca"
+    },
+    {
+      "en": "Hollow Resonance",
+      "pt": "Ressonância Oca"
+    },
+    {
+      "en": "Hollow Shell",
+      "pt": "Concha Oca"
+    },
+    {
+      "en": "Ice Shards",
+      "pt": "Estacas de Gelo"
+    },
+    {
+      "en": "Ice Strike",
+      "pt": "Golpe de Gelo"
+    },
+    {
+      "en": "Incendiary Shot",
+      "pt": "Disparo Incendiário"
+    },
+    {
+      "en": "Inevitable Agony",
+      "pt": "Agonia Inevitável"
+    },
+    {
+      "en": "Into the Breach",
+      "pt": "Na Fenda"
+    },
+    {
+      "en": "Kelari, the Tainted Sands",
+      "pt": "Kelari, as Areias Maculadas"
+    },
+    {
+      "en": "Kelaris Deception",
+      "pt": "Ardil de Kelari"
+    },
+    {
+      "en": "Kelaris Judgment",
+      "pt": "Julgamento de Kelari"
+    },
+    {
+      "en": "Kelaris Malediction",
+      "pt": "Esconjurar de Kelari"
+    },
+    {
+      "en": "Killing Palm",
+      "pt": "Palma Mortal"
+    },
+    {
+      "en": "Kinetic Bash",
+      "pt": "Batida Cinética"
+    },
+    {
+      "en": "Leylines",
+      "pt": "Fluxos Energéticos"
+    },
+    {
+      "en": "Life Remnants",
+      "pt": "Vestígios de Vida"
+    },
+    {
+      "en": "Lingering Illusion",
+      "pt": "Ilusão Persistente"
+    },
+    {
+      "en": "Lunar Assault",
+      "pt": "Ataque Lunar"
+    },
+    {
+      "en": "Lunar Blessing",
+      "pt": "Bênção Lunar"
+    },
+    {
+      "en": "Mace Strike",
+      "pt": "Golpe com Maça"
+    },
+    {
+      "en": "Manifest Weapon",
+      "pt": "Manifestar Arma"
+    },
+    {
+      "en": "Mantra of Destruction",
+      "pt": "Mantra de Destruição"
+    },
+    {
+      "en": "Maul",
+      "pt": "Dilacerar"
+    },
+    {
+      "en": "Meditate",
+      "pt": "Meditar"
+    },
+    {
+      "en": "Medveds Felling",
+      "pt": "Sentimento de Medved"
+    },
+    {
+      "en": "Midnight Zenith",
+      "pt": "Zênite da Meia-noite"
+    },
+    {
+      "en": "Mirage Deadeye",
+      "pt": "Atiradora Miragem"
+    },
+    {
+      "en": "Mist Raven",
+      "pt": "Corvo da Névoa"
+    },
+    {
+      "en": "Molten Crash",
+      "pt": "Pancada Derretida"
+    },
+    {
+      "en": "Molten Shower",
+      "pt": "Chuva Incandescente"
+    },
+    {
+      "en": "Moment of Vulnerability",
+      "pt": "Momento de Vulnerabilidade"
+    },
+    {
+      "en": "Mórrigans Insight",
+      "pt": "Perspicácia de Mórrigan"
+    },
+    {
+      "en": "Mortar Cannon",
+      "pt": "Canhão Morteiro"
+    },
+    {
+      "en": "Navira, the Last Mirage",
+      "pt": "Navira, a Última Miragem"
+    },
+    {
+      "en": "Naviras Fracturing",
+      "pt": "Rompimento de Navira"
+    },
+    {
+      "en": "Naviras Oasis",
+      "pt": "Oásis de Navira"
+    },
+    {
+      "en": "Naviras Well",
+      "pt": "Poço de Navira"
+    },
+    {
+      "en": "Oil Barrage",
+      "pt": "Rajada de Óleo"
+    },
+    {
+      "en": "Oil Grenade",
+      "pt": "Granada de Óleo"
+    },
+    {
+      "en": "Olroths Conviction",
+      "pt": "Convicção de Olroth"
+    },
+    {
+      "en": "Olroths Hubris",
+      "pt": "Arrogância de Olroth"
+    },
+    {
+      "en": "Parry",
+      "pt": "Aparar"
+    },
+    {
+      "en": "Permafrost Bolts",
+      "pt": "Setas de Gelo Perpétuo"
+    },
+    {
+      "en": "Phantasmal Arrow",
+      "pt": "Flecha Fantasmagórica"
+    },
+    {
+      "en": "Pinnacle of Power",
+      "pt": "Pináculo do Poder"
+    },
+    {
+      "en": "Plasma Blast",
+      "pt": "Explosão de Plasma"
+    },
+    {
+      "en": "Pounce",
+      "pt": "Bote"
+    },
+    {
+      "en": "Powered by Verisium",
+      "pt": "Potencialização por Verísio"
+    },
+    {
+      "en": "Primal Bounty",
+      "pt": "Recompensa Primal"
+    },
+    {
+      "en": "Prototype Seventeen",
+      "pt": "Protótipo Dezessete"
+    },
+    {
+      "en": "Punch",
+      "pt": "Soco"
+    },
+    {
+      "en": "Quarterstaff Strike",
+      "pt": "Golpe com Bastão"
+    },
+    {
+      "en": "Queens Procession",
+      "pt": "Procissão da Rainha"
+    },
+    {
+      "en": "Rain of Blades",
+      "pt": "Chuva de Lâminas"
+    },
+    {
+      "en": "Raise Shield",
+      "pt": "Erguer Escudo"
+    },
+    {
+      "en": "Rampage",
+      "pt": "Furor"
+    },
+    {
+      "en": "Rapid Shot",
+      "pt": "Disparo Rápido"
+    },
+    {
+      "en": "Reapers Invocation",
+      "pt": "Invocação do Ceifador"
+    },
+    {
+      "en": "Refutation",
+      "pt": "Refutação"
+    },
+    {
+      "en": "Remnants of Kalguur",
+      "pt": "Vestígios de Kalguur"
+    },
+    {
+      "en": "Rend",
+      "pt": "Rasgar"
+    },
+    {
+      "en": "Repulsion",
+      "pt": "Repulsão"
+    },
+    {
+      "en": "Requiem",
+      "pt": "Requiem"
+    },
+    {
+      "en": "Righteous Descent",
+      "pt": "Mergulho da Justiça"
+    },
+    {
+      "en": "Rite of Restoration",
+      "pt": "Rito da Restauração"
+    },
+    {
+      "en": "Ritual Sacrifice",
+      "pt": "Ritual de Sacrifício"
+    },
+    {
+      "en": "Rolling Magma",
+      "pt": "Esfera Magmática"
+    },
+    {
+      "en": "Runeforged Blades",
+      "pt": "Lâminas Runiforjadas"
+    },
+    {
+      "en": "Runic Extraction",
+      "pt": "Extração Rúnica"
+    },
+    {
+      "en": "Runic Infusion",
+      "pt": "Infusão Rúnica"
+    },
+    {
+      "en": "Runic Reprieve",
+      "pt": "Alívio Rúnico"
+    },
+    {
+      "en": "Runic Tempering",
+      "pt": "Têmpera Rúnica"
+    },
+    {
+      "en": "Ruzhan, the Blazing Sword",
+      "pt": "Ruzhan, a Espada Fulgurante"
+    },
+    {
+      "en": "Ruzhans Fury",
+      "pt": "Furor de Ruzhan"
+    },
+    {
+      "en": "Ruzhans Reckoning",
+      "pt": "Acerto de Contas de Ruzhan"
+    },
+    {
+      "en": "Ruzhans Trap",
+      "pt": "Armadilha de Ruzhan"
+    },
+    {
+      "en": "Sanguine Revelry",
+      "pt": "Pândega Sanguínea"
+    },
+    {
+      "en": "Savage Fury",
+      "pt": "Furor Selvagem"
+    },
+    {
+      "en": "Scouring Flame",
+      "pt": "Chama do Expurgo"
+    },
+    {
+      "en": "Seraphs Heart",
+      "pt": "Coração do Serafim"
+    },
+    {
+      "en": "Shard Scavenger",
+      "pt": "Reciclagem de Fragmentos"
+    },
+    {
+      "en": "Shattering Concoction",
+      "pt": "Composto Devastador"
+    },
+    {
+      "en": "Shattering Palm",
+      "pt": "Palma Estilhaçante"
+    },
+    {
+      "en": "Shattering Spite",
+      "pt": "Rancor Estilhaçante"
+    },
+    {
+      "en": "Shockburst Rounds",
+      "pt": "Munições Eletrosivas"
+    },
+    {
+      "en": "Shred",
+      "pt": "Retalhar"
+    },
+    {
+      "en": "Siege Ballista",
+      "pt": "Balista de Cerco"
+    },
+    {
+      "en": "Siege Cascade",
+      "pt": "Saraivada de Cerco"
+    },
+    {
+      "en": "Siphoning Strike",
+      "pt": "Golpe Ionizante"
+    },
+    {
+      "en": "Skyfall",
+      "pt": "Céu em Queda"
+    },
+    {
+      "en": "Smash to Smithereens",
+      "pt": "Reduzir a Pedaços"
+    },
+    {
+      "en": "Soaring Midnight",
+      "pt": "Meia-noite Ascendente"
+    },
+    {
+      "en": "Sorcery Ward",
+      "pt": "Salvaguarda Mágica"
+    },
+    {
+      "en": "Spear Stab",
+      "pt": "Golpe com Lança"
+    },
+    {
+      "en": "Spear Throw",
+      "pt": "Arremessar Lança"
+    },
+    {
+      "en": "Spell Totem",
+      "pt": "Totem Mágico"
+    },
+    {
+      "en": "Spirit Vessel",
+      "pt": "Receptáculo Espiritual"
+    },
+    {
+      "en": "Staggering Palm",
+      "pt": "Palma Atordoante"
+    },
+    {
+      "en": "Starborn Onslaught",
+      "pt": "Agressividade de Origem Estelar"
+    },
+    {
+      "en": "Storm Wave",
+      "pt": "Onda Tempestuosa"
+    },
+    {
+      "en": "Stormblast Bolts",
+      "pt": "Setas de Explosão Tormentosa"
+    },
+    {
+      "en": "Styrns Ferocity",
+      "pt": "Ferocidade de Styrn"
+    },
+    {
+      "en": "Styrns Mountain",
+      "pt": "Montanha de Styrn"
+    },
+    {
+      "en": "Summon Infernal Hound",
+      "pt": "Invocar Cão Infernal"
+    },
+    {
+      "en": "Supporting Fire",
+      "pt": "Fogo de Apoio"
+    },
+    {
+      "en": "Sword Slash",
+      "pt": "Golpe com Espada"
+    },
+    {
+      "en": "Tangmazus Thurible",
+      "pt": "Turíbulo de Tangmazu"
+    },
+    {
+      "en": "Temper Weapon",
+      "pt": "Temperar Arma"
+    },
+    {
+      "en": "Tempest Bell",
+      "pt": "Sino Tempestuoso"
+    },
+    {
+      "en": "Tempest Flurry",
+      "pt": "Ímpeto Tempestuoso"
+    },
+    {
+      "en": "Temporal Rift",
+      "pt": "Fenda Temporal"
+    },
+    {
+      "en": "The Stars Answer",
+      "pt": "A Resposta das Estrelas"
+    },
+    {
+      "en": "Thrashing Vines",
+      "pt": "Vinhas Surradoras"
+    },
+    {
+      "en": "Thundergods Wrath",
+      "pt": "Ira do Deus do Trovão"
+    },
+    {
+      "en": "Thunderstorm",
+      "pt": "Tempestade Relampejante"
+    },
+    {
+      "en": "Time Freeze",
+      "pt": "Congelamento Temporal"
+    },
+    {
+      "en": "Time Snap",
+      "pt": "Ruptura Temporal"
+    },
+    {
+      "en": "Tornado",
+      "pt": "Tornado"
+    },
+    {
+      "en": "Tricksters Shard",
+      "pt": "Fragmento do Trapaceiro"
+    },
+    {
+      "en": "Trinity",
+      "pt": "Tríade"
+    },
+    {
+      "en": "Triskelion Cascade",
+      "pt": "Cascata Triskelion"
+    },
+    {
+      "en": "Tuls Avalanche",
+      "pt": "Avalanche de Tul"
+    },
+    {
+      "en": "Uhtreds Constellation",
+      "pt": "Constelação de Uhtred"
+    },
+    {
+      "en": "Uhtreds Rite",
+      "pt": "Rito de Uhtred"
+    },
+    {
+      "en": "Unbound Avatar",
+      "pt": "Avatar Liberto"
+    },
+    {
+      "en": "Unleash",
+      "pt": "Desencadeamento"
+    },
+    {
+      "en": "Valakos Charge",
+      "pt": "Investida de Valako"
+    },
+    {
+      "en": "Vaulting Impact",
+      "pt": "Impacto Ornamental"
+    },
+    {
+      "en": "Verisium Manifestations",
+      "pt": "Manifestações de Verísio"
+    },
+    {
+      "en": "Virtuous Barrier",
+      "pt": "Barreira Virtuosa"
+    },
+    {
+      "en": "Vivid Stampede",
+      "pt": "Debandada Vivaz"
+    },
+    {
+      "en": "Void Illusion",
+      "pt": "Ilusão Vazia"
+    },
+    {
+      "en": "Volcano",
+      "pt": "Vulcão"
+    },
+    {
+      "en": "Voltaic Barrier",
+      "pt": "Barreira Voltaica"
+    },
+    {
+      "en": "Voltaic Grenade",
+      "pt": "Granada Voltaica"
+    },
+    {
+      "en": "Voranas Siege",
+      "pt": "Cerco de Vorana"
+    },
+    {
+      "en": "Vruuns Aftermath",
+      "pt": "Sequelas de Vruun"
+    },
+    {
+      "en": "Walking Calamity",
+      "pt": "Calamidade Ambulante"
+    },
+    {
+      "en": "War Banner",
+      "pt": "Estandarte de Guerra"
+    },
+    {
+      "en": "Wardbound Minions",
+      "pt": "Lacaios Vinculados à Salvaguarda"
+    },
+    {
+      "en": "Wave of Frost",
+      "pt": "Onda de Gelo"
+    },
+    {
+      "en": "Whirling Assault",
+      "pt": "Ataque Giratório"
+    },
+    {
+      "en": "Wild Protector",
+      "pt": "Protetor Selvagem"
+    },
+    {
+      "en": "Wildwoods Gifts",
+      "pt": "Dádivas da Selva"
+    },
+    {
+      "en": "Wind Blast",
+      "pt": "Rajada de Vento"
+    },
+    {
+      "en": "Wing Blast",
+      "pt": "Lufada de Asas"
+    },
+    {
+      "en": "Withering Presence",
+      "pt": "Presença Atrofiante"
+    },
+    {
+      "en": "Wolf Pack",
+      "pt": "Matilha de Lobos"
+    }
+  ]
+}

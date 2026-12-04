@@ -20,8 +20,8 @@ const PHASES: { convoIdx: number; speaker: "user" | "ai" }[] = [
 ];
 
 interface LiveDemoSectionProps {
-  eyebrow: string;
-  title: string;
+  eyebrow?: string;
+  title?: string;
   userLabel: string;
   aiLabel: string;
   userMessage: string;
@@ -125,10 +125,12 @@ export function LiveDemoSection({
 
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-16">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
-        {eyebrow}
-      </p>
-      <h2 className="mb-10 text-2xl font-bold text-poe-text">{title}</h2>
+      {eyebrow && (
+        <p className="mb-3 text-xs font-semibold uppercase tracking-poe-widest text-poe-gold">
+          {eyebrow}
+        </p>
+      )}
+      {title && <h2 className="mb-10 text-2xl font-bold text-poe-text">{title}</h2>}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Voice frame */}

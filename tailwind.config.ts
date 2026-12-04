@@ -4,9 +4,10 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     fontFamily: {
-      sans: ["var(--font-plus-jakarta-sans)", "Arial", "Helvetica", "sans-serif"],
-      heading: ["var(--font-bricolage-grotesque)", "Arial", "Helvetica", "sans-serif"],
-      poe: ["var(--font-plus-jakarta-sans)", "Arial", "Helvetica", "sans-serif"],
+      sans: ["var(--font-geist)", "Arial", "Helvetica", "sans-serif"],
+      heading: ["var(--font-geist)", "Arial", "Helvetica", "sans-serif"],
+      logo: ["var(--font-logo)", "Georgia", "serif"],
+      poe: ["var(--font-geist)", "Arial", "Helvetica", "sans-serif"],
     },
     extend: {
       borderRadius: {

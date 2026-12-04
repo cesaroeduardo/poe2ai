@@ -143,3 +143,59 @@ Not enabled:
 - Browser routes require Supabase session cookies.
 - GPT endpoints require either a Supabase session or `Authorization: Bearer <GPT_ACTION_API_KEY>` plus the `userId` query parameter.
 - A Supabase Postgres-backed rate limiter protects OAuth and GPT endpoints on Vercel/serverless deployments, with an in-memory fallback if the database call fails.
+
+## Monorepo Layout & Luminarch Companion
+
+This repository hosts both the Next.js/MCP backend (at the repository root, deployed directly by Vercel) and the desktop Electron companion app (in `companion/`, isolated from Vercel's `npm install`):
+
+- `/` — LuminarchAI web dashboard, API routes, Supabase migrations (`001`..`004`), MCP server (`/api/mcp`), and server-side Guia do Exilado catalog & item parser (`data/guide-catalog/`, `lib/catalog/`, `lib/companion/`).
+- `companion/` — **Luminarch Companion** (Electron 45 + React + TypeScript + `node:sqlite`), a lightweight non-overlay desktop window that reads `Client.txt` and player-triggered `Ctrl+Alt+C` clipboard copies, queues offline events in SQLite, and syncs to `/api/companion/sync`.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  subgraph PC["PC do jogador"]
+    LOG["Client.txt do PoE2"]
+    CLIP["Area de transferencia (Ctrl+Alt+C do jogador)"]
+    APP["Luminarch Companion (Electron, janela pequena, sem overlay)"]
+    SQL[("SQLite local: dados + outbox")]
+    LOG -- "leitura do arquivo (log-watcher, so aqui)" --> APP
+    CLIP -- "leitura" --> APP
+    APP --> SQL
+  end
+  GUIA["guia-do-exilado: JSON e parser de versao fixa"] -. "sync-guide-catalog + parser no servidor" .-> API
+  SQL -- "POST /api/companion/sync (token do dispositivo)" --> API["Luminarch / poe2ai: API + servidor MCP"]
+  API -- "service role" --> SB[("Supabase: catalogo + dados do usuario")]
+  CHAT["ChatGPT (plugin com MCP)"] -- "ferramentas MCP: contexto, catalogo, parse de item" --> API
+  CHAT -- "texto de item colado no chat" --> API
+```
+
+### Running Luminarch Companion
+
+```bash
+npm run companion:install
+npm run companion:test
+npm run companion:build
+npm run companion:dev
+```
+
+### Updating the Campaign Catalog After a PoE2 Patch
+
+Catalog data (`areas`, `guideSteps`, `bonuses`, `names-pt`) and item parser modules are pinned in `catalog/guide.lock.json` and reused under MIT license from [`zahduk/guia-do-exilado`](https://github.com/zahduk/guia-do-exilado) (full license and upstream credits in `data/guide-catalog/LICENSE`, `data/guide-catalog/NOTICE.md`, and `companion/vendor/guia/`).
+
+After each Path of Exile 2 patch:
+
+1. Update your local clone of `guia-do-exilado` (or specify `--commit <sha>`) and inspect upstream changes/licenses.
+2. Run the idempotent sync and validation script:
+   ```bash
+   npm run catalog:sync
+   ```
+   The script validates that every guide step (`area` and `target`) and campaign bonus references an existing area and rejects unexpected schema or count drops.
+3. Run the test suite (`npm test && npm run companion:test`) to verify area lookups and item parsing.
+4. Load and activate the new catalog version in Supabase (keeps previous `catalog_versions` rows intact so you can roll back by toggling `is_active`):
+   ```bash
+   node scripts/sync-guide-catalog.mjs --push-supabase
+   ```
+5. Commit `catalog/guide.lock.json`, `data/guide-catalog/`, and `companion/vendor/guia/`.
+

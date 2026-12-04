@@ -1,0 +1,2692 @@
+{
+  "sourceRepo": "zahduk/guia-do-exilado",
+  "sourceCommit": "35a78c9",
+  "counts": {
+    "areas": 75,
+    "guideSteps": 83,
+    "bonuses": 24
+  },
+  "areas": [
+    {
+      "areaId": "g1_1",
+      "act": 1,
+      "nameEn": "The Riverbank",
+      "namePt": "Margem do Rio",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_town",
+      "act": 1,
+      "nameEn": "Clearfell Encampment",
+      "namePt": "Acampamento Clearfell",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_2",
+      "act": 1,
+      "nameEn": "Clearfell",
+      "namePt": "Clearfell",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 2
+    },
+    {
+      "areaId": "g1_3",
+      "act": 1,
+      "nameEn": "Mud Burrow",
+      "namePt": "Buraco de Lama",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_4",
+      "act": 1,
+      "nameEn": "The Grelwood",
+      "namePt": "Grelwood",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 2
+    },
+    {
+      "areaId": "g1_5",
+      "act": 1,
+      "nameEn": "The Red Vale",
+      "namePt": "O Vale Vermelho",
+      "town": false,
+      "levelMin": 2,
+      "levelMax": 4
+    },
+    {
+      "areaId": "g1_6",
+      "act": 1,
+      "nameEn": "The Grim Tangle",
+      "namePt": "O Emaranhado Cruel",
+      "town": false,
+      "levelMin": 4,
+      "levelMax": 5
+    },
+    {
+      "areaId": "g1_7",
+      "act": 1,
+      "nameEn": "Cemetery of the Eternals",
+      "namePt": "O Cemitério dos Eternos",
+      "town": false,
+      "levelMin": 5,
+      "levelMax": 6
+    },
+    {
+      "areaId": "g1_8",
+      "act": 1,
+      "nameEn": "Mausoleum of the Praetor",
+      "namePt": "Mausoléu do Pretor",
+      "town": false,
+      "levelMin": 7,
+      "levelMax": 7
+    },
+    {
+      "areaId": "g1_9",
+      "act": 1,
+      "nameEn": "Tomb of the Consort",
+      "namePt": "A Tumba da Consorte",
+      "town": false,
+      "levelMin": 6,
+      "levelMax": 7
+    },
+    {
+      "areaId": "g1_10",
+      "act": 1,
+      "nameEn": "Root Hollow",
+      "namePt": "Raiz Oca",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g1_11",
+      "act": 1,
+      "nameEn": "Hunting Grounds",
+      "namePt": "Campos de Caça",
+      "town": false,
+      "levelMin": 7,
+      "levelMax": 8
+    },
+    {
+      "areaId": "g1_12",
+      "act": 1,
+      "nameEn": "Freythorn",
+      "namePt": "Freythorn",
+      "town": false,
+      "levelMin": 9,
+      "levelMax": 10
+    },
+    {
+      "areaId": "g1_13_1",
+      "act": 1,
+      "nameEn": "Ogham Farmlands",
+      "namePt": "Glebas de Ogham",
+      "town": false,
+      "levelMin": 8,
+      "levelMax": 9
+    },
+    {
+      "areaId": "g1_13_2",
+      "act": 1,
+      "nameEn": "Ogham Village",
+      "namePt": "Vilarejo de Ogham",
+      "town": false,
+      "levelMin": 10,
+      "levelMax": 11
+    },
+    {
+      "areaId": "g1_14",
+      "act": 1,
+      "nameEn": "Manor Ramparts",
+      "namePt": "As Muralhas da Mansão",
+      "town": false,
+      "levelMin": 11,
+      "levelMax": 12
+    },
+    {
+      "areaId": "g1_15",
+      "act": 1,
+      "nameEn": "Ogham Manor",
+      "namePt": "Mansão de Ogham",
+      "town": false,
+      "levelMin": 12,
+      "levelMax": 13
+    },
+    {
+      "areaId": "g2_1",
+      "act": 2,
+      "nameEn": "Vastiri Outskirts",
+      "namePt": "Arredores de Vastiri",
+      "town": false,
+      "levelMin": 13,
+      "levelMax": 14
+    },
+    {
+      "areaId": "g2_town",
+      "act": 2,
+      "nameEn": "Ardura Caravan",
+      "namePt": "A Caravana Ardura",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g2_2",
+      "act": 2,
+      "nameEn": "Traitor's Passage",
+      "namePt": "Estreito da Traidora",
+      "town": false,
+      "levelMin": 16.5,
+      "levelMax": 17.5
+    },
+    {
+      "areaId": "g2_3a",
+      "act": 2,
+      "nameEn": "Halani Gates",
+      "namePt": "Os Portões Halani",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g2_3",
+      "act": 2,
+      "nameEn": "Halani Gates",
+      "namePt": "Os Portões Halani",
+      "town": false,
+      "levelMin": 17.5,
+      "levelMax": 18.5
+    },
+    {
+      "areaId": "g2_4_1",
+      "act": 2,
+      "nameEn": "Keth",
+      "namePt": "Keth",
+      "town": false,
+      "levelMin": 18.5,
+      "levelMax": 19
+    },
+    {
+      "areaId": "g2_4_2",
+      "act": 2,
+      "nameEn": "Lost City",
+      "namePt": "A Cidade Perdida",
+      "town": false,
+      "levelMin": 19,
+      "levelMax": 20
+    },
+    {
+      "areaId": "g2_4_3",
+      "act": 2,
+      "nameEn": "Buried Shrines",
+      "namePt": "Santuários Enterrados",
+      "town": false,
+      "levelMin": 20,
+      "levelMax": 21
+    },
+    {
+      "areaId": "g2_5_1",
+      "act": 2,
+      "nameEn": "Mastodon Badlands",
+      "namePt": "Sertão dos Mastodontes",
+      "town": false,
+      "levelMin": 21,
+      "levelMax": 21.5
+    },
+    {
+      "areaId": "g2_5_2",
+      "act": 2,
+      "nameEn": "Bone Pits",
+      "namePt": "Os Fossos de Ossos",
+      "town": false,
+      "levelMin": 21.5,
+      "levelMax": 22.5
+    },
+    {
+      "areaId": "g2_6",
+      "act": 2,
+      "nameEn": "Valley of the Titans",
+      "namePt": "Vale dos Titãs",
+      "town": false,
+      "levelMin": 22.5,
+      "levelMax": 23.5
+    },
+    {
+      "areaId": "g2_7",
+      "act": 2,
+      "nameEn": "Titan Grotto",
+      "namePt": "A Gruta do Titã",
+      "town": false,
+      "levelMin": 23.5,
+      "levelMax": 24
+    },
+    {
+      "areaId": "g2_8",
+      "act": 2,
+      "nameEn": "Deshar",
+      "namePt": "Deshar",
+      "town": false,
+      "levelMin": 24,
+      "levelMax": 25
+    },
+    {
+      "areaId": "g2_9_1",
+      "act": 2,
+      "nameEn": "Path of Mourning",
+      "namePt": "Caminho do Luto",
+      "town": false,
+      "levelMin": 25,
+      "levelMax": 26
+    },
+    {
+      "areaId": "g2_9_2",
+      "act": 2,
+      "nameEn": "Spires of Deshar",
+      "namePt": "As Torres de Deshar",
+      "town": false,
+      "levelMin": 26,
+      "levelMax": 27
+    },
+    {
+      "areaId": "g2_10_1",
+      "act": 2,
+      "nameEn": "Mawdun Quarry",
+      "namePt": "Pedreira Mawdun",
+      "town": false,
+      "levelMin": 14,
+      "levelMax": 15.5
+    },
+    {
+      "areaId": "g2_10_2",
+      "act": 2,
+      "nameEn": "Mawdun Mine",
+      "namePt": "Mina Mawdun",
+      "town": false,
+      "levelMin": 15.5,
+      "levelMax": 16.5
+    },
+    {
+      "areaId": "g2_12",
+      "act": 2,
+      "nameEn": "The Dreadnought",
+      "namePt": "Couraçado",
+      "town": false,
+      "levelMin": 27,
+      "levelMax": 28.5
+    },
+    {
+      "areaId": "g2_13",
+      "act": 2,
+      "nameEn": "Trial of the Sekhemas",
+      "namePt": "Provação das Sekhemas",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_1",
+      "act": 3,
+      "nameEn": "Sandswept Marsh",
+      "namePt": "Pântano das Areias",
+      "town": false,
+      "levelMin": 28.5,
+      "levelMax": 29
+    },
+    {
+      "areaId": "g3_town",
+      "act": 3,
+      "nameEn": "Ziggurat Encampment",
+      "namePt": "Acampamento Zigurate",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_2_1",
+      "act": 3,
+      "nameEn": "Infested Barrens",
+      "namePt": "Terras Infestadas",
+      "town": false,
+      "levelMin": 31,
+      "levelMax": 32
+    },
+    {
+      "areaId": "g3_2_2",
+      "act": 3,
+      "nameEn": "Matlan Waterways",
+      "namePt": "As Hidrovias de Matlan",
+      "town": false,
+      "levelMin": 34,
+      "levelMax": 35
+    },
+    {
+      "areaId": "g3_4",
+      "act": 3,
+      "nameEn": "Venom Crypts",
+      "namePt": "As Criptas Venenosas",
+      "town": false,
+      "levelMin": 30,
+      "levelMax": 31
+    },
+    {
+      "areaId": "g3_3",
+      "act": 3,
+      "nameEn": "Jungle Ruins",
+      "namePt": "Ruínas da Selva",
+      "town": false,
+      "levelMin": 29,
+      "levelMax": 30
+    },
+    {
+      "areaId": "g3_5",
+      "act": 3,
+      "nameEn": "Chimeral Wetlands",
+      "namePt": "Pantanal Quimérico",
+      "town": false,
+      "levelMin": 32,
+      "levelMax": 33
+    },
+    {
+      "areaId": "g3_6_1",
+      "act": 3,
+      "nameEn": "Jiquani's Machinarium",
+      "namePt": "Maquinário de Jiquani",
+      "town": false,
+      "levelMin": 33,
+      "levelMax": 33
+    },
+    {
+      "areaId": "g3_6_2",
+      "act": 3,
+      "nameEn": "Jiquani's Sanctum",
+      "namePt": "Santuário de Jiquani",
+      "town": false,
+      "levelMin": 33,
+      "levelMax": 34
+    },
+    {
+      "areaId": "g3_7",
+      "act": 3,
+      "nameEn": "Azak Bog",
+      "namePt": "O Charco Azak",
+      "town": false,
+      "levelMin": 35,
+      "levelMax": 36
+    },
+    {
+      "areaId": "g3_8",
+      "act": 3,
+      "nameEn": "Drowned City",
+      "namePt": "A Cidade Submersa",
+      "town": false,
+      "levelMin": 36,
+      "levelMax": 36
+    },
+    {
+      "areaId": "g3_9",
+      "act": 3,
+      "nameEn": "Molten Vault",
+      "namePt": "Cofre Derretido",
+      "town": false,
+      "levelMin": 37,
+      "levelMax": 37
+    },
+    {
+      "areaId": "g3_10_airlock",
+      "act": 3,
+      "nameEn": "Temple of Chaos",
+      "namePt": "O Templo do Caos",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g3_11",
+      "act": 3,
+      "nameEn": "Apex of Filth",
+      "namePt": "Ápice da Imundície",
+      "town": false,
+      "levelMin": 36,
+      "levelMax": 37
+    },
+    {
+      "areaId": "g3_12",
+      "act": 3,
+      "nameEn": "Temple of Kopec",
+      "namePt": "Templo de Kopec",
+      "town": false,
+      "levelMin": 37,
+      "levelMax": 38
+    },
+    {
+      "areaId": "g3_14",
+      "act": 3,
+      "nameEn": "Utzaal",
+      "namePt": "Utzaal",
+      "town": false,
+      "levelMin": 38,
+      "levelMax": 39
+    },
+    {
+      "areaId": "g3_16",
+      "act": 3,
+      "nameEn": "Aggorat",
+      "namePt": "Aggorat",
+      "town": false,
+      "levelMin": 39,
+      "levelMax": 40
+    },
+    {
+      "areaId": "g3_17",
+      "act": 3,
+      "nameEn": "Black Chambers",
+      "namePt": "As Câmaras Sombrias",
+      "town": false,
+      "levelMin": 40,
+      "levelMax": 41
+    },
+    {
+      "areaId": "g4_town",
+      "act": 4,
+      "nameEn": "Kingsmarch",
+      "namePt": "Kingsmarch",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_1_1",
+      "act": 4,
+      "nameEn": "Isle of Kin",
+      "namePt": "Ilha da Família",
+      "town": false,
+      "levelMin": 41,
+      "levelMax": 41.5
+    },
+    {
+      "areaId": "g4_1_2",
+      "act": 4,
+      "nameEn": "Volcanic Warrens",
+      "namePt": "Galerias Vulcânicas",
+      "town": false,
+      "levelMin": 41.5,
+      "levelMax": 42
+    },
+    {
+      "areaId": "g4_2_1",
+      "act": 4,
+      "nameEn": "Kedge Bay",
+      "namePt": "Baía Ancoreta",
+      "town": false,
+      "levelMin": 42,
+      "levelMax": 42.5
+    },
+    {
+      "areaId": "g4_2_2",
+      "act": 4,
+      "nameEn": "Journey's End",
+      "namePt": "Fim da Jornada",
+      "town": false,
+      "levelMin": 42.5,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_3_1",
+      "act": 4,
+      "nameEn": "Whakapanu Island",
+      "namePt": "Ilha Whakapanu",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_3_2",
+      "act": 4,
+      "nameEn": "Singing Caverns",
+      "namePt": "Cavernas Cantoras",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 43
+    },
+    {
+      "areaId": "g4_4_1",
+      "act": 4,
+      "nameEn": "Eye of Hinekora",
+      "namePt": "Olho de Hinekora",
+      "town": false,
+      "levelMin": 45,
+      "levelMax": 46
+    },
+    {
+      "areaId": "g4_4_2",
+      "act": 4,
+      "nameEn": "Halls of the Dead",
+      "namePt": "Salão dos Mortos",
+      "town": false,
+      "levelMin": 46,
+      "levelMax": 47
+    },
+    {
+      "areaId": "g4_4_3",
+      "act": 4,
+      "nameEn": "Trial of the Ancestors",
+      "namePt": "Provação dos Ancestrais",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_5_1",
+      "act": 4,
+      "nameEn": "Abandoned Prison",
+      "namePt": "Prisão Abandonada",
+      "town": false,
+      "levelMin": 43,
+      "levelMax": 44
+    },
+    {
+      "areaId": "g4_5_2",
+      "act": 4,
+      "nameEn": "Solitary Confinement",
+      "namePt": "Confinamento Solitário",
+      "town": false,
+      "levelMin": 44,
+      "levelMax": 44
+    },
+    {
+      "areaId": "g4_7",
+      "act": 4,
+      "nameEn": "Shrike Island",
+      "namePt": "Ilha dos Peneireiros",
+      "town": false,
+      "levelMin": 44,
+      "levelMax": 45
+    },
+    {
+      "areaId": "g4_8a",
+      "act": 4,
+      "nameEn": "Arastas",
+      "namePt": "Arastas",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_8b",
+      "act": 4,
+      "nameEn": "Arastas",
+      "namePt": "Arastas",
+      "town": false,
+      "levelMin": 47,
+      "levelMax": 47
+    },
+    {
+      "areaId": "g4_10",
+      "act": 4,
+      "nameEn": "The Excavation",
+      "namePt": "A Excavação",
+      "town": false,
+      "levelMin": 47,
+      "levelMax": 48
+    },
+    {
+      "areaId": "g4_11_1a",
+      "act": 4,
+      "nameEn": "Ngakanu",
+      "namePt": "Ngakanu",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g4_11_1b",
+      "act": 4,
+      "nameEn": "Ngakanu",
+      "namePt": "Ngakanu",
+      "town": false,
+      "levelMin": 48,
+      "levelMax": 48
+    },
+    {
+      "areaId": "g4_11_2",
+      "act": 4,
+      "nameEn": "Heart of the Tribe",
+      "namePt": "Coração da Tribo",
+      "town": false,
+      "levelMin": 49,
+      "levelMax": 49
+    },
+    {
+      "areaId": "g4_13",
+      "act": 4,
+      "nameEn": "Plunder's Point",
+      "namePt": "Ponto dos Saqueadores",
+      "town": false,
+      "levelMin": null,
+      "levelMax": null
+    },
+    {
+      "areaId": "g_endgame_town",
+      "act": 8,
+      "nameEn": "Ziggurat Refuge",
+      "namePt": "O Refúgio Zigurate",
+      "town": true,
+      "levelMin": null,
+      "levelMax": null
+    }
+  ],
+  "guideSteps": [
+    {
+      "stepId": "a1-01",
+      "act": 1,
+      "position": 1,
+      "areaId": "g1_1",
+      "kind": "boss",
+      "titlePt": "Derrote The Bloated Miller",
+      "titleEn": "Defeat The Bloated Miller",
+      "targetAreaId": "g1_town",
+      "notes": {
+        "pt": [
+          "Siga a margem do rio até o moinho."
+        ],
+        "en": [
+          "Follow the riverbank to the mill."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-02",
+      "act": 1,
+      "position": 2,
+      "areaId": "g1_town",
+      "kind": "quest",
+      "titlePt": "Fale com Renly e saia para Clearfell",
+      "titleEn": "Talk to Renly and head out to Clearfell",
+      "targetAreaId": "g1_2",
+      "notes": {
+        "pt": [
+          "Aproveite que está na cidade e veja o que há no(s) vendedor(es)."
+        ],
+        "en": [
+          "Since you are in town, check what the vendors have."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Reaching Clearfell",
+          "items": "Uncut Skill Gem (Level 1)",
+          "from": "Renly"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-05",
+      "act": 1,
+      "position": 3,
+      "areaId": "g1_2",
+      "kind": "boss",
+      "titlePt": "Derrote Beira of the Rotten Pack",
+      "titleEn": "Defeat Beira of the Rotten Pack",
+      "targetAreaId": "g1_4",
+      "notes": {
+        "pt": [
+          "Ative o waypoint de Clearfell no caminho."
+        ],
+        "en": [
+          "Activate the Clearfell waypoint on the way."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Beira",
+          "items": "+10% Cold Resistance",
+          "from": "Beira"
+        }
+      ],
+      "optionals": [
+        {
+          "text": "The Devourer (Mud Burrow)",
+          "reward": {
+            "quest": "Treacherous Ground",
+            "items": "100 Gold, Uncut Support Gem",
+            "from": "Renly"
+          },
+          "en": "The Devourer (Mud Burrow)",
+          "area": "g1_3"
+        },
+        {
+          "text": "Acampamento misterioso",
+          "en": "Mysterious Camp",
+          "items": "Uncut Skill Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-06",
+      "act": 1,
+      "position": 4,
+      "areaId": "g1_4",
+      "kind": "travel",
+      "titlePt": "Ative o waypoint e siga o rio até The Red Vale",
+      "titleEn": "Activate the waypoint and follow the river to The Red Vale",
+      "targetAreaId": "g1_5",
+      "notes": {
+        "pt": [
+          "Anote a entrada de The Grim Tangle (cogumelos brilhantes) para depois."
+        ],
+        "en": [
+          "Note the entrance to The Grim Tangle (glowing mushrooms) for later."
+        ]
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "The Brambleghast (arena)",
+          "en": "The Brambleghast (arena)",
+          "items": "Uncut Skill Gem"
+        },
+        {
+          "text": "Cabana da bruxa",
+          "en": "Witch's Hut",
+          "items": "Flasks, Uncut Support Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-07",
+      "act": 1,
+      "position": 5,
+      "areaId": "g1_5",
+      "kind": "quest",
+      "titlePt": "Destrua os 3 obeliscos e pegue as runas",
+      "titleEn": "Destroy the 3 obelisks and take the runes",
+      "targetAreaId": "g1_town",
+      "notes": {
+        "pt": [
+          "The Rust King guarda o último obelisco.",
+          "Volte à cidade por portal."
+        ],
+        "en": [
+          "The Rust King guards the last obelisk.",
+          "Return to town by portal."
+        ]
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Arsenal (Refined Arms)",
+          "en": "Refined Arms",
+          "items": "Weapons"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-08",
+      "act": 1,
+      "position": 6,
+      "areaId": "g1_town",
+      "kind": "quest",
+      "titlePt": "Entregue as runas a Renly",
+      "titleEn": "Hand the runes to Renly",
+      "targetAreaId": "g1_4",
+      "notes": {
+        "pt": [
+          "Use o waypoint para The Grelwood."
+        ],
+        "en": [
+          "Use the waypoint to The Grelwood."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Secrets in the Dark",
+          "items": "Runed Spikes",
+          "from": "Renly"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-09",
+      "act": 1,
+      "position": 7,
+      "areaId": "g1_4",
+      "kind": "quest",
+      "titlePt": "Quebre os 3 selos rúnicos na árvore antiga",
+      "titleEn": "Break the 3 rune seals on the ancient tree",
+      "targetAreaId": "g1_town",
+      "notes": {
+        "pt": [
+          "Volte por portal e fale com Una."
+        ],
+        "en": [
+          "Return by portal and talk to Una."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-10",
+      "act": 1,
+      "position": 8,
+      "areaId": "g1_town",
+      "kind": "quest",
+      "titlePt": "Fale com Una",
+      "titleEn": "Talk to Una",
+      "targetAreaId": "g1_6",
+      "notes": {
+        "pt": [
+          "Waypoint para The Grim Tangle."
+        ],
+        "en": [
+          "Waypoint to The Grim Tangle."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-11",
+      "act": 1,
+      "position": 9,
+      "areaId": "g1_6",
+      "kind": "travel",
+      "titlePt": "Atravesse The Grim Tangle",
+      "titleEn": "Cross The Grim Tangle",
+      "targetAreaId": "g1_7",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "The Rotten Druid",
+          "en": "The Rotten Druid",
+          "items": "Uncut Support Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-12",
+      "act": 1,
+      "position": 10,
+      "areaId": "g1_7",
+      "kind": "travel",
+      "titlePt": "Ative o waypoint e entre no Tomb of the Consort",
+      "titleEn": "Activate the waypoint and enter the Tomb of the Consort",
+      "targetAreaId": "g1_9",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Ruína antiga (borda do mapa)",
+          "en": "Ancient Ruin (map edge)",
+          "items": "Ring"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-13",
+      "act": 1,
+      "position": 11,
+      "areaId": "g1_9",
+      "kind": "boss",
+      "titlePt": "Derrote Asinia e pegue a primeira chave",
+      "titleEn": "Defeat Asinia and take the first key",
+      "targetAreaId": "g1_7",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Tesouro do túmulo",
+          "en": "Tomb treasure",
+          "items": "Uncut Support Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-14",
+      "act": 1,
+      "position": 12,
+      "areaId": "g1_7",
+      "kind": "travel",
+      "titlePt": "Entre no Mausoleum of the Praetor",
+      "titleEn": "Enter the Mausoleum of the Praetor",
+      "targetAreaId": "g1_8",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-15",
+      "act": 1,
+      "position": 13,
+      "areaId": "g1_8",
+      "kind": "boss",
+      "titlePt": "Derrote Draven e pegue a segunda chave",
+      "titleEn": "Defeat Draven and take the second key",
+      "targetAreaId": "g1_7",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Riquezas esquecidas",
+          "en": "Forgotten Riches",
+          "items": "Uncut Support Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-16",
+      "act": 1,
+      "position": 14,
+      "areaId": "g1_7",
+      "kind": "boss",
+      "titlePt": "Abra o portão e derrote Lachlann",
+      "titleEn": "Open the gate and defeat Lachlann",
+      "targetAreaId": "g1_town",
+      "notes": {
+        "pt": [
+          "Ele deixa um anel de recompensa.",
+          "Volte à cidade e fale com Una."
+        ],
+        "en": [
+          "He drops a reward ring.",
+          "Return to town and talk to Una."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Sorrow Among Stones",
+          "items": "Uncut Support Gem"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-17",
+      "act": 1,
+      "position": 15,
+      "areaId": "g1_town",
+      "kind": "quest",
+      "titlePt": "Fale com Una e vá para Hunting Grounds",
+      "titleEn": "Talk to Una and go to Hunting Grounds",
+      "targetAreaId": "g1_11",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-18",
+      "act": 1,
+      "position": 16,
+      "areaId": "g1_11",
+      "kind": "boss",
+      "titlePt": "Derrote The Crowbell e siga para Freythorn",
+      "titleEn": "Defeat The Crowbell and head to Freythorn",
+      "targetAreaId": "g1_12",
+      "notes": {
+        "pt": [
+          "Ative o waypoint e anote a entrada de Ogham Farmlands."
+        ],
+        "en": [
+          "Activate the waypoint and note the entrance to Ogham Farmlands."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "The Trail of Corruption",
+          "items": "Uncut Skill Gem Level 5"
+        }
+      ],
+      "optionals": [
+        {
+          "text": "Ritual extra",
+          "en": "Extra ritual",
+          "items": "Uncut Skill Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-19",
+      "act": 1,
+      "position": 17,
+      "areaId": "g1_12",
+      "kind": "boss",
+      "titlePt": "Complete os rituais e derrote The King in the Mists",
+      "titleEn": "Complete the rituals and defeat The King in the Mists",
+      "targetAreaId": "g1_13_1",
+      "notes": {
+        "pt": [
+          "Cada ritual concluído aponta para o próximo.",
+          "Use o waypoint para Ogham Farmlands."
+        ],
+        "en": [
+          "Each finished ritual points to the next one.",
+          "Use the waypoint to Ogham Farmlands."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Ominous Altars",
+          "items": "Ruby Charm"
+        },
+        {
+          "quest": "The King in the Mists",
+          "items": "+30 Spirit",
+          "from": "The King in the Mists"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-20",
+      "act": 1,
+      "position": 18,
+      "areaId": "g1_13_1",
+      "kind": "quest",
+      "titlePt": "Encontre o alaúde de Una e siga para Ogham Village",
+      "titleEn": "Find Una's lute and head to Ogham Village",
+      "targetAreaId": "g1_13_2",
+      "notes": {
+        "pt": [
+          "As estradas levam até a casa com o alaúde."
+        ],
+        "en": [
+          "The roads lead to the house with the lute."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "The Lost Lute",
+          "items": "Book of Specialisation, 2 Passive Skill Points, 2 Passive Respec Points",
+          "from": "Una"
+        }
+      ],
+      "optionals": [
+        {
+          "text": "Crop Circle",
+          "en": "Crop Circle",
+          "items": "Uncut Skill Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a1-21",
+      "act": 1,
+      "position": 19,
+      "areaId": "g1_13_2",
+      "kind": "boss",
+      "titlePt": "Derrote The Executioner",
+      "titleEn": "Defeat The Executioner",
+      "targetAreaId": "g1_14",
+      "notes": {
+        "pt": [
+          "Pegue o waypoint da vila."
+        ],
+        "en": [
+          "Take the village waypoint."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-22",
+      "act": 1,
+      "position": 20,
+      "areaId": "g1_14",
+      "kind": "travel",
+      "titlePt": "Atravesse as muralhas até Ogham Manor",
+      "titleEn": "Cross the walls to Ogham Manor",
+      "targetAreaId": "g1_15",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a1-23",
+      "act": 1,
+      "position": 21,
+      "areaId": "g1_15",
+      "kind": "boss",
+      "titlePt": "Derrote Candlemass e o Count Geonor",
+      "titleEn": "Defeat Candlemass and the Count Geonor",
+      "targetAreaId": "g2_1",
+      "notes": {
+        "pt": [
+          "Fim do Ato 1. Fale com os NPCs e embarque para o Ato 2."
+        ],
+        "en": [
+          "End of Act 1. Talk to the NPCs and set sail for Act 2."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "The Mad Wolf of Ogham",
+          "items": "Uncut Support Gem"
+        },
+        {
+          "quest": "Candlemass",
+          "items": "+20 Maximum Life",
+          "from": "Candlemass"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-01",
+      "act": 2,
+      "position": 22,
+      "areaId": "g2_1",
+      "kind": "boss",
+      "titlePt": "Atravesse Vastiri Outskirts e derrote Rathbreaker",
+      "titleEn": "Cross Vastiri Outskirts and defeat Rathbreaker",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Raided Camp",
+          "en": "Raided Camp",
+          "items": "Uncut Support Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a2-02",
+      "act": 2,
+      "position": 23,
+      "areaId": "g2_town",
+      "kind": "quest",
+      "titlePt": "Fale com Zarka e siga para Mawdun Quarry",
+      "titleEn": "Talk to Zarka and head to Mawdun Quarry",
+      "targetAreaId": "g2_10_1",
+      "notes": {
+        "pt": [
+          "Use o mapa da caravana para viajar."
+        ],
+        "en": [
+          "Use the caravan map to travel."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Earning Passage",
+          "items": "200 Gold, Uncut Skill Gem Level 5",
+          "from": "Zarka"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-03",
+      "act": 2,
+      "position": 24,
+      "areaId": "g2_10_1",
+      "kind": "travel",
+      "titlePt": "Atravesse a pedreira até Mawdun Mine",
+      "titleEn": "Cross the quarry to Mawdun Mine",
+      "targetAreaId": "g2_10_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-04",
+      "act": 2,
+      "position": 25,
+      "areaId": "g2_10_2",
+      "kind": "boss",
+      "titlePt": "Derrote Rudja, the Dread Engineer",
+      "titleEn": "Defeat Rudja, the Dread Engineer",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-05",
+      "act": 2,
+      "position": 26,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Traitor's Passage",
+      "titleEn": "Travel to Traitor's Passage",
+      "targetAreaId": "g2_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-06",
+      "act": 2,
+      "position": 27,
+      "areaId": "g2_2",
+      "kind": "boss",
+      "titlePt": "Derrote Balbala, the Traitor",
+      "titleEn": "Defeat Balbala, the Traitor",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [
+          "Pegue o waypoint ao final."
+        ],
+        "en": [
+          "Take the waypoint at the end."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-07",
+      "act": 2,
+      "position": 28,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Halani Gates",
+      "titleEn": "Travel to Halani Gates",
+      "targetAreaId": "g2_3",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-08",
+      "act": 2,
+      "position": 29,
+      "areaId": "g2_3",
+      "kind": "boss",
+      "titlePt": "Atravesse Halani Gates e enfrente Jamanra",
+      "titleEn": "Cross Halani Gates and face Jamanra",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-09",
+      "act": 2,
+      "position": 30,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Keth",
+      "titleEn": "Travel to Keth",
+      "targetAreaId": "g2_4_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-10",
+      "act": 2,
+      "position": 31,
+      "areaId": "g2_4_1",
+      "kind": "boss",
+      "titlePt": "Derrote Kabala, Constrictor Queen",
+      "titleEn": "Defeat Kabala, Constrictor Queen",
+      "targetAreaId": "g2_4_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "Kabala",
+          "items": "2 Weapon Set Passive Skill Points",
+          "from": "Kabala"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-11",
+      "act": 2,
+      "position": 32,
+      "areaId": "g2_4_2",
+      "kind": "travel",
+      "titlePt": "Atravesse Lost City até Buried Shrines",
+      "titleEn": "Cross Lost City to Buried Shrines",
+      "targetAreaId": "g2_4_3",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-12",
+      "act": 2,
+      "position": 33,
+      "areaId": "g2_4_3",
+      "kind": "boss",
+      "titlePt": "Derrote Azarian e pegue a Essence of Water",
+      "titleEn": "Defeat Azarian and take the Essence of Water",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-13",
+      "act": 2,
+      "position": 34,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Mastodon Badlands",
+      "titleEn": "Travel to Mastodon Badlands",
+      "targetAreaId": "g2_5_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "The City of Seven Waters",
+          "items": "400 Gold, Uncut Support Gem",
+          "from": "Zarka"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-14",
+      "act": 2,
+      "position": 35,
+      "areaId": "g2_5_1",
+      "kind": "travel",
+      "titlePt": "Atravesse até The Bone Pits",
+      "titleEn": "Cross to The Bone Pits",
+      "targetAreaId": "g2_5_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-15",
+      "act": 2,
+      "position": 36,
+      "areaId": "g2_5_2",
+      "kind": "boss",
+      "titlePt": "Derrote Iktab e Ekbab e pegue o relicário",
+      "titleEn": "Defeat Iktab and Ekbab and take the reliquary",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-16",
+      "act": 2,
+      "position": 37,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Valley of the Titans",
+      "titleEn": "Travel to Valley of the Titans",
+      "targetAreaId": "g2_6",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "A Theft of Ivory",
+          "items": "400 Gold, Uncut Support Gem",
+          "from": "Zarka"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-17",
+      "act": 2,
+      "position": 38,
+      "areaId": "g2_6",
+      "kind": "travel",
+      "titlePt": "Ative o relicário e entre na Titan Grotto",
+      "titleEn": "Activate the reliquary and enter the Titan Grotto",
+      "targetAreaId": "g2_7",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Túmulo",
+          "en": "Tomb",
+          "items": "Uncut Spirit Gem"
+        }
+      ]
+    },
+    {
+      "stepId": "a2-18",
+      "act": 2,
+      "position": 39,
+      "areaId": "g2_7",
+      "kind": "boss",
+      "titlePt": "Derrote Zalmarath, the Colossus",
+      "titleEn": "Defeat Zalmarath, the Colossus",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-19",
+      "act": 2,
+      "position": 40,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Deshar",
+      "titleEn": "Travel to Deshar",
+      "targetAreaId": "g2_8",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "A Crown of Stone",
+          "items": "400 Gold, Uncut Support Gem",
+          "from": "Zarka"
+        },
+        {
+          "quest": "The Trail of Corruption",
+          "items": "Uncut Skill Gem Level 7, The Horn of the Vastiri",
+          "from": "Zarka"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-20",
+      "act": 2,
+      "position": 41,
+      "areaId": "g2_8",
+      "kind": "quest",
+      "titlePt": "Encontre a carta final e siga o Path of Mourning",
+      "titleEn": "Find the final letter and follow the Path of Mourning",
+      "targetAreaId": "g2_9_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-21",
+      "act": 2,
+      "position": 42,
+      "areaId": "g2_9_1",
+      "kind": "travel",
+      "titlePt": "Suba até Spires of Deshar",
+      "titleEn": "Climb to Spires of Deshar",
+      "targetAreaId": "g2_9_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-22",
+      "act": 2,
+      "position": 43,
+      "areaId": "g2_9_2",
+      "kind": "boss",
+      "titlePt": "Derrote Tor Gul, the Defiler",
+      "titleEn": "Defeat Tor Gul, the Defiler",
+      "targetAreaId": "g2_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-23",
+      "act": 2,
+      "position": 44,
+      "areaId": "g2_town",
+      "kind": "travel",
+      "titlePt": "Prepare-se e vá para The Dreadnought",
+      "titleEn": "Get ready and head to The Dreadnought",
+      "targetAreaId": "g2_12",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a2-24",
+      "act": 2,
+      "position": 45,
+      "areaId": "g2_12",
+      "kind": "boss",
+      "titlePt": "Derrote Jamanra, the Abomination",
+      "titleEn": "Defeat Jamanra, the Abomination",
+      "targetAreaId": "g3_1",
+      "notes": {
+        "pt": [
+          "Fim do Ato 2."
+        ],
+        "en": [
+          "End of Act 2."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-01",
+      "act": 3,
+      "position": 46,
+      "areaId": "g3_1",
+      "kind": "travel",
+      "titlePt": "Atravesse Sandswept Marsh",
+      "titleEn": "Cross Sandswept Marsh",
+      "targetAreaId": "g3_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Rootdredge (arena)",
+          "en": "Rootdredge (arena)",
+          "items": "Uncut Skill Gem"
+        },
+        {
+          "text": "Árvore do pântano",
+          "en": "Marsh tree",
+          "items": "Ring"
+        }
+      ]
+    },
+    {
+      "stepId": "a3-02",
+      "act": 3,
+      "position": 47,
+      "areaId": "g3_town",
+      "kind": "quest",
+      "titlePt": "Fale com Alva e siga para Jungle Ruins",
+      "titleEn": "Talk to Alva and head to Jungle Ruins",
+      "targetAreaId": "g3_3",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-03",
+      "act": 3,
+      "position": 48,
+      "areaId": "g3_3",
+      "kind": "boss",
+      "titlePt": "Derrote Mighty Silverfist",
+      "titleEn": "Defeat Mighty Silverfist",
+      "targetAreaId": "g3_2_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "Mighty Silverfist",
+          "items": "2 Weapon Set Passive Skill Points",
+          "from": "Mighty Silverfist"
+        }
+      ],
+      "optionals": [
+        {
+          "text": "Venom Crypts: entregue o veneno",
+          "reward": {
+            "quest": "The Slithering Dead",
+            "items": "Venom Draught of Stone, Artificer's Orb"
+          },
+          "en": "Venom Crypts: hand in the venom",
+          "area": "g3_4"
+        }
+      ]
+    },
+    {
+      "stepId": "a3-05",
+      "act": 3,
+      "position": 49,
+      "areaId": "g3_2_1",
+      "kind": "travel",
+      "titlePt": "Atravesse Infested Barrens até Chimeral Wetlands",
+      "titleEn": "Cross Infested Barrens to Chimeral Wetlands",
+      "targetAreaId": "g3_5",
+      "notes": {
+        "pt": [
+          "Anote a entrada de Jiquani's Machinarium."
+        ],
+        "en": [
+          "Note the entrance to Jiquani's Machinarium."
+        ]
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-06",
+      "act": 3,
+      "position": 50,
+      "areaId": "g3_5",
+      "kind": "boss",
+      "titlePt": "Derrote Xyclucian, the Chimera",
+      "titleEn": "Defeat Xyclucian, the Chimera",
+      "targetAreaId": "g3_6_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-07",
+      "act": 3,
+      "position": 51,
+      "areaId": "g3_6_1",
+      "kind": "boss",
+      "titlePt": "Derrote Blackjaw e pegue os Small Soul Cores",
+      "titleEn": "Defeat Blackjaw and take the Small Soul Cores",
+      "targetAreaId": "g3_6_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "Blackjaw",
+          "items": "+10% Fire Resistance",
+          "from": "Blackjaw"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-08",
+      "act": 3,
+      "position": 52,
+      "areaId": "g3_6_2",
+      "kind": "boss",
+      "titlePt": "Derrote Zicoatl e pegue o medalhão",
+      "titleEn": "Defeat Zicoatl and take the medallion",
+      "targetAreaId": "g3_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-11",
+      "act": 3,
+      "position": 53,
+      "areaId": "g3_town",
+      "kind": "travel",
+      "titlePt": "Viaje para Matlan Waterways",
+      "titleEn": "Travel to Matlan Waterways",
+      "targetAreaId": "g3_2_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-12",
+      "act": 3,
+      "position": 54,
+      "areaId": "g3_2_2",
+      "kind": "quest",
+      "titlePt": "Abra as comportas e siga para Drowned City",
+      "titleEn": "Open the sluice gates and head to Drowned City",
+      "targetAreaId": "g3_8",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Ignagduk, the Bog Witch (Azak Bog)",
+          "reward": {
+            "quest": "Tribal Vengeance",
+            "items": "Thawing Charm"
+          },
+          "en": "Ignagduk, the Bog Witch (Azak Bog)",
+          "area": "g3_7",
+          "items": "+30 Spirit"
+        }
+      ]
+    },
+    {
+      "stepId": "a3-13",
+      "act": 3,
+      "position": 55,
+      "areaId": "g3_8",
+      "kind": "travel",
+      "titlePt": "Encontre a entrada de Apex of Filth",
+      "titleEn": "Find the entrance to Apex of Filth",
+      "targetAreaId": "g3_11",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Mektul (Molten Vault)",
+          "en": "Mektul (Molten Vault)",
+          "area": "g3_9"
+        }
+      ]
+    },
+    {
+      "stepId": "a3-14",
+      "act": 3,
+      "position": 56,
+      "areaId": "g3_11",
+      "kind": "boss",
+      "titlePt": "Derrote The Queen of Filth",
+      "titleEn": "Defeat The Queen of Filth",
+      "targetAreaId": "g3_8",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-15",
+      "act": 3,
+      "position": 57,
+      "areaId": "g3_8",
+      "kind": "travel",
+      "titlePt": "Siga para Temple of Kopec",
+      "titleEn": "Head to Temple of Kopec",
+      "targetAreaId": "g3_12",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-16",
+      "act": 3,
+      "position": 58,
+      "areaId": "g3_12",
+      "kind": "boss",
+      "titlePt": "Derrote Ketzuli, High Priest of the Sun",
+      "titleEn": "Defeat Ketzuli, High Priest of the Sun",
+      "targetAreaId": "g3_14",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-17",
+      "act": 3,
+      "position": 59,
+      "areaId": "g3_14",
+      "kind": "boss",
+      "titlePt": "Derrote Viper Napuatzi em Utzaal",
+      "titleEn": "Defeat Viper Napuatzi in Utzaal",
+      "targetAreaId": "g3_16",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Tesouros de Utzaal (missão opcional)",
+          "reward": {
+            "quest": "Treasures of Utzaal",
+            "items": "1000 Gold, Uncut Skill Gem Level 11, Artificer's Orb"
+          },
+          "en": "Treasures of Utzaal (optional quest)"
+        }
+      ]
+    },
+    {
+      "stepId": "a3-18",
+      "act": 3,
+      "position": 60,
+      "areaId": "g3_16",
+      "kind": "travel",
+      "titlePt": "Atravesse Aggorat até Black Chambers",
+      "titleEn": "Cross Aggorat to Black Chambers",
+      "targetAreaId": "g3_17",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a3-19",
+      "act": 3,
+      "position": 61,
+      "areaId": "g3_17",
+      "kind": "boss",
+      "titlePt": "Derrote Doryani",
+      "titleEn": "Defeat Doryani",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [
+          "Fim do Ato 3."
+        ],
+        "en": [
+          "End of Act 3."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Legacy of the Vaal",
+          "items": "Waystone (Tier 1)"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-01",
+      "act": 4,
+      "position": 62,
+      "areaId": "g4_town",
+      "kind": "quest",
+      "titlePt": "Explore Kingsmarch e pegue o barco para Isle of Kin",
+      "titleEn": "Explore Kingsmarch and take the boat to Isle of Kin",
+      "targetAreaId": "g4_1_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "The Search",
+          "items": "Boat Charter"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-02",
+      "act": 4,
+      "position": 63,
+      "areaId": "g4_1_1",
+      "kind": "travel",
+      "titlePt": "Atravesse Isle of Kin até Volcanic Warrens",
+      "titleEn": "Cross Isle of Kin to Volcanic Warrens",
+      "targetAreaId": "g4_1_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-03",
+      "act": 4,
+      "position": 64,
+      "areaId": "g4_1_2",
+      "kind": "boss",
+      "titlePt": "Conclua Volcanic Warrens",
+      "titleEn": "Complete Volcanic Warrens",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-04",
+      "act": 4,
+      "position": 65,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Kedge Bay",
+      "titleEn": "Sail to Kedge Bay",
+      "targetAreaId": "g4_2_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-05",
+      "act": 4,
+      "position": 66,
+      "areaId": "g4_2_1",
+      "kind": "travel",
+      "titlePt": "Atravesse Kedge Bay até Journey's End",
+      "titleEn": "Cross Kedge Bay to Journey's End",
+      "targetAreaId": "g4_2_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-06",
+      "act": 4,
+      "position": 67,
+      "areaId": "g4_2_2",
+      "kind": "boss",
+      "titlePt": "Conclua Journey's End",
+      "titleEn": "Complete Journey's End",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "Omniphobia",
+          "items": "2 Weapon Set Passive Skill Points",
+          "from": "Omniphobia"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-07",
+      "act": 4,
+      "position": 68,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Whakapanu Island",
+      "titleEn": "Sail to Whakapanu Island",
+      "targetAreaId": "g4_3_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-08",
+      "act": 4,
+      "position": 69,
+      "areaId": "g4_3_1",
+      "kind": "travel",
+      "titlePt": "Atravesse até Singing Caverns",
+      "titleEn": "Cross to Singing Caverns",
+      "targetAreaId": "g4_3_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-09",
+      "act": 4,
+      "position": 70,
+      "areaId": "g4_3_2",
+      "kind": "boss",
+      "titlePt": "Conclua Singing Caverns",
+      "titleEn": "Complete Singing Caverns",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Missão de Whakapanu Island",
+          "reward": {
+            "quest": "Whakapanu Island",
+            "items": "Uncut Skill Gem Level 12"
+          },
+          "en": "Whakapanu Island quest"
+        }
+      ]
+    },
+    {
+      "stepId": "a4-10",
+      "act": 4,
+      "position": 71,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Abandoned Prison",
+      "titleEn": "Sail to Abandoned Prison",
+      "targetAreaId": "g4_5_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-11",
+      "act": 4,
+      "position": 72,
+      "areaId": "g4_5_1",
+      "kind": "travel",
+      "titlePt": "Atravesse até Solitary Confinement",
+      "titleEn": "Cross to Solitary Confinement",
+      "targetAreaId": "g4_5_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-12",
+      "act": 4,
+      "position": 73,
+      "areaId": "g4_5_2",
+      "kind": "boss",
+      "titlePt": "Conclua Solitary Confinement",
+      "titleEn": "Complete Solitary Confinement",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": [
+        {
+          "text": "Missão da Abandoned Prison",
+          "reward": {
+            "quest": "Abandoned Prison",
+            "items": "Amber Amulet, Uncut Skill Gem Level 12"
+          },
+          "en": "Abandoned Prison quest"
+        }
+      ]
+    },
+    {
+      "stepId": "a4-13",
+      "act": 4,
+      "position": 74,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Shrike Island",
+      "titleEn": "Sail to Shrike Island",
+      "targetAreaId": "g4_7",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-14",
+      "act": 4,
+      "position": 75,
+      "areaId": "g4_7",
+      "kind": "boss",
+      "titlePt": "Conclua Shrike Island",
+      "titleEn": "Complete Shrike Island",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [
+        {
+          "quest": "Shrike Island",
+          "items": "Ruby Ring, Uncut Skill Gem Level 12"
+        }
+      ],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-15",
+      "act": 4,
+      "position": 76,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Eye of Hinekora",
+      "titleEn": "Sail to Eye of Hinekora",
+      "targetAreaId": "g4_4_1",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-16",
+      "act": 4,
+      "position": 77,
+      "areaId": "g4_4_1",
+      "kind": "travel",
+      "titlePt": "Atravesse até Halls of the Dead",
+      "titleEn": "Cross to Halls of the Dead",
+      "targetAreaId": "g4_4_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-17",
+      "act": 4,
+      "position": 78,
+      "areaId": "g4_4_2",
+      "kind": "boss",
+      "titlePt": "Conclua Halls of the Dead",
+      "titleEn": "Complete Halls of the Dead",
+      "targetAreaId": "g4_town",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-18",
+      "act": 4,
+      "position": 79,
+      "areaId": "g4_town",
+      "kind": "travel",
+      "titlePt": "Navegue para Arastas",
+      "titleEn": "Sail to Arastas",
+      "targetAreaId": "g4_8b",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-19",
+      "act": 4,
+      "position": 80,
+      "areaId": "g4_8b",
+      "kind": "travel",
+      "titlePt": "Atravesse Arastas até The Excavation",
+      "titleEn": "Cross Arastas to The Excavation",
+      "targetAreaId": "g4_10",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-20",
+      "act": 4,
+      "position": 81,
+      "areaId": "g4_10",
+      "kind": "travel",
+      "titlePt": "Atravesse a escavação até Ngakanu",
+      "titleEn": "Cross the excavation to Ngakanu",
+      "targetAreaId": "g4_11_1b",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-21",
+      "act": 4,
+      "position": 82,
+      "areaId": "g4_11_1b",
+      "kind": "travel",
+      "titlePt": "Atravesse Ngakanu até Heart of the Tribe",
+      "titleEn": "Cross Ngakanu to Heart of the Tribe",
+      "targetAreaId": "g4_11_2",
+      "notes": {
+        "pt": [],
+        "en": []
+      },
+      "rewards": [],
+      "optionals": []
+    },
+    {
+      "stepId": "a4-22",
+      "act": 4,
+      "position": 83,
+      "areaId": "g4_11_2",
+      "kind": "boss",
+      "titlePt": "Conclua Heart of the Tribe",
+      "titleEn": "Complete Heart of the Tribe",
+      "targetAreaId": null,
+      "notes": {
+        "pt": [
+          "Fim do Ato 4. Os Atos 5 e 6 entram no guia assim que os dados deles saírem."
+        ],
+        "en": [
+          "End of Act 4. Acts 5 and 6 join the guide as soon as their data is out."
+        ]
+      },
+      "rewards": [
+        {
+          "quest": "Dark Mists",
+          "items": "Mist-shrouded Tome, 7500 Gold, Uncut Skill Gem Level 13"
+        },
+        {
+          "quest": "Siege of Oriath",
+          "items": "Book of Specialisation",
+          "from": "Siege of Oriath"
+        }
+      ],
+      "optionals": []
+    }
+  ],
+  "bonuses": [
+    {
+      "bonusId": "a1-g1_2-10-cold-resistance",
+      "act": 1,
+      "areaId": "g1_2",
+      "category": "resist",
+      "title": "+10% Cold Resistance",
+      "titleEn": "+10% Cold Resistance",
+      "how": "Derrote Beira of the Rotten Pack e use a Head of the Winter Wolf.",
+      "howEn": "Defeat Beira of the Rotten Pack and use the Head of the Winter Wolf.",
+      "value": 10,
+      "where": "Clearfell"
+    },
+    {
+      "bonusId": "a1-g1_11-2-pontos-passivos",
+      "act": 1,
+      "areaId": "g1_11",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Derrote The Crowbell e use o Book of Specialisation.",
+      "howEn": "Defeat The Crowbell and use the Book of Specialisation.",
+      "value": 2,
+      "where": "Hunting Grounds"
+    },
+    {
+      "bonusId": "a1-g1_12-30-spirit",
+      "act": 1,
+      "areaId": "g1_12",
+      "category": "spirit",
+      "title": "+30 Spirit",
+      "titleEn": "+30 Spirit",
+      "how": "Faça os três rituais da área e o ritual final. Derrote The King in the Mists e use o Gembloom Skull. Ele também dá uma Uncut Spirit Gem nível 4.",
+      "howEn": "Do the three rituals in the area and the final ritual. Defeat The King in the Mists and use the Gembloom Skull. He also drops a level 4 Uncut Spirit Gem.",
+      "value": 30,
+      "where": "Freythorn"
+    },
+    {
+      "bonusId": "a1-g1_13_1-2-pontos-passivos",
+      "act": 1,
+      "areaId": "g1_13_1",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Pegue Una's Lute na cabana, entregue pra Una em Clearfell Encampment e use o Book of Specialisation.",
+      "howEn": "Take Una's Lute from the hut, hand it to Una in Clearfell Encampment and use the Book of Specialisation.",
+      "value": 2,
+      "where": "Ogham Farmlands"
+    },
+    {
+      "bonusId": "a1-g1_15-20-maximum-life",
+      "act": 1,
+      "areaId": "g1_15",
+      "category": "vitals",
+      "title": "+20 Maximum Life",
+      "titleEn": "+20 Maximum Life",
+      "how": "No primeiro andar, interaja com o Psalm of Madness. Derrote Candlemass, the Living Rite e use a Candlemass' Essence.",
+      "howEn": "On the first floor, interact with the Psalm of Madness. Defeat Candlemass, the Living Rite and use Candlemass' Essence.",
+      "value": null,
+      "where": "Ogham Manor"
+    },
+    {
+      "bonusId": "a1-g1_13_2-salvage-bench",
+      "act": 1,
+      "areaId": "g1_13_2",
+      "category": "other",
+      "title": "Salvage Bench",
+      "titleEn": "Salvage Bench",
+      "how": "Pegue as Smithing Tools e entregue pro Renly em Clearfell Encampment.",
+      "howEn": "Take the Smithing Tools and hand them to Renly in Clearfell Encampment.",
+      "value": null,
+      "where": "Ogham Village"
+    },
+    {
+      "bonusId": "a2-g2_4_1-2-pontos-passivos",
+      "act": 2,
+      "areaId": "g2_4_1",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Derrote Kabala, Constrictor Queen e use o Book of Specialisation. Aproveite pra pegar o Kabala Clan Relic, que cai dos inimigos da área. Ele também pode cair em The Lost City.",
+      "howEn": "Defeat Kabala, Constrictor Queen and use the Book of Specialisation. While there, grab the Kabala Clan Relic, which drops from enemies in the area. It can also drop in The Lost City.",
+      "value": 2,
+      "where": "Keth"
+    },
+    {
+      "bonusId": "a2-g2_5_2-sun-clan-relic",
+      "act": 2,
+      "areaId": "g2_5_2",
+      "category": "other",
+      "title": "Sun Clan Relic",
+      "titleEn": "Sun Clan Relic",
+      "how": "Mate os inimigos do Sun Clan até cair a relíquia. Leve as duas relíquias pro altar no Valley of the Titans.",
+      "howEn": "Kill Sun Clan enemies until the relic drops. Take both relics to the altar in the Valley of the Titans.",
+      "value": null,
+      "where": "The Bone Pits"
+    },
+    {
+      "bonusId": "a2-g2_6-1-charm-slot-e-bonus-de-charm",
+      "act": 2,
+      "areaId": "g2_6",
+      "category": "choice",
+      "title": "+1 Charm Slot e bônus de Charm",
+      "titleEn": "+1 Charm Slot and Charm bonus",
+      "how": "Coloque o Kabala Clan Relic e o Sun Clan Relic no altar perto do waypoint. Você ganha +1 Charm Slot e escolhe um dos efeitos abaixo. Dá pra trocar o efeito voltando ao altar.",
+      "howEn": "Place the Kabala Clan Relic and the Sun Clan Relic on the altar near the waypoint. You get +1 Charm Slot and choose one of the effects below. You can swap the effect by going back to the altar.",
+      "value": null,
+      "where": "Valley of the Titans",
+      "options": [
+        "30% increased Charm Charges gained",
+        "30% increased Charm Effect Duration"
+      ]
+    },
+    {
+      "bonusId": "a2-g2_8-2-pontos-passivos",
+      "act": 2,
+      "areaId": "g2_8",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Pegue a Final Letter no Fallen Dekhara, na base de uma das torres funerárias. Entregue a carta pra Shambrin na Ardura Caravan e use o Book of Specialisation.",
+      "howEn": "Take the Final Letter from the Fallen Dekhara, at the base of one of the funeral towers. Hand the letter to Shambrin at the Ardura Caravan and use the Book of Specialisation.",
+      "value": 2,
+      "where": "Deshar"
+    },
+    {
+      "bonusId": "a2-g2_9_2-10-lightning-resistance",
+      "act": 2,
+      "areaId": "g2_9_2",
+      "category": "resist",
+      "title": "+10% Lightning Resistance",
+      "titleEn": "+10% Lightning Resistance",
+      "how": "Interaja com o santuário Sisters of Garukhan pra receber o bônus.",
+      "howEn": "Interact with the Sisters of Garukhan shrine to receive the bonus.",
+      "value": 10,
+      "where": "The Spires of Deshar"
+    },
+    {
+      "bonusId": "a3-g3_1-lesser-jeweller-s-orb",
+      "act": 3,
+      "areaId": "g3_1",
+      "category": "other",
+      "title": "Lesser Jeweller's Orb",
+      "titleEn": "Lesser Jeweller's Orb",
+      "how": "Encontre o Orok Campfire e abra o Basket pra pegar o Orb garantido.",
+      "howEn": "Find the Orok Campfire and open the Basket to get the guaranteed Orb.",
+      "value": null,
+      "where": "Sandswept Marsh"
+    },
+    {
+      "bonusId": "a3-g3_3-2-pontos-passivos",
+      "act": 3,
+      "areaId": "g3_3",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Derrote Mighty Silverfist e use o Book of Specialisation.",
+      "howEn": "Defeat Mighty Silverfist and use the Book of Specialisation.",
+      "value": 2,
+      "where": "Jungle Ruins"
+    },
+    {
+      "bonusId": "a3-g3_4-pocao-permanente-a-escolha",
+      "act": 3,
+      "areaId": "g3_4",
+      "category": "choice",
+      "title": "Poção permanente à escolha",
+      "titleEn": "Permanent potion of your choice",
+      "how": "Pegue o Corpse-snake Venom no cadáver em Den of the Serpent Priestess. Entregue pra Servi em Ziggurat Encampment, escolha uma poção e use-a.",
+      "howEn": "Take the Corpse-snake Venom from the corpse in the Den of the Serpent Priestess. Hand it to Servi in Ziggurat Encampment, pick a potion and use it.",
+      "value": null,
+      "where": "The Venom Crypts",
+      "options": [
+        "Stone · 25% increased Stun Threshold",
+        "Veil · 30% increased Elemental Ailment Threshold",
+        "Clarity · 25% increased Mana Regeneration Rate"
+      ]
+    },
+    {
+      "bonusId": "a3-g3_6_1-10-fire-resistance",
+      "act": 3,
+      "areaId": "g3_6_1",
+      "category": "resist",
+      "title": "+10% Fire Resistance",
+      "titleEn": "+10% Fire Resistance",
+      "how": "Use um Small Soul Core pra abrir The Oubliette. Derrote Blackjaw, the Remnant e use The Flame Core.",
+      "howEn": "Use a Small Soul Core to open The Oubliette. Defeat Blackjaw, the Remnant and use The Flame Core.",
+      "value": 10,
+      "where": "Jiquani's Machinarium"
+    },
+    {
+      "bonusId": "a3-g3_7-30-spirit",
+      "act": 3,
+      "areaId": "g3_7",
+      "category": "spirit",
+      "title": "+30 Spirit",
+      "titleEn": "+30 Spirit",
+      "how": "Derrote Ignagduk, the Bog Witch e use o Gemrot Skull. Ele também dá uma Uncut Spirit Gem nível 10.",
+      "howEn": "Defeat Ignagduk, the Bog Witch and use the Gemrot Skull. She also drops a level 10 Uncut Spirit Gem.",
+      "value": 30,
+      "where": "The Azak Bog"
+    },
+    {
+      "bonusId": "a3-g3_9-reforging-bench",
+      "act": 3,
+      "areaId": "g3_9",
+      "category": "other",
+      "title": "Reforging Bench",
+      "titleEn": "Reforging Bench",
+      "how": "Derrote Mektul, the Forgemaster e entregue The Hammer of Kamasa pro Oswald em Ziggurat Encampment.",
+      "howEn": "Defeat Mektul, the Forgemaster and hand The Hammer of Kamasa to Oswald in Ziggurat Encampment.",
+      "value": null,
+      "where": "The Molten Vault"
+    },
+    {
+      "bonusId": "a3-g3_16-2-pontos-passivos",
+      "act": 3,
+      "areaId": "g3_16",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Pegue o Sacrificial Heart dos inimigos em Utzaal ou Aggorat. No altar de Blood Sacrifice, pegue a Sacrificial Dagger, coloque o coração no altar e interaja pra sacrificá-lo.",
+      "howEn": "Take the Sacrificial Heart from enemies in Utzaal or Aggorat. At the Blood Sacrifice altar, take the Sacrificial Dagger, place the heart on the altar and interact to sacrifice it.",
+      "value": 2,
+      "where": "Aggorat"
+    },
+    {
+      "bonusId": "a4-g4_2_2-2-pontos-passivos",
+      "act": 4,
+      "areaId": "g4_2_2",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Derrote Omniphobia, Fear Manifest na quest Dark Mists. Fale com Tujen em Kingsmarch e use o Mist-shrouded Tome.",
+      "howEn": "Defeat Omniphobia, Fear Manifest in the Dark Mists quest. Talk to Tujen in Kingsmarch and use the Mist-shrouded Tome.",
+      "value": 2,
+      "where": "Journey's End"
+    },
+    {
+      "bonusId": "a4-g4_4_1-5-increased-maximum-mana",
+      "act": 4,
+      "areaId": "g4_4_1",
+      "category": "vitals",
+      "title": "5% increased maximum Mana",
+      "titleEn": "5% increased maximum Mana",
+      "how": "Passe pelos três testes e preste respeito a Navali no Silent Hall. Você também recebe uma Greater Mind Rune.",
+      "howEn": "Pass the three trials and pay your respects to Navali in the Silent Hall. You also receive a Greater Mind Rune.",
+      "value": null,
+      "where": "Eye of Hinekora"
+    },
+    {
+      "bonusId": "a4-g4_4_2-3-tatuagens-permanentes",
+      "act": 4,
+      "areaId": "g4_4_2",
+      "category": "choice",
+      "title": "3 tatuagens permanentes",
+      "titleEn": "3 permanent tattoos",
+      "how": "Complete os três testes. Em cada um, leve a Blank Tattoo ao Totem of Hinekora, escolha um bônus e use a tatuagem.",
+      "howEn": "Complete the three trials. In each one, take the Blank Tattoo to the Totem of Hinekora, choose a bonus and use the tattoo.",
+      "value": null,
+      "where": "Halls of the Dead",
+      "options": [
+        "Tawhoa: +5 Dexterity ou +5% Lightning Resistance",
+        "Tasalio: +5 Intelligence ou +5% Cold Resistance",
+        "Ngamahu: +5 Strength ou +5% Fire Resistance"
+      ]
+    },
+    {
+      "bonusId": "a4-g4_4_2-2-pontos-passivos",
+      "act": 4,
+      "areaId": "g4_4_2",
+      "category": "passive",
+      "title": "+2 pontos passivos",
+      "titleEn": "+2 passive points",
+      "how": "Trial of the Ancestors: derrote Yama The White em Halls of the Dead e pegue a Silver Coin. Atravesse o portal, fale com Navali, receba a Tattoo of Hinekora e use-a.",
+      "howEn": "Trial of the Ancestors: defeat Yama The White in Halls of the Dead and take the Silver Coin. Go through the portal, talk to Navali, receive the Tattoo of Hinekora and use it.",
+      "value": 2,
+      "where": "Halls of the Dead"
+    },
+    {
+      "bonusId": "a4-g4_5_1-bonus-de-flask-a-escolha",
+      "act": 4,
+      "areaId": "g4_5_1",
+      "category": "choice",
+      "title": "Bônus de Flask à escolha",
+      "titleEn": "Flask bonus of your choice",
+      "how": "Use a Chapel Key pra abrir The Chapel. Na Goddess of Justice, escolha um bônus. Dá pra trocar voltando à estátua.",
+      "howEn": "Use the Chapel Key to open The Chapel. At the Goddess of Justice, choose a bonus. You can swap it by going back to the statue.",
+      "value": null,
+      "where": "Abandoned Prison",
+      "options": [
+        "30% increased Life Recovery from Flasks",
+        "30% increased Mana Recovery from Flasks"
+      ]
+    },
+    {
+      "bonusId": "a4-g4_3_1-bonus-de-defesa-a-escolha",
+      "act": 4,
+      "areaId": "g4_3_1",
+      "category": "choice",
+      "title": "Bônus de defesa à escolha",
+      "titleEn": "Defense bonus of your choice",
+      "how": "Derrote The Great White One e entregue o Shark Fin pra Kaimana em Ngakanu ou Kingsmarch, conforme seu progresso. Escolha uma Lesson e use-a.",
+      "howEn": "Defeat The Great White One and hand the Shark Fin to Kaimana in Ngakanu or Kingsmarch, depending on your progress. Choose a Lesson and use it.",
+      "value": null,
+      "where": "Whakapanu Island",
+      "options": [
+        "Kaom's Lesson: 30% increased Global Armour, Evasion and Energy Shield",
+        "Rakiata's Lesson: 15% of Armour also applies to Elemental Damage, Gain Deflection Rating equal to 12% of Evasion Rating e 12% faster start of Energy Shield Recharge"
+      ]
+    }
+  ]
+}

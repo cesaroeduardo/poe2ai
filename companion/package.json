@@ -1,0 +1,76 @@
+{
+  "name": "luminarch-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Luminarch Companion — lightweight Path of Exile 2 desktop companion (Client.txt + Ctrl+Alt+C sync, no overlay)",
+  "license": "MIT",
+  "author": "LuminarchAI",
+  "main": "dist-main/main/main.js",
+  "scripts": {
+    "dev:renderer": "vite --port 5175",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "dev": "npm run build:main && concurrently -k -n vite,electron \"npm run dev:renderer\" \"wait-on http-get://localhost:5175 && electron .\"",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.main.json --noEmit",
+    "test": "vitest run",
+    "dist:win": "npm run build && electron-builder --win"
+  },
+  "dependencies": {
+    "poe2ai": "file:..",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.18",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "app.luminarch.companion",
+    "productName": "Luminarch Companion",
+    "copyright": "Luminarch Companion. Reused modules from Guia do Exilado (c) 2026 zahduk (MIT).",
+    "directories": {
+      "output": "release"
+    },
+    "npmRebuild": false,
+    "files": [
+      "dist-main/**",
+      "dist-renderer/**",
+      "vendor/guia/**",
+      "package.json",
+      "!**/.next/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "Luminarch Companion"
+    }
+  }
+}

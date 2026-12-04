@@ -1,0 +1,36 @@
+{
+  "sourceRepo": "zahduk/guia-do-exilado",
+  "sourceCommit": "35a78c9",
+  "license": "MIT",
+  "attribution": "Guia do Exilado contributors (zahduk) — see data/guide-catalog/LICENSE and NOTICE.md",
+  "contentHash": "a1a7162488dc52fda6c00855534537623da3029669427e3bd3f0cd34f2615f7f",
+  "counts": {
+    "areas": 75,
+    "guideSteps": 83,
+    "bonuses": 24
+  },
+  "files": {
+    "companion/vendor/guia/areas-seed.json": "7b2376a13fdb74af395eb043734aa8c7e57be85e56018eaab985fde275295983",
+    "companion/vendor/guia/item-lang.ts": "ffaf7bdc78661d0e733728daafad77c08db3a143f0bfdbcacd447ed13b2bf6b7",
+    "companion/vendor/guia/item-parser.ts": "751ab52d2fa563e0e39a44cdfa98dc219c32db407413721cc94d2920f71700fe",
+    "companion/vendor/guia/item-text.cjs": "d48ca5a5f816110481c24aa85f092b7b8148f83a3a90c9062c19b9a44baee829",
+    "companion/vendor/guia/LICENSE": "6abb5c2e204d09fe409c6df5b7ff09cac726e383b2056234fc974f5922504313",
+    "companion/vendor/guia/log-watcher.cjs": "637273bb321e7e9d026ea3bfc1e876ca0917e83b0dd53e5162ad5a810dea412a",
+    "companion/vendor/guia/names-pt.json": "25190ae05697faff02858b23f974a3a42f8f4227a85827db269e2c66405102bb",
+    "companion/vendor/guia/NOTICE.md": "d5b79f6ca6b3d2714e6660ab71393e2471b19aea42e4c7525d38c3190296b701",
+    "companion/vendor/guia/poe-paths.cjs": "11c6845a484b55e0b9366d14ba4a621500224fc18cd109c3039f4d6ee5060159",
+    "companion/vendor/guia/skills-seed.json": "15b5891858c40e8be4e45a5e39d0b2dab6b4d5f611dd8981a3d2d5ab1329e64e",
+    "data/guide-catalog/areas.json": "d85e4b82ac0cc28ad3c3068c3ff9b9eee48e1f4e3580a7b5df003cdc82e72abb",
+    "data/guide-catalog/campaign-bonuses.json": "2b7dfa38e2776b60de0bcb37af8b00454abf233eaebda4e277b4bc597efbf15f",
+    "data/guide-catalog/en/campaign-bonuses.json": "cacff8ff319c058a688a446abf5add42258d3e579548707983523fb9f2e47faa",
+    "data/guide-catalog/en/guide.json": "730a1ec937f8e4cf2e6022cfc9db58bccf68641b8e8eafe1a019987dc9570bac",
+    "data/guide-catalog/guide.json": "f2dda469e8537eaba54d10afdf8630379c57e58cd76b36467fa5aab838889aed",
+    "data/guide-catalog/LICENSE": "6abb5c2e204d09fe409c6df5b7ff09cac726e383b2056234fc974f5922504313",
+    "data/guide-catalog/names-pt.json": "25190ae05697faff02858b23f974a3a42f8f4227a85827db269e2c66405102bb",
+    "data/guide-catalog/normalized.json": "a1a7162488dc52fda6c00855534537623da3029669427e3bd3f0cd34f2615f7f",
+    "data/guide-catalog/NOTICE.md": "d5b79f6ca6b3d2714e6660ab71393e2471b19aea42e4c7525d38c3190296b701",
+    "data/guide-catalog/parser/item-lang.ts": "ffaf7bdc78661d0e733728daafad77c08db3a143f0bfdbcacd447ed13b2bf6b7",
+    "data/guide-catalog/parser/item-parser.ts": "751ab52d2fa563e0e39a44cdfa98dc219c32db407413721cc94d2920f71700fe",
+    "data/guide-catalog/parser/item-text.cjs": "d48ca5a5f816110481c24aa85f092b7b8148f83a3a90c9062c19b9a44baee829"
+  }
+}
