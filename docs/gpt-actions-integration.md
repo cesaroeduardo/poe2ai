@@ -14,7 +14,7 @@ Connected-account requests must include the user's Supabase id as a query parame
 ?userId=<supabase-user-id>
 ```
 
-That user id tells the backend which encrypted GGG connection to use. This is a bridge design for the first version; the code is structured so the Action can move to OAuth later.
+That user id tells the backend which encrypted GGG connection to use. Anyone who has `GPT_ACTION_API_KEY` can pass another user's id and read that user's GGG data. This stays in place until custom GPTs are retired. The ChatGPT plugin must not copy it. MCP uses OAuth and takes the user id only from the access token. See [MCP migration](./mcp-chatgpt-migration.md).
 
 Manual analysis does not require `userId`. For users who have not connected GGG, the GPT should ask for the current scenario and call `/api/analysis/upgrade-path` with `manualContext`.
 

@@ -21,6 +21,7 @@ Additional context lives in `docs/`:
 - `docs/ggg-oauth-application-request.md`
 - `docs/security-model.md`
 - `docs/operations-runbook.md`
+- `docs/mcp-chatgpt-migration.md`
 
 ## Local Setup
 

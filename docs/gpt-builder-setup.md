@@ -42,6 +42,10 @@ Use:
 https://luminarchai.vercel.app/privacy
 ```
 
+## Plugin replacement
+
+Custom GPT Actions do not move to a ChatGPT plugin. Use `docs/mcp-chatgpt-migration.md` and the package in `plugins/luminarch`. Keep this Action setup until the GPT is retired.
+
 ## Required GPT Instructions
 
 Add this to the GPT instructions so the model knows how to call the action:

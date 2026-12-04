@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Dictionary } from "@/lib/i18n";
 
-export function AuthForm({ dictionary }: { dictionary: Dictionary }) {
+export function AuthForm({ dictionary, nextPath = "/dashboard" }: { dictionary: Dictionary; nextPath?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +26,13 @@ export function AuthForm({ dictionary }: { dictionary: Dictionary }) {
     const result =
       mode === "sign-in"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+            }
+          });
 
     setLoading(false);
 
@@ -40,7 +46,7 @@ export function AuthForm({ dictionary }: { dictionary: Dictionary }) {
       return;
     }
 
-    router.replace("/dashboard");
+    router.replace(nextPath);
     router.refresh();
   }
 

@@ -16,6 +16,9 @@ The app must never ask for or store `POESESSID`, browser cookies, or GGG credent
 - `lib/rate-limit.ts`: Supabase-backed rate limiting for serverless deployments.
 - `supabase/migrations/001_initial_schema.sql`: database schema, indexes, RLS, and RPCs.
 - `public/openapi.json`: OpenAPI 3.1 schema used by GPT Actions.
+- `app/api/mcp/route.ts`: stateless Streamable HTTP MCP server for the ChatGPT plugin.
+- `app/oauth/` and `app/.well-known/`: OAuth 2.1 authorization server for that MCP resource.
+- `plugins/luminarch/`: portable plugin package (`plugin.json`, `mcp.json`, skill, assets).
 - `scripts/prepare-openapi.mjs`: prepares `public/openapi.json` with the deployed server URL during Vercel builds.
 
 ## Request Flow

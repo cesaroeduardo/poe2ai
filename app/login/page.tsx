@@ -7,10 +7,16 @@ import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SiteLogo } from "@/components/site-logo";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
+import { safeNextPath } from "@/lib/http/safe-next";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const nextPath = safeNextPath((await searchParams).next);
   const user = await getCurrentUser();
-  if (user) redirect("/dashboard");
+  if (user) redirect(nextPath);
 
   const mockMode = isMockMode();
   const locale = await getLocale();
@@ -34,6 +40,7 @@ export default async function LoginPage() {
           {mockMode ? (
             <div className="space-y-4">
               <form method="POST" action="/api/auth/mock">
+                <input type="hidden" name="next" value={nextPath} />
                 <Button type="submit" variant="primary" className="w-full">
                   {dictionary.login.mockSignIn}
                 </Button>
@@ -43,7 +50,7 @@ export default async function LoginPage() {
               </p>
             </div>
           ) : (
-            <AuthForm dictionary={dictionary} />
+            <AuthForm dictionary={dictionary} nextPath={nextPath} />
           )}
         </Card>
       </div>

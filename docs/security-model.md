@@ -54,6 +54,12 @@ Do not log:
 
 Route handlers return generic errors to avoid exposing provider payloads or internal secrets.
 
+## GPT Action bridge
+
+`requireActionAuth` accepts the shared `GPT_ACTION_API_KEY` plus a caller-supplied `userId` query parameter or `x-user-id` header. The key is not bound to one Supabase user. A caller who knows the key and another user's id can load that user's encrypted GGG connection. Manual upgrade-path calls can still authenticate with the key and no user id.
+
+The MCP server does not accept a user id argument. `tools/call` requires an OAuth access token whose `sub` is the Luminarch user. Signing uses `MCP_OAUTH_JWT_SECRET`, or a key derived from `ENCRYPTION_KEY` when that secret is unset. GGG client secrets and tokens are not placed in MCP responses, plugin files, or OAuth metadata.
+
 ## External API Rules
 
 Only use official GGG OAuth and developer API endpoints. Do not add routes that ask for or proxy:

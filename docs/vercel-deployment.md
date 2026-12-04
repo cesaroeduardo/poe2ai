@@ -29,7 +29,12 @@ GGG_SCOPES=account:profile account:characters
 ENCRYPTION_KEY=
 GPT_ACTION_API_KEY=
 NEXT_PUBLIC_APP_URL=https://luminarchai.vercel.app
+MCP_OAUTH_JWT_SECRET=
 ```
+
+`MCP_OAUTH_JWT_SECRET` signs MCP access tokens. Set it before relying on the ChatGPT plugin. If it is empty, signing falls back to a digest of `ENCRYPTION_KEY`. Optional `MCP_OAUTH_PUBLIC_CLIENT_ID`, `MCP_OAUTH_PUBLIC_CLIENT_REDIRECT_URIS`, and `MCP_OAUTH_CIMD_HOST_ALLOWLIST` stay empty for ChatGPT CIMD. Do not set `MCP_OAUTH_STORE`.
+
+Apply `supabase/migrations/003_mcp_oauth.sql` in the Supabase SQL editor before the plugin OAuth flow is used in production. The deployment does not run that SQL. Details are in `docs/mcp-chatgpt-migration.md`.
 
 `GGG_REDIRECT_URI` is optional if `NEXT_PUBLIC_APP_URL` is set. The app will derive:
 

@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
+import { safeNextPath } from "@/lib/http/safe-next";
 import { isMockMode, MOCK_SESSION_COOKIE } from "@/lib/ggg/mock";
 
 export async function POST(request: Request) {
   if (!isMockMode()) {
     return NextResponse.json({ error: "Mock mode not enabled" }, { status: 403 });
   }
-  const redirect = NextResponse.redirect(new URL("/dashboard", request.url));
+  const form = await request.formData().catch(() => null);
+  const next = safeNextPath(typeof form?.get("next") === "string" ? String(form.get("next")) : null);
+  const redirect = NextResponse.redirect(new URL(next, request.url));
   redirect.cookies.set(MOCK_SESSION_COOKIE, "1", {
     httpOnly: true,
     path: "/",

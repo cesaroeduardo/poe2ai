@@ -22,13 +22,14 @@ export async function getActiveConnection(userId: string) {
   return data as StoredGggConnection | null;
 }
 
-export async function getValidAccessToken(connection: StoredGggConnection) {
+export async function getValidAccessToken(connection: StoredGggConnection, options?: { force?: boolean }) {
   if (isMockMode()) return MOCK_ACCESS_TOKEN;
 
   const expiresAt = connection.expires_at ? new Date(connection.expires_at).getTime() : null;
   const refreshTokenEncrypted = connection.refresh_token_encrypted;
+  const stillValid = !options?.force && (!expiresAt || expiresAt - Date.now() > 60_000);
 
-  if (!expiresAt || expiresAt - Date.now() > 60_000) {
+  if (stillValid) {
     return decryptSecret(connection.access_token_encrypted);
   }
 

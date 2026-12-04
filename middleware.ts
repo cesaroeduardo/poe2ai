@@ -35,5 +35,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|openapi.json).*)"]
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|openapi.json|api/mcp|\\.well-known|oauth/token|oauth/register|oauth/revoke|oauth/userinfo).*)"
+  ]
 };
