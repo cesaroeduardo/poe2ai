@@ -236,63 +236,93 @@ export function App() {
       </div>
       <div className="app-shell">
       <header className="header">
-        <div>
-          <h1 className="brand-title">LUMINARCH COMPANION</h1>
-          <p className="brand-sub">v{snapshot.appVersion} · sem overlay · leitura local</p>
-        </div>
-        <div className="row">
+        <nav className="tab-bar header-tabs">
           <button
-            className="btn"
+            type="button"
+            className={`tab-btn ${activeTab === "main" ? "active" : ""}`}
+            onClick={() => setActiveTab("main")}
+          >
+            Geral
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "session" ? "active" : ""}`}
+            onClick={() => setActiveTab("session")}
+          >
+            Sessão
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "economy" ? "active" : ""}`}
+            onClick={() => setActiveTab("economy")}
+          >
+            Trade
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "regex" ? "active" : ""}`}
+            onClick={() => setActiveTab("regex")}
+          >
+            Regex
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "craft" ? "active" : ""}`}
+            onClick={() => setActiveTab("craft")}
+          >
+            Craft
+          </button>
+        </nav>
+
+        <div className="row" style={{ gap: 6 }}>
+          <button
+            type="button"
+            className="icon-btn"
+            title={syncStatus.syncing ? "Sincronizando..." : "Sincronizar agora"}
+            aria-label="Sincronizar agora"
             onClick={() => void window.luminarch.syncNow()}
             disabled={syncStatus.syncing || !linkStatus.linked}
           >
-            {syncStatus.syncing ? "Sincronizando..." : "Sincronizar"}
+            <svg
+              className={syncStatus.syncing ? "icon-spin" : ""}
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
           </button>
-          <button className="btn" onClick={() => setShowSettings(true)}>
-            Configurações
+          <button
+            type="button"
+            className="icon-btn"
+            title="Configurações"
+            aria-label="Configurações"
+            onClick={() => setShowSettings(true)}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
           </button>
         </div>
       </header>
-
-      <div className="divider" />
-
-      <nav className="tab-bar">
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "main" ? "active" : ""}`}
-          onClick={() => setActiveTab("main")}
-        >
-          Geral
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "session" ? "active" : ""}`}
-          onClick={() => setActiveTab("session")}
-        >
-          Sessão
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "economy" ? "active" : ""}`}
-          onClick={() => setActiveTab("economy")}
-        >
-          Trade
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "regex" ? "active" : ""}`}
-          onClick={() => setActiveTab("regex")}
-        >
-          Regex
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${activeTab === "craft" ? "active" : ""}`}
-          onClick={() => setActiveTab("craft")}
-        >
-          Craft
-        </button>
-      </nav>
 
       {notice && <div className={`alert ${notice.type}`}>{notice.text}</div>}
 
@@ -330,274 +360,270 @@ export function App() {
           <div className="home-col">
             {lastWaystoneCheck?.isWaystone && <WaystoneAlertCard check={lastWaystoneCheck} />}
 
-            {/* 1. STATUS */}
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Status</h2>
-          <span className={`badge ${linkStatus.linked ? "ok" : linkStatus.revoked ? "err" : "warn"}`}>
-            {linkStatus.linked ? "Vinculado" : linkStatus.revoked ? "Revogado" : "Não vinculado"}
-          </span>
-        </div>
+            {/* 1. ÚLTIMO MAPA / ÁREA */}
+            <section className="card">
+              <div className="card-head">
+                <h2 className="card-title">Último mapa / área</h2>
+                {lastArea?.act && <span className="badge">Ato {lastArea.act}</span>}
+              </div>
 
-        <div className="status-grid">
-          {linkStatus.linked && linkStatus.email && (
-            <div className="status-row" style={{ gridColumn: "1 / -1" }}>
-              <div className="status-label">Conta conectada</div>
-              <div className="status-value mono">{linkStatus.email}</div>
-            </div>
-          )}
+              {lastArea ? (
+                <div>
+                  <div className="area-title">{lastArea.namePt}</div>
+                  <div className="muted">
+                    {lastArea.nameEn !== lastArea.namePt ? `${lastArea.nameEn} · ` : ""}
+                    ID <span className="mono">{lastArea.areaId}</span>
+                    {lastArea.areaLevel ? ` · Nível ${lastArea.areaLevel}` : ""} · Entrou às{" "}
+                    <span className="mono">{formatTime(lastArea.observedAt)}</span>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <p className="muted" style={{ margin: 0 }}>
+                    Aguardando entrada em uma área no Client.txt. As missões e próximos passos aparecem no ChatGPT.
+                  </p>
+                  {logStatus.ok && !logStatus.hasObservedArea && (
+                    <div className="alert info">
+                      O log foi aberto, mas nenhuma área foi lida ainda. Entre em um mapa/zona no jogo.
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
 
-          <div className="status-row">
-            <div className="status-label">Client.txt</div>
-            <div className="status-value">
-              <span className={`badge ${logStatus.ok ? "ok" : "err"}`}>
-                {logStatus.ok ? "Encontrado" : "Não encontrado"}
-              </span>
-            </div>
-          </div>
-
-          <div className="status-row">
-            <div className="status-label">OAuth GGG</div>
-            <div className="status-value">
-              <span className={`badge ${gggStatus.authenticated ? "ok" : ""}`}>
-                {gggStatus.authenticated ? gggStatus.accountName ?? "Autenticado" : "Opcional"}
-              </span>
-            </div>
-          </div>
-
-          <div className="status-row">
-            <div className="status-label">Fila offline (outbox)</div>
-            <div className="status-value mono">{syncStatus.pendingOps} pendente(s)</div>
-          </div>
-
-          <div className="status-row">
-            <div className="status-label">Último sync</div>
-            <div className="status-value mono">{formatTime(syncStatus.lastSyncAt)}</div>
-          </div>
-        </div>
-
-        <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn" onClick={() => void window.luminarch.detectClientLog()}>
-            Detectar Client.txt
-          </button>
-          <button className="btn" onClick={() => void window.luminarch.pickClientLog()}>
-            Escolher arquivo...
-          </button>
-        </div>
-
-        {logStatus.file && (
-          <p className="muted mono" style={{ margin: "8px 0 0", wordBreak: "break-all" }}>
-            {logStatus.file}
-          </p>
-        )}
-
-        {syncStatus.lastError && <div className="alert err">Último erro: {syncStatus.lastError}</div>}
-
-        {!linkStatus.linked && (
-          <div style={{ marginTop: 14, paddingTop: 12 }}>
-            <div className="divider" style={{ marginBottom: 12 }} />
-            <div className="row space-between" style={{ marginBottom: 10 }}>
-              <span className="status-label">
-                {authMode === "signin" ? "Entrar na sua conta Luminarch" : "Criar conta Luminarch"}
-              </span>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setAuthMode((m) => (m === "signin" ? "signup" : "signin"));
-                  setNotice(null);
-                }}
-              >
-                {authMode === "signin" ? "Criar conta" : "Já tenho conta"}
-              </button>
-            </div>
-            <form onSubmit={handlePasswordAuth} style={{ display: "grid", gap: 8 }}>
-              <input
-                className="input"
-                type="email"
-                autoComplete="email"
-                placeholder="Seu e-mail"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
-                required
-              />
-              <input
-                className="input"
-                type="password"
-                autoComplete={authMode === "signin" ? "current-password" : "new-password"}
-                placeholder={authMode === "signin" ? "Sua senha" : "Crie uma senha (mín. 6 caracteres)"}
-                minLength={6}
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                required
-              />
-              <button
-                className="btn primary"
-                type="submit"
-                disabled={busy || !authEmail.trim() || authPassword.length < 6}
-              >
-                {busy
-                  ? "Conectando..."
-                  : authMode === "signin"
-                    ? "Entrar e conectar PC"
-                    : "Criar conta e conectar PC"}
-              </button>
-            </form>
-
-            <details style={{ marginTop: 12 }}>
-              <summary className="muted" style={{ cursor: "pointer", userSelect: "none" }}>
-                Outras opções (código do dashboard / OAuth GGG)
-              </summary>
-              <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
-                <form className="row" onSubmit={handleLinkCode}>
-                  <input
-                    className="input mono"
-                    style={{ flex: 1 }}
-                    placeholder="Código de vínculo (ex: ABCD-1234)"
-                    value={linkCodeInput}
-                    onChange={(e) => setLinkCodeInput(e.target.value)}
-                  />
-                  <button className="btn" type="submit" disabled={busy || !linkCodeInput.trim()}>
-                    Vincular
-                  </button>
-                </form>
+            {/* 2. PERSONAGEM ATUAL */}
+            <section className="card">
+              <div className="card-head">
+                <h2 className="card-title">Personagem atual</h2>
                 <div className="row">
-                  <button className="btn" type="button" onClick={() => void handleGggOAuth()} disabled={busy}>
-                    Entrar com OAuth GGG (PKCE)
+                  {activeCharacter && (
+                    <button className="btn" onClick={openEditCharModal}>
+                      Editar
+                    </button>
+                  )}
+                  <button
+                    className="btn"
+                    onClick={async () => {
+                      const res = await window.luminarch.importDotBuild();
+                      if (res.ok) setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
+                      else if (res.error && res.error !== "Importação cancelada.") setNotice({ text: res.error, type: "err" });
+                    }}
+                  >
+                    Importar .build
                   </button>
-                  <button className="btn" type="button" onClick={() => void window.luminarch.openDashboard()}>
-                    Abrir Dashboard
+                  <button className="btn primary" onClick={openNewCharModal}>
+                    + Novo
                   </button>
                 </div>
               </div>
-            </details>
-          </div>
-        )}
-      </section>
 
-      <div className="divider" />
-
-      {/* 2. PERSONAGEM ATUAL */}
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Personagem atual</h2>
-          <div className="row">
-            {activeCharacter && (
-              <button className="btn" onClick={openEditCharModal}>
-                Editar
-              </button>
-            )}
-            <button
-              className="btn"
-              onClick={async () => {
-                const res = await window.luminarch.importDotBuild();
-                if (res.ok) setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
-                else if (res.error && res.error !== "Importação cancelada.") setNotice({ text: res.error, type: "err" });
-              }}
-            >
-              Importar .build
-            </button>
-            <button className="btn primary" onClick={openNewCharModal}>
-              + Novo
-            </button>
-          </div>
-        </div>
-
-        {activeCharacter ? (
-          <div className="row space-between">
-            <div className="char-summary">
-              <span className="class-crest" style={{ width: 42, height: 42, padding: 0, border: "none", background: "transparent" }}>
-                <ClassCrest
-                  className={activeCharacter.class}
-                  ascendancy={activeCharacter.ascendancy}
-                  size={42}
-                />
-              </span>
-              <div>
-                <strong>{activeCharacter.name}</strong>
-                <div className="muted">
-                  {activeCharacter.class ?? "Classe?"}
-                  {activeCharacter.ascendancy ? ` (${activeCharacter.ascendancy})` : ""} · Nv{" "}
-                  {activeCharacter.level ?? "?"}
+              {activeCharacter ? (
+                <div className="row space-between">
+                  <div className="char-summary">
+                    <span className="class-crest" style={{ width: 42, height: 42, padding: 0, border: "none", background: "transparent" }}>
+                      <ClassCrest
+                        className={activeCharacter.class}
+                        ascendancy={activeCharacter.ascendancy}
+                        size={42}
+                      />
+                    </span>
+                    <div>
+                      <strong>{activeCharacter.name}</strong>
+                      <div className="muted">
+                        {activeCharacter.class ?? "Classe?"}
+                        {activeCharacter.ascendancy ? ` (${activeCharacter.ascendancy})` : ""} · Nv{" "}
+                        {activeCharacter.level ?? "?"}
+                      </div>
+                      {activeCharacter.mainSkill && (
+                        <div className="muted">Skill: {activeCharacter.mainSkill}</div>
+                      )}
+                    </div>
+                  </div>
+                  {characters.length > 1 && (
+                    <select
+                      className="select"
+                      value={activeCharacter.id}
+                      onChange={(e) => void window.luminarch.selectActiveCharacter(e.target.value)}
+                    >
+                      {characters.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
-                {activeCharacter.mainSkill && (
-                  <div className="muted">Skill: {activeCharacter.mainSkill}</div>
+              ) : (
+                <p className="muted" style={{ margin: 0 }}>
+                  Nenhum personagem ativo cadastrado. Clique em <strong>+ Novo</strong> para escolher classe e skill.
+                </p>
+              )}
+
+              {importedBuild && (
+                <div className="pd-inspector" style={{ marginTop: 10 }}>
+                  <div className="row space-between">
+                    <div>
+                      <div className="status-label">Build alvo (.build)</div>
+                      <strong>{importedBuild.name}</strong>
+                      <div className="muted" style={{ fontSize: 11.5 }}>
+                        {importedBuild.className ?? "Classe?"}
+                        {importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""}
+                        {importedBuild.mainSkill ? ` · ${importedBuild.mainSkill}` : ""} ·{" "}
+                        {Object.keys(importedBuild.targetSlots).length} slot(s) mapeados
+                      </div>
+                    </div>
+                    <button type="button" className="btn" onClick={() => void window.luminarch.clearImportedBuild()}>
+                      Remover
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* 3. STATUS */}
+            <section className="card">
+              <div className="card-head">
+                <h2 className="card-title">Status</h2>
+                <span className={`badge ${linkStatus.linked ? "ok" : linkStatus.revoked ? "err" : "warn"}`}>
+                  {linkStatus.linked ? "Vinculado" : linkStatus.revoked ? "Revogado" : "Não vinculado"}
+                </span>
+              </div>
+
+              <div className="status-grid">
+                {linkStatus.linked && linkStatus.email && (
+                  <div className="status-row" style={{ gridColumn: "1 / -1" }}>
+                    <div className="status-label">Conta conectada</div>
+                    <div className="status-value mono">{linkStatus.email}</div>
+                  </div>
                 )}
-              </div>
-            </div>
-            {characters.length > 1 && (
-              <select
-                className="select"
-                value={activeCharacter.id}
-                onChange={(e) => void window.luminarch.selectActiveCharacter(e.target.value)}
-              >
-                {characters.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        ) : (
-          <p className="muted" style={{ margin: 0 }}>
-            Nenhum personagem ativo cadastrado. Clique em <strong>+ Novo</strong> para escolher classe e skill.
-          </p>
-        )}
 
-        {importedBuild && (
-          <div className="pd-inspector" style={{ marginTop: 10 }}>
-            <div className="row space-between">
-              <div>
-                <div className="status-label">Build alvo (.build)</div>
-                <strong>{importedBuild.name}</strong>
-                <div className="muted" style={{ fontSize: 11.5 }}>
-                  {importedBuild.className ?? "Classe?"}
-                  {importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""}
-                  {importedBuild.mainSkill ? ` · ${importedBuild.mainSkill}` : ""} ·{" "}
-                  {Object.keys(importedBuild.targetSlots).length} slot(s) mapeados
+                <div className="status-row">
+                  <div className="status-label">Client.txt</div>
+                  <div className="status-value">
+                    <span className={`badge ${logStatus.ok ? "ok" : "err"}`}>
+                      {logStatus.ok ? "Encontrado" : "Não encontrado"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="status-row">
+                  <div className="status-label">OAuth GGG</div>
+                  <div className="status-value">
+                    <span className={`badge ${gggStatus.authenticated ? "ok" : ""}`}>
+                      {gggStatus.authenticated ? gggStatus.accountName ?? "Autenticado" : "Opcional"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="status-row">
+                  <div className="status-label">Fila offline (outbox)</div>
+                  <div className="status-value mono">{syncStatus.pendingOps} pendente(s)</div>
+                </div>
+
+                <div className="status-row">
+                  <div className="status-label">Último sync</div>
+                  <div className="status-value mono">{formatTime(syncStatus.lastSyncAt)}</div>
                 </div>
               </div>
-              <button type="button" className="btn" onClick={() => void window.luminarch.clearImportedBuild()}>
-                Remover
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
 
-      <div className="divider" />
-
-      {/* 3. ÚLTIMO MAPA / ÁREA */}
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Último mapa / área</h2>
-          {lastArea?.act && <span className="badge">Ato {lastArea.act}</span>}
-        </div>
-
-        {lastArea ? (
-          <div>
-            <div className="area-title">{lastArea.namePt}</div>
-            <div className="muted">
-              {lastArea.nameEn !== lastArea.namePt ? `${lastArea.nameEn} · ` : ""}
-              ID <span className="mono">{lastArea.areaId}</span>
-              {lastArea.areaLevel ? ` · Nível ${lastArea.areaLevel}` : ""} · Entrou às{" "}
-              <span className="mono">{formatTime(lastArea.observedAt)}</span>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <p className="muted" style={{ margin: 0 }}>
-              Aguardando entrada em uma área no Client.txt. As missões e próximos passos aparecem no ChatGPT.
-            </p>
-            {logStatus.ok && !logStatus.hasObservedArea && (
-              <div className="alert info">
-                O log foi aberto, mas nenhuma área foi lida ainda. Entre em um mapa/zona no jogo.
+              <div className="row" style={{ marginTop: 12 }}>
+                <button className="btn" onClick={() => void window.luminarch.detectClientLog()}>
+                  Detectar Client.txt
+                </button>
+                <button className="btn" onClick={() => void window.luminarch.pickClientLog()}>
+                  Escolher arquivo...
+                </button>
               </div>
-            )}
-          </div>
-        )}
-      </section>
+
+              {logStatus.file && (
+                <p className="muted mono" style={{ margin: "8px 0 0", wordBreak: "break-all" }}>
+                  {logStatus.file}
+                </p>
+              )}
+
+              {syncStatus.lastError && <div className="alert err">Último erro: {syncStatus.lastError}</div>}
+
+              {!linkStatus.linked && (
+                <div style={{ marginTop: 14, paddingTop: 12 }}>
+                  <div className="divider" style={{ marginBottom: 12 }} />
+                  <div className="row space-between" style={{ marginBottom: 10 }}>
+                    <span className="status-label">
+                      {authMode === "signin" ? "Entrar na sua conta Luminarch" : "Criar conta Luminarch"}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setAuthMode((m) => (m === "signin" ? "signup" : "signin"));
+                        setNotice(null);
+                      }}
+                    >
+                      {authMode === "signin" ? "Criar conta" : "Já tenho conta"}
+                    </button>
+                  </div>
+                  <form onSubmit={handlePasswordAuth} style={{ display: "grid", gap: 8 }}>
+                    <input
+                      className="input"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Seu e-mail"
+                      value={authEmail}
+                      onChange={(e) => setAuthEmail(e.target.value)}
+                      required
+                    />
+                    <input
+                      className="input"
+                      type="password"
+                      autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+                      placeholder={authMode === "signin" ? "Sua senha" : "Crie uma senha (mín. 6 caracteres)"}
+                      minLength={6}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      className="btn primary"
+                      type="submit"
+                      disabled={busy || !authEmail.trim() || authPassword.length < 6}
+                    >
+                      {busy
+                        ? "Conectando..."
+                        : authMode === "signin"
+                          ? "Entrar e conectar PC"
+                          : "Criar conta e conectar PC"}
+                    </button>
+                  </form>
+
+                  <details style={{ marginTop: 12 }}>
+                    <summary className="muted" style={{ cursor: "pointer", userSelect: "none" }}>
+                      Outras opções (código do dashboard / OAuth GGG)
+                    </summary>
+                    <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
+                      <form className="row" onSubmit={handleLinkCode}>
+                        <input
+                          className="input mono"
+                          style={{ flex: 1 }}
+                          placeholder="Código de vínculo (ex: ABCD-1234)"
+                          value={linkCodeInput}
+                          onChange={(e) => setLinkCodeInput(e.target.value)}
+                        />
+                        <button className="btn" type="submit" disabled={busy || !linkCodeInput.trim()}>
+                          Vincular
+                        </button>
+                      </form>
+                      <div className="row">
+                        <button className="btn" type="button" onClick={() => void handleGggOAuth()} disabled={busy}>
+                          Entrar com OAuth GGG (PKCE)
+                        </button>
+                        <button className="btn" type="button" onClick={() => void window.luminarch.openDashboard()}>
+                          Abrir Dashboard
+                        </button>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              )}
+            </section>
 
       <div className="divider" />
 

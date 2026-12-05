@@ -341,10 +341,10 @@ function createWindow() {
       : resolveAssetPath("icon.png");
 
   mainWindow = new BrowserWindow({
-    width: 1080,
-    height: 820,
-    minWidth: 720,
-    minHeight: 620,
+    width: 1280,
+    height: 840,
+    minWidth: 820,
+    minHeight: 640,
     title: "Luminarch Companion",
     backgroundColor: "#050303",
     autoHideMenuBar: true,

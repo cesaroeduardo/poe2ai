@@ -46,97 +46,39 @@ function rarityClass(rarity: string | undefined): string {
   return "rarity-normal";
 }
 
-function SlotIcon({ slot }: { slot: CompanionSlot }) {
-  const props = {
-    width: 22,
-    height: 22,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.5,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    className: "pd-slot-icon"
-  };
+const SLOT_PLACEHOLDER_BASE: Record<CompanionSlot, string> = {
+  Weapon: "Dualstring Bow",
+  Weapon2: "Dualstring Bow",
+  Offhand: "Blazon Crest Shield",
+  Offhand2: "Blazon Crest Shield",
+  Helm: "Closed Helm",
+  BodyArmour: "Golden Plate",
+  Amulet: "Stellar Amulet",
+  Ring: "Gold Ring",
+  Ring2: "Gold Ring",
+  Gloves: "Layered Gauntlets",
+  Belt: "Wide Belt",
+  Boots: "Laced Boots",
+  Flask: "Ultimate Life Flask",
+  Flask2: "Ultimate Mana Flask",
+  Charm: "Antidote Charm",
+  Charm2: "Antidote Charm",
+  Charm3: "Antidote Charm"
+};
 
-  switch (slot) {
-    case "Weapon":
-    case "Weapon2":
-      return (
-        <svg {...props}>
-          <path d="M19 3l-8 8M15 3h4v4M9 13l-5 5 2 2 5-5M8 12l4 4" />
-        </svg>
-      );
-    case "Offhand":
-    case "Offhand2":
-      return (
-        <svg {...props}>
-          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
-        </svg>
-      );
-    case "Helm":
-      return (
-        <svg {...props}>
-          <path d="M5 13a7 7 0 0 1 14 0v5l-4-1.5L12 19l-3-2.5L5 18v-5z" />
-          <path d="M9 12h6" />
-        </svg>
-      );
-    case "BodyArmour":
-      return (
-        <svg {...props}>
-          <path d="M8 4l4 2 4-2 4 3-2 4v9H6v-9L4 7l4-3z" />
-        </svg>
-      );
-    case "Amulet":
-      return (
-        <svg {...props}>
-          <path d="M8 4c0 3 2 5 4 5s4-2 4-5" />
-          <circle cx="12" cy="14" r="4" />
-        </svg>
-      );
-    case "Ring":
-    case "Ring2":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="13" r="5" />
-          <path d="M10 7l2-2 2 2" />
-        </svg>
-      );
-    case "Gloves":
-      return (
-        <svg {...props}>
-          <path d="M7 11V6a1 1 0 0 1 2 0v4m0-5a1 1 0 0 1 2 0v5m0-4a1 1 0 0 1 2 0v4m0-3a1 1 0 0 1 2 0v6a5 5 0 0 1-5 5H9a4 4 0 0 1-4-4v-3a1 1 0 0 1 2 0" />
-        </svg>
-      );
-    case "Belt":
-      return (
-        <svg {...props}>
-          <rect x="3" y="9" width="18" height="6" rx="1.5" />
-          <rect x="9.5" y="8" width="5" height="8" rx="1" />
-        </svg>
-      );
-    case "Boots":
-      return (
-        <svg {...props}>
-          <path d="M8 4h5v9l4 2v4H6v-4l2-2V4z" />
-        </svg>
-      );
-    case "Flask":
-    case "Flask2":
-      return (
-        <svg {...props}>
-          <path d="M10 3h4m-3 0v4l-4 7a4 4 0 0 0 3.5 6h3a4 4 0 0 0 3.5-6l-4-7V3" />
-        </svg>
-      );
-    case "Charm":
-    case "Charm2":
-    case "Charm3":
-      return (
-        <svg {...props}>
-          <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 3z" />
-        </svg>
-      );
-  }
+function SlotGhostArt({ slot }: { slot: CompanionSlot }) {
+  const ghostUrl = resolveItemIconUrl({ base: SLOT_PLACEHOLDER_BASE[slot] });
+  if (!ghostUrl) return null;
+  return (
+    <img
+      src={ghostUrl}
+      alt=""
+      aria-hidden="true"
+      className="pd-slot-ghost-art"
+      loading="lazy"
+      referrerPolicy="no-referrer"
+    />
+  );
 }
 
 export function InventoryPaperdoll({
@@ -245,7 +187,7 @@ export function InventoryPaperdoll({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <SlotIcon slot={slot} />
+              <SlotGhostArt slot={slot} />
             )}
             <span className="pd-slot-name">{item.name || item.base}</span>
             <span className="pd-slot-meta">
@@ -255,7 +197,7 @@ export function InventoryPaperdoll({
           </>
         ) : (
           <>
-            <SlotIcon slot={slot} />
+            <SlotGhostArt slot={slot} />
             <span className="pd-slot-empty-label">{SLOT_LABELS[slot]}</span>
           </>
         )}
@@ -266,7 +208,7 @@ export function InventoryPaperdoll({
   return (
     <section className="card">
       <div className="card-head">
-        <h2 className="card-title">Inventário (Paperdoll)</h2>
+        <h2 className="card-title">Inventário</h2>
         <div className="row" style={{ gap: 6 }}>
           <span className="badge">{equippedCount}/17</span>
           <span className={`badge ${gggAuthenticated ? "ok" : "warn"}`}>
