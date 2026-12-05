@@ -12,7 +12,10 @@ export const COMPANION_SLOTS = [
   "Ring2",
   "Belt",
   "Flask",
-  "Charm"
+  "Flask2",
+  "Charm",
+  "Charm2",
+  "Charm3"
 ] as const;
 
 export type CompanionSlot = (typeof COMPANION_SLOTS)[number];

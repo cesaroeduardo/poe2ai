@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { resolveItemIconUrl } from "../shared/item-icons";
 import type { CompanionCopiedItem, CompanionEquippedGear, CompanionSlot } from "../shared/types";
 
 type InventoryPaperdollProps = {
@@ -24,8 +25,11 @@ const SLOT_LABELS: Record<CompanionSlot, string> = {
   Gloves: "Luvas",
   Belt: "Cinto",
   Boots: "Botas",
-  Flask: "Frasco",
-  Charm: "Amuleto (Charm)"
+  Flask: "Frasco Vida",
+  Flask2: "Frasco Mana",
+  Charm: "Charm 1",
+  Charm2: "Charm 2",
+  Charm3: "Charm 3"
 };
 
 function rarityClass(rarity: string | undefined): string {
@@ -112,12 +116,15 @@ function SlotIcon({ slot }: { slot: CompanionSlot }) {
         </svg>
       );
     case "Flask":
+    case "Flask2":
       return (
         <svg {...props}>
           <path d="M10 3h4m-3 0v4l-4 7a4 4 0 0 0 3.5 6h3a4 4 0 0 0 3.5-6l-4-7V3" />
         </svg>
       );
     case "Charm":
+    case "Charm2":
+    case "Charm3":
       return (
         <svg {...props}>
           <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8L12 3z" />
@@ -177,6 +184,7 @@ export function InventoryPaperdoll({
   function renderSlot(slot: CompanionSlot, extraClass: string) {
     const item = equippedGear[slot];
     const isSelected = selectedSlot === slot;
+    const iconUrl = item ? resolveItemIconUrl(item) : null;
     return (
       <button
         type="button"
@@ -195,7 +203,17 @@ export function InventoryPaperdoll({
       >
         {item ? (
           <>
-            <span className="pd-slot-tag">{SLOT_LABELS[slot]}</span>
+            {iconUrl ? (
+              <img
+                src={iconUrl}
+                alt={item.name || item.base}
+                className="pd-slot-art"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <SlotIcon slot={slot} />
+            )}
             <span className="pd-slot-name">{item.name || item.base}</span>
             <span className="pd-slot-meta">
               {item.itemLevel ? `iLvl ${item.itemLevel}` : item.rarity}
@@ -217,7 +235,7 @@ export function InventoryPaperdoll({
       <div className="card-head">
         <h2 className="card-title">Inventário (Paperdoll)</h2>
         <div className="row" style={{ gap: 6 }}>
-          <span className="badge">{equippedCount}/14</span>
+          <span className="badge">{equippedCount}/17</span>
           <span className={`badge ${gggAuthenticated ? "ok" : "warn"}`}>
             {gggAuthenticated ? "GGG + Manual" : "Modo manual"}
           </span>
@@ -334,35 +352,50 @@ export function InventoryPaperdoll({
             </div>
           </div>
 
-          {/* Bottom row: Flask + Charm */}
+          {/* Bottom row: Life Flask | 3 Charms | Mana Flask (matches PoE2 inventory) */}
           <div className="pd-bottom-row">
             {renderSlot("Flask", "pd-flask")}
-            {renderSlot("Charm", "pd-charm")}
+            <div className="pd-charms-group">
+              {renderSlot("Charm", "pd-charm")}
+              {renderSlot("Charm2", "pd-charm")}
+              {renderSlot("Charm3", "pd-charm")}
+            </div>
+            {renderSlot("Flask2", "pd-flask")}
           </div>
 
           {/* Selected Slot Inspector */}
           <div className="pd-inspector">
             <div className="row space-between">
-              <div>
-                <div className="status-label">Slot selecionado · {SLOT_LABELS[selectedSlot]}</div>
-                {selectedItem ? (
-                  <div style={{ marginTop: 4 }}>
-                    <strong className={rarityClass(selectedItem.rarity)}>{selectedItem.name}</strong>
-                    {selectedItem.base && selectedItem.base !== selectedItem.name && (
-                      <span className="muted"> · {selectedItem.base}</span>
-                    )}
-                    <div className="muted" style={{ fontSize: 11.5 }}>
-                      {selectedItem.rarity}
-                      {selectedItem.itemLevel ? ` · iLvl ${selectedItem.itemLevel}` : ""}
-                      {selectedItem.corrupted ? " · Corrupted" : ""}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
-                    Slot vazio. Copie o item no jogo (<span className="mono">Ctrl+Alt+C</span>) e clique em Colar ou
-                    aperte <span className="mono">Ctrl+V</span>.
-                  </p>
+              <div className="row" style={{ gap: 10 }}>
+                {selectedItem && resolveItemIconUrl(selectedItem) && (
+                  <img
+                    src={resolveItemIconUrl(selectedItem)!}
+                    alt={selectedItem.name}
+                    className="pd-inspector-art"
+                    referrerPolicy="no-referrer"
+                  />
                 )}
+                <div>
+                  <div className="status-label">Slot selecionado · {SLOT_LABELS[selectedSlot]}</div>
+                  {selectedItem ? (
+                    <div style={{ marginTop: 4 }}>
+                      <strong className={rarityClass(selectedItem.rarity)}>{selectedItem.name}</strong>
+                      {selectedItem.base && selectedItem.base !== selectedItem.name && (
+                        <span className="muted"> · {selectedItem.base}</span>
+                      )}
+                      <div className="muted" style={{ fontSize: 11.5 }}>
+                        {selectedItem.rarity}
+                        {selectedItem.itemLevel ? ` · iLvl ${selectedItem.itemLevel}` : ""}
+                        {selectedItem.corrupted ? " · Corrupted" : ""}
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
+                      Slot vazio. Copie o item no jogo (<span className="mono">Ctrl+Alt+C</span>) e clique em Colar ou
+                      aperte <span className="mono">Ctrl+V</span>.
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="row" style={{ gap: 6 }}>
