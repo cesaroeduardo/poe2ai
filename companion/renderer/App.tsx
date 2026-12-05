@@ -9,6 +9,7 @@ import { InventoryPaperdoll } from "./InventoryPaperdoll";
 import { PobComparatorPanel } from "./PobComparatorPanel";
 import { SessionPanel } from "./SessionPanel";
 import { SettingsDialog } from "./SettingsDialog";
+import { TuffInset, TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
 import { playUiSound, setSoundsEnabled } from "./ui-sounds";
 
@@ -469,198 +470,169 @@ export function App() {
             {lastWaystoneCheck?.isWaystone && <WaystoneAlertCard check={lastWaystoneCheck} />}
 
             {/* 1. ÚLTIMO MAPA / ÁREA */}
-            <section className="card">
-              <div className="card-head">
-                <h2 className="card-title">Último mapa / área</h2>
-                {lastArea?.act && <span className="badge">Ato {lastArea.act}</span>}
-              </div>
-
-              {lastArea ? (
-                <div>
-                  <div className="area-title">{lastArea.namePt}</div>
-                  <div className="muted">
-                    {lastArea.nameEn !== lastArea.namePt ? `${lastArea.nameEn} · ` : ""}
-                    ID <span className="mono">{lastArea.areaId}</span>
-                    {lastArea.areaLevel ? ` · Nível ${lastArea.areaLevel}` : ""} · Entrou às{" "}
-                    <span className="mono">{formatTime(lastArea.observedAt)}</span>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <p className="muted" style={{ margin: 0 }}>
-                    Aguardando entrada em uma área no Client.txt. As missões e próximos passos aparecem no ChatGPT.
-                  </p>
-                  {logStatus.ok && !logStatus.hasObservedArea && (
-                    <div className="alert info">
-                      O log foi aberto, mas nenhuma área foi lida ainda. Entre em um mapa/zona no jogo.
+            <TuffShell>
+              <TuffShellHeader
+                icon={
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                    <line x1="9" y1="3" x2="9" y2="18" />
+                    <line x1="15" y1="6" x2="15" y2="21" />
+                  </svg>
+                }
+                title="Último mapa / área"
+                subtitle={lastArea ? `Entrou às ${formatTime(lastArea.observedAt)}` : "Monitoramento via Client.txt"}
+                badge={lastArea?.act ? <span className="badge">Ato {lastArea.act}</span> : undefined}
+              />
+              <TuffPanel>
+                {lastArea ? (
+                  <div>
+                    <div className="area-title">{lastArea.namePt}</div>
+                    <div className="muted" style={{ marginTop: 4, fontSize: 12 }}>
+                      {lastArea.nameEn !== lastArea.namePt ? `${lastArea.nameEn} · ` : ""}
+                      ID <span className="mono">{lastArea.areaId}</span>
+                      {lastArea.areaLevel ? ` · Nível ${lastArea.areaLevel}` : ""}
                     </div>
-                  )}
-                </div>
-              )}
-            </section>
-
-            <div className="divider" />
+                  </div>
+                ) : (
+                  <div>
+                    <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
+                      Aguardando entrada em uma área no Client.txt. As missões e próximos passos aparecem no ChatGPT.
+                    </p>
+                    {logStatus.ok && !logStatus.hasObservedArea && (
+                      <div className="alert info">
+                        O log foi aberto, mas nenhuma área foi lida ainda. Entre em um mapa/zona no jogo.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </TuffPanel>
+            </TuffShell>
 
             {/* 2. PERSONAGEM ATUAL */}
-            <section className="card">
-              <div className="card-head">
-                <h2 className="card-title">Personagem atual</h2>
-                <div className="row">
-                  {activeCharacter && (
-                    <button className="btn" onClick={openEditCharModal}>
-                      Editar
+            <TuffShell>
+              <TuffShellHeader
+                icon={
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                }
+                title="Personagem atual"
+                subtitle={activeCharacter ? `${activeCharacter.class ?? "Classe?"}${activeCharacter.ascendancy ? ` · ${activeCharacter.ascendancy}` : ""}` : "Nenhum personagem ativo"}
+                aside={
+                  <>
+                    {activeCharacter && (
+                      <button className="btn" onClick={openEditCharModal}>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                          <path d="m15 5 4 4" />
+                        </svg>
+                        <span>Editar</span>
+                      </button>
+                    )}
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        setPobInput("");
+                        setShowPobModal(true);
+                      }}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>Importar PoB2</span>
                     </button>
-                  )}
-                  <button
-                    className="btn"
-                    onClick={() => {
-                      setPobInput("");
-                      setShowPobModal(true);
-                    }}
-                  >
-                    Importar PoB2
-                  </button>
-                  <button className="btn primary" onClick={openNewCharModal}>
-                    + Novo
-                  </button>
-                </div>
-              </div>
-
-              {activeCharacter ? (
-                <div className="row space-between">
-                  <div className="char-summary">
-                    <span className="class-crest" style={{ width: 42, height: 42, padding: 0, border: "none", background: "transparent" }}>
-                      <ClassCrest
-                        className={activeCharacter.class}
-                        ascendancy={activeCharacter.ascendancy}
-                        size={42}
-                      />
-                    </span>
-                    <div>
-                      <strong>{activeCharacter.name}</strong>
-                      <div className="muted">
-                        {activeCharacter.class ?? "Classe?"}
-                        {activeCharacter.ascendancy ? ` (${activeCharacter.ascendancy})` : ""} · Nv{" "}
-                        {activeCharacter.level ?? "?"}
+                    <button className="btn primary" onClick={openNewCharModal}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
+                      <span>Novo</span>
+                    </button>
+                  </>
+                }
+              />
+              <TuffPanel className={activeCharacter ? "tuff-char-panel" : ""}>
+                {activeCharacter ? (
+                  <div className="tuff-char-hero">
+                    <ClassCrest
+                      className={activeCharacter.class}
+                      ascendancy={activeCharacter.ascendancy}
+                      variant="banner"
+                    />
+                    <div className="tuff-char-hero-body">
+                      <div style={{ minWidth: 0 }}>
+                        <strong className="tuff-char-name">{activeCharacter.name}</strong>
+                        <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                          {activeCharacter.class ?? "Classe?"}
+                          {activeCharacter.ascendancy ? ` (${activeCharacter.ascendancy})` : ""} · Nv{" "}
+                          {activeCharacter.level ?? "?"}
+                        </div>
+                        {activeCharacter.mainSkill && (
+                          <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                            Skill: {activeCharacter.mainSkill}
+                          </div>
+                        )}
                       </div>
-                      {activeCharacter.mainSkill && (
-                        <div className="muted">Skill: {activeCharacter.mainSkill}</div>
+                      {characters.length > 1 && (
+                        <select
+                          className="select"
+                          value={activeCharacter.id}
+                          onChange={(e) => void window.luminarch.selectActiveCharacter(e.target.value)}
+                        >
+                          {characters.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
                       )}
                     </div>
                   </div>
-                  {characters.length > 1 && (
-                    <select
-                      className="select"
-                      value={activeCharacter.id}
-                      onChange={(e) => void window.luminarch.selectActiveCharacter(e.target.value)}
-                    >
-                      {characters.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              ) : (
-                <p className="muted" style={{ margin: 0 }}>
-                  Nenhum personagem ativo cadastrado. Clique em <strong>+ Novo</strong> para escolher classe e skill.
-                </p>
-              )}
-
-              {importedBuild && (
-                <div className="pd-inspector" style={{ marginTop: 10 }}>
-                  <div className="row space-between">
-                    <div>
-                      <div className="status-label">Build alvo (.build)</div>
-                      <strong>{importedBuild.name}</strong>
-                      <div className="muted" style={{ fontSize: 11.5 }}>
-                        {importedBuild.className ?? "Classe?"}
-                        {importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""}
-                        {importedBuild.mainSkill ? ` · ${importedBuild.mainSkill}` : ""} ·{" "}
-                        {Object.keys(importedBuild.targetSlots).length} slot(s) mapeados
-                      </div>
-                    </div>
-                    <button type="button" className="btn" onClick={() => void window.luminarch.clearImportedBuild()}>
-                      Remover
-                    </button>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <div className="divider" />
-
-            {/* 3. STATUS */}
-            <section className="card">
-              <div className="card-head">
-                <h2 className="card-title">Status</h2>
-                <span className={`badge ${linkStatus.linked ? "ok" : linkStatus.revoked ? "err" : "warn"}`}>
-                  {linkStatus.linked ? "Vinculado" : linkStatus.revoked ? "Revogado" : "Não vinculado"}
-                </span>
-              </div>
-
-              <div className="status-grid">
-                {linkStatus.linked && linkStatus.email && (
-                  <div className="status-row" style={{ gridColumn: "1 / -1" }}>
-                    <div className="status-label">Conta conectada</div>
-                    <div className="status-value mono">{linkStatus.email}</div>
-                  </div>
+                ) : (
+                  <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
+                    Nenhum personagem ativo cadastrado. Clique em <strong>Novo</strong> para escolher classe e skill.
+                  </p>
                 )}
 
-                <div className="status-row">
-                  <div className="status-label">Client.txt</div>
-                  <div className="status-value">
-                    <span className={`badge ${logStatus.ok ? "ok" : "err"}`}>
-                      {logStatus.ok ? "Encontrado" : "Não encontrado"}
-                    </span>
+                {importedBuild && (
+                  <div className={activeCharacter ? "tuff-char-build-wrap" : ""}>
+                    <TuffInset className="tuff-build-inset">
+                      <div className="row space-between">
+                        <div>
+                          <div className="status-label">Build alvo (.build)</div>
+                          <strong>{importedBuild.name}</strong>
+                          <div className="muted" style={{ fontSize: 11.5 }}>
+                            {importedBuild.className ?? "Classe?"}
+                            {importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""}
+                            {importedBuild.mainSkill ? ` · ${importedBuild.mainSkill}` : ""} ·{" "}
+                            {Object.keys(importedBuild.targetSlots).length} slot(s) mapeados
+                          </div>
+                        </div>
+                        <button type="button" className="btn" onClick={() => void window.luminarch.clearImportedBuild()}>
+                          Remover
+                        </button>
+                      </div>
+                    </TuffInset>
                   </div>
-                </div>
+                )}
+              </TuffPanel>
+            </TuffShell>
 
-                <div className="status-row">
-                  <div className="status-label">OAuth GGG</div>
-                  <div className="status-value">
-                    <span className={`badge ${gggStatus.authenticated ? "ok" : ""}`}>
-                      {gggStatus.authenticated ? gggStatus.accountName ?? "Autenticado" : "Opcional"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="status-row">
-                  <div className="status-label">Fila offline (outbox)</div>
-                  <div className="status-value mono">{syncStatus.pendingOps} pendente(s)</div>
-                </div>
-
-                <div className="status-row">
-                  <div className="status-label">Último sync</div>
-                  <div className="status-value mono">{formatTime(syncStatus.lastSyncAt)}</div>
-                </div>
-              </div>
-
-              <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn" onClick={() => void window.luminarch.detectClientLog()}>
-                  Detectar Client.txt
-                </button>
-                <button className="btn" onClick={() => void window.luminarch.pickClientLog()}>
-                  Escolher arquivo...
-                </button>
-              </div>
-
-              {logStatus.file && (
-                <p className="muted mono" style={{ margin: "8px 0 0", wordBreak: "break-all" }}>
-                  {logStatus.file}
-                </p>
-              )}
-
-              {syncStatus.lastError && <div className="alert err">Último erro: {syncStatus.lastError}</div>}
-
-              {!linkStatus.linked && (
-                <div style={{ marginTop: 14, paddingTop: 12 }}>
-                  <div className="divider" style={{ marginBottom: 12 }} />
-                  <div className="row space-between" style={{ marginBottom: 10 }}>
-                    <span className="status-label">
-                      {authMode === "signin" ? "Entrar na sua conta Luminarch" : "Criar conta Luminarch"}
-                    </span>
+            {!linkStatus.linked && (
+              <TuffShell>
+                <TuffShellHeader
+                  icon={
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                      <polyline points="10 17 15 12 10 7" />
+                      <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                  }
+                  title={authMode === "signin" ? "Entrar na conta Luminarch" : "Criar conta Luminarch"}
+                  subtitle="Conecte este PC para sincronizar com o MCP"
+                  aside={
                     <button
                       type="button"
                       className="btn"
@@ -671,7 +643,9 @@ export function App() {
                     >
                       {authMode === "signin" ? "Criar conta" : "Já tenho conta"}
                     </button>
-                  </div>
+                  }
+                />
+                <TuffPanel>
                   <form onSubmit={handlePasswordAuth} style={{ display: "grid", gap: 8 }}>
                     <input
                       className="input"
@@ -732,9 +706,9 @@ export function App() {
                       </div>
                     </div>
                   </details>
-                </div>
-              )}
-            </section>
+                </TuffPanel>
+              </TuffShell>
+            )}
           </div>
           <div className="home-col">
             {/* 4. INVENTÁRIO */}
@@ -769,62 +743,82 @@ export function App() {
 
       {showPobModal && (
         <div className="modal-backdrop" onClick={() => setShowPobModal(false)}>
-          <div className="modal-card" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
-            <div className="card-head">
-              <h2 className="card-title">Importar Build PoB2 / .build</h2>
-              <button type="button" className="btn" onClick={() => setShowPobModal(false)}>
-                Fechar
-              </button>
-            </div>
-            <p className="muted" style={{ fontSize: 12, margin: "0 0 10px" }}>
-              Cole um <strong>código de compartilhamento do PoB2</strong>, um link <strong>pobb.in</strong> ou importe um arquivo <code>.build</code> / <code>.xml</code> para comparar upgrades direto no overlay.
-            </p>
-            <textarea
-              className="input mono"
-              rows={4}
-              style={{ width: "100%", resize: "vertical", marginBottom: 10 }}
-              placeholder="Cole aqui o link pobb.in/xxxx ou o código Base64 do Path of Building 2..."
-              value={pobInput}
-              onChange={(e) => setPobInput(e.target.value)}
-            />
-            <div className="row space-between">
-              <button
-                type="button"
-                className="btn"
-                onClick={async () => {
-                  const res = await window.luminarch.importDotBuild();
-                  if (res.ok) {
-                    setShowPobModal(false);
-                    setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
-                  } else if (res.error && res.error !== "Importação cancelada.") {
-                    setNotice({ text: res.error, type: "err" });
-                  }
-                }}
-              >
-                Abrir arquivo (.build / .xml)
-              </button>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={pobBusy || !pobInput.trim()}
-                onClick={async () => {
-                  setPobBusy(true);
-                  const res = await window.luminarch.importPob2(pobInput);
-                  setPobBusy(false);
-                  if (res.ok) {
-                    setShowPobModal(false);
-                    setNotice({
-                      text: `PoB2 "${res.name}" importado (${res.slotCount ?? 0} slots mapeados)!`,
-                      type: "info"
-                    });
-                  } else {
-                    setNotice({ text: res.error ?? "Erro ao importar PoB2.", type: "err" });
-                  }
-                }}
-              >
-                {pobBusy ? "Importando..." : "Importar código / link"}
-              </button>
-            </div>
+          <div className="modal-shell-wrap" onClick={(e) => e.stopPropagation()}>
+            <TuffShell>
+              <TuffShellHeader
+                icon={
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                }
+                title="Importar Build PoB2 / .build"
+                subtitle="Código Base64, link pobb.in ou arquivo .build / .xml"
+                aside={
+                  <button
+                    type="button"
+                    className="stg-close-btn"
+                    title="Fechar"
+                    aria-label="Fechar"
+                    onClick={() => setShowPobModal(false)}
+                  >
+                    ×
+                  </button>
+                }
+              />
+              <TuffPanel>
+                <p className="muted" style={{ fontSize: 12, margin: "0 0 10px" }}>
+                  Cole um <strong>código de compartilhamento do PoB2</strong>, um link <strong>pobb.in</strong> ou importe um arquivo <code>.build</code> / <code>.xml</code> para comparar upgrades direto no overlay.
+                </p>
+                <textarea
+                  className="input mono"
+                  rows={4}
+                  style={{ width: "100%", resize: "vertical", marginBottom: 12 }}
+                  placeholder="Cole aqui o link pobb.in/xxxx ou o código Base64 do Path of Building 2..."
+                  value={pobInput}
+                  onChange={(e) => setPobInput(e.target.value)}
+                />
+                <div className="row space-between">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={async () => {
+                      const res = await window.luminarch.importDotBuild();
+                      if (res.ok) {
+                        setShowPobModal(false);
+                        setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
+                      } else if (res.error && res.error !== "Importação cancelada.") {
+                        setNotice({ text: res.error, type: "err" });
+                      }
+                    }}
+                  >
+                    Abrir arquivo (.build / .xml)
+                  </button>
+                  <button
+                    type="button"
+                    className="btn primary"
+                    disabled={pobBusy || !pobInput.trim()}
+                    onClick={async () => {
+                      setPobBusy(true);
+                      const res = await window.luminarch.importPob2(pobInput);
+                      setPobBusy(false);
+                      if (res.ok) {
+                        setShowPobModal(false);
+                        setNotice({
+                          text: `PoB2 "${res.name}" importado (${res.slotCount ?? 0} slots mapeados)!`,
+                          type: "info"
+                        });
+                      } else {
+                        setNotice({ text: res.error ?? "Erro ao importar PoB2.", type: "err" });
+                      }
+                    }}
+                  >
+                    {pobBusy ? "Importando..." : "Importar código / link"}
+                  </button>
+                </div>
+              </TuffPanel>
+            </TuffShell>
           </div>
         </div>
       )}
@@ -832,143 +826,154 @@ export function App() {
       {/* MODAL DE PERSONAGEM */}
       {showCharModal && (
         <div className="modal-backdrop" onClick={() => setShowCharModal(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="card-head">
-              <h2 className="modal-title">
-                {editingCharId ? "Editar personagem" : "Novo personagem"}
-              </h2>
-              <button className="btn" type="button" onClick={() => setShowCharModal(false)}>
-                Fechar
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveCharacter} style={{ display: "grid", gap: 14 }}>
-              <div style={{ display: "grid", gap: 6 }}>
-                <span className="status-label">Nome e Nível</span>
-                <div className="row">
-                  <input
-                    className="input"
-                    style={{ flex: 1 }}
-                    placeholder="Nome do personagem"
-                    value={charName}
-                    onChange={(e) => setCharName(e.target.value)}
-                    required
-                  />
-                  <input
-                    className="input"
-                    style={{ width: 84 }}
-                    type="number"
-                    min={1}
-                    max={100}
-                    placeholder="Nível"
-                    value={charLevel}
-                    onChange={(e) => setCharLevel(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gap: 6 }}>
-                <span className="status-label">Classe (Path of Exile 2)</span>
-                <div className="class-grid">
-                  {POE2_CLASSES.map((cls) => {
-                    const selected = cls.id === charClass;
-                    return (
-                      <button
-                        key={cls.id}
-                        type="button"
-                        className={`class-option ${selected ? "selected" : ""}`}
-                        onClick={() => {
-                          setCharClass(cls.id);
-                          setCharAscendancy("");
-                        }}
-                      >
-                        <span className="class-crest" style={{ width: 36, height: 36, padding: 0, border: "none", background: "transparent" }}>
-                          <ClassCrest className={cls.id} size={36} />
-                        </span>
-                        <div>
-                          <div className="class-option-name">{cls.nameEn}</div>
-                          <div className="class-option-attr">
-                            {cls.namePt} · {cls.attr}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div style={{ display: "grid", gap: 6 }}>
-                <span className="status-label">Ascendência (opcional)</span>
-                <div className="row" style={{ gap: 8 }}>
+          <div className="modal-shell-wrap modal-char" onClick={(e) => e.stopPropagation()}>
+            <TuffShell>
+              <TuffShellHeader
+                icon={
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                }
+                title={editingCharId ? "Editar personagem" : "Novo personagem"}
+                subtitle="Classe, ascendência e skill principal usadas no MCP"
+                aside={
                   <button
                     type="button"
-                    className={`class-option ${charAscendancy === "" ? "selected" : ""}`}
-                    style={{ padding: "6px 10px" }}
-                    onClick={() => setCharAscendancy("")}
+                    className="stg-close-btn"
+                    title="Fechar"
+                    aria-label="Fechar"
+                    onClick={() => setShowCharModal(false)}
                   >
-                    <span className="class-option-name">Sem ascendência</span>
+                    ×
                   </button>
-                  {selectedClassInfo.ascendancies.map((asc) => (
-                    <button
-                      type="button"
-                      key={asc}
-                      className={`class-option ${charAscendancy === asc ? "selected" : ""}`}
-                      style={{ padding: "6px 10px" }}
-                      onClick={() => setCharAscendancy(asc)}
-                    >
-                      <ClassCrest className={selectedClassInfo.id} ascendancy={asc} size={28} />
-                      <span className="class-option-name">{asc}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+                }
+              />
+              <TuffPanel>
+                <form onSubmit={handleSaveCharacter} style={{ display: "grid", gap: 16 }}>
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <span className="status-label">Nome e Nível</span>
+                    <div className="row">
+                      <input
+                        className="input"
+                        style={{ flex: 1 }}
+                        placeholder="Nome do personagem"
+                        value={charName}
+                        onChange={(e) => setCharName(e.target.value)}
+                        required
+                      />
+                      <input
+                        className="input"
+                        style={{ width: 84 }}
+                        type="number"
+                        min={1}
+                        max={100}
+                        placeholder="Nível"
+                        value={charLevel}
+                        onChange={(e) => setCharLevel(e.target.value)}
+                      />
+                    </div>
+                  </div>
 
-              <div style={{ display: "grid", gap: 6 }}>
-                <span className="status-label">Skill principal (autocomplete)</span>
-                <div className="autocomplete-wrap">
-                  <input
-                    className="input"
-                    style={{ width: "100%" }}
-                    placeholder="Digite o nome da skill em EN ou PT..."
-                    value={charSkill}
-                    onFocus={() => setSkillFocused(true)}
-                    onBlur={() => setTimeout(() => setSkillFocused(false), 150)}
-                    onChange={(e) => {
-                      setCharSkill(e.target.value);
-                      setSkillFocused(true);
-                    }}
-                  />
-                  {skillFocused && skillSuggestions.length > 0 && (
-                    <div className="autocomplete-list">
-                      {skillSuggestions.map((sk) => (
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <span className="status-label">Classe (Path of Exile 2)</span>
+                    <div className="class-grid">
+                      {POE2_CLASSES.map((cls) => {
+                        const selected = cls.id === charClass;
+                        return (
+                          <button
+                            key={cls.id}
+                            type="button"
+                            className={`class-option class-option-card ${selected ? "selected" : ""}`}
+                            onClick={() => {
+                              setCharClass(cls.id);
+                              setCharAscendancy("");
+                            }}
+                          >
+                            <ClassCrest className={cls.id} variant="banner" />
+                            <div className="class-option-text">
+                              <div className="class-option-name">{cls.nameEn}</div>
+                              {cls.namePt !== cls.nameEn && (
+                                <div className="class-option-attr">{cls.namePt}</div>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <span className="status-label">Ascendência (opcional)</span>
+                    <div className="row" style={{ gap: 8 }}>
+                      <button
+                        type="button"
+                        className={`class-option class-option-plain ${charAscendancy === "" ? "selected" : ""}`}
+                        onClick={() => setCharAscendancy("")}
+                      >
+                        <span className="class-option-name">Sem ascendência</span>
+                      </button>
+                      {selectedClassInfo.ascendancies.map((asc) => (
                         <button
-                          key={sk.en}
                           type="button"
-                          className="autocomplete-item"
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            setCharSkill(sk.en);
-                            setSkillFocused(false);
-                          }}
+                          key={asc}
+                          className={`class-option class-option-card class-option-asc ${charAscendancy === asc ? "selected" : ""}`}
+                          onClick={() => setCharAscendancy(asc)}
                         >
-                          <span>{sk.en}</span>
-                          <span className="muted">{sk.pt}</span>
+                          <ClassCrest className={selectedClassInfo.id} ascendancy={asc} variant="banner" />
+                          <span className="class-option-name class-option-text">{asc}</span>
                         </button>
                       ))}
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              <div className="row" style={{ justifyContent: "flex-end", marginTop: 4 }}>
-                <button className="btn" type="button" onClick={() => setShowCharModal(false)}>
-                  Cancelar
-                </button>
-                <button className="btn primary" type="submit">
-                  Salvar personagem
-                </button>
-              </div>
-            </form>
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <span className="status-label">Skill principal (autocomplete)</span>
+                    <div className="autocomplete-wrap">
+                      <input
+                        className="input"
+                        style={{ width: "100%" }}
+                        placeholder="Digite o nome da skill em EN ou PT..."
+                        value={charSkill}
+                        onFocus={() => setSkillFocused(true)}
+                        onBlur={() => setTimeout(() => setSkillFocused(false), 150)}
+                        onChange={(e) => {
+                          setCharSkill(e.target.value);
+                          setSkillFocused(true);
+                        }}
+                      />
+                      {skillFocused && skillSuggestions.length > 0 && (
+                        <div className="autocomplete-list">
+                          {skillSuggestions.map((sk) => (
+                            <button
+                              key={sk.en}
+                              type="button"
+                              className="autocomplete-item"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setCharSkill(sk.en);
+                                setSkillFocused(false);
+                              }}
+                            >
+                              <span>{sk.en}</span>
+                              <span className="muted">{sk.pt}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="row" style={{ justifyContent: "flex-end", marginTop: 4 }}>
+                    <button className="btn" type="button" onClick={() => setShowCharModal(false)}>
+                      Cancelar
+                    </button>
+                    <button className="btn primary" type="submit">
+                      Salvar personagem
+                    </button>
+                  </div>
+                </form>
+              </TuffPanel>
+            </TuffShell>
           </div>
         </div>
       )}

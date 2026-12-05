@@ -360,12 +360,12 @@ function createWindow() {
     minWidth: 820,
     minHeight: 640,
     title: "Luminarch Companion",
-    backgroundColor: "#050303",
+    backgroundColor: "#0c0c0c",
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
     titleBarOverlay: {
-      color: "#090504",
-      symbolColor: "#b39b8f",
+      color: "#101010",
+      symbolColor: "#a1a1aa",
       height: 35
     },
     ...(iconPath ? { icon: iconPath } : {}),

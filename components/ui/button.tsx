@@ -6,33 +6,46 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * TUFFUI Action Button (https://tuffui.com/components/action-button)
+ * Silver primary, dark surface secondary, quiet, and danger variants
+ * with exact TUFFUI press animation (`active:scale-[0.97]`) and easing.
+ */
+const primaryStyles =
+  "border border-[color:var(--button-edge)] bg-[image:var(--button)] bg-origin-border text-[color:var(--button-foreground)] shadow-[var(--button-shadow)] hover:bg-[image:var(--button-hover)]";
+
+const secondaryStyles =
+  "bg-[image:var(--button-secondary)] text-foreground hover:bg-[image:var(--button-secondary-hover)]";
+
+const quietStyles =
+  "text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground";
+
+const dangerStyles =
+  "bg-negative/15 text-negative hover:bg-negative/25";
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold uppercase tracking-poe-wider rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-poe-gold focus-visible:ring-offset-2 focus-visible:ring-offset-poe-base disabled:pointer-events-none disabled:opacity-35 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap transition-[background-color,color,transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] select-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "bg-poe-gold text-poe-base hover:bg-poe-gold-bright active:bg-poe-gold-dim",
-        ghost:
-          "border border-poe-border bg-transparent text-poe-text hover:border-poe-gold hover:text-poe-gold",
-        danger:
-          "bg-poe-crimson text-poe-text hover:bg-poe-crimson-bright",
-        default:
-          "bg-poe-gold text-poe-base hover:bg-poe-gold-bright active:bg-poe-gold-dim",
-        destructive:
-          "bg-poe-crimson text-poe-text hover:bg-poe-crimson-bright",
-        outline:
-          "border border-poe-border bg-transparent text-poe-text hover:border-poe-gold hover:text-poe-gold",
-        secondary:
-          "bg-poe-border text-poe-text hover:bg-poe-border/80",
-        link:
-          "text-poe-gold underline-offset-4 hover:underline",
+        primary: primaryStyles,
+        secondary: secondaryStyles,
+        quiet: quietStyles,
+        danger: dangerStyles,
+        /* Compatibility aliases mapped to TUFFUI variants */
+        default: primaryStyles,
+        ghost: secondaryStyles,
+        outline: secondaryStyles,
+        destructive: dangerStyles,
+        link: "text-foreground underline-offset-4 hover:underline active:scale-100",
       },
       size: {
-        default: "px-5 py-2.5 text-sm",
-        sm: "px-3 py-1.5 text-xs",
-        lg: "px-8 py-3 text-base",
-        icon: "h-10 w-10",
+        sm: "h-8 gap-1.5 px-3.5 text-[0.8125rem] [&_svg]:size-3.5",
+        md: "h-9 gap-2 px-4 text-sm [&_svg]:size-4",
+        default: "h-9 gap-2 px-4 text-sm [&_svg]:size-4",
+        lg: "h-11 gap-2 px-6 text-sm [&_svg]:size-4",
+        icon: "size-9 [&_svg]:size-4",
+        "icon-sm": "size-8 [&_svg]:size-3.5",
       },
     },
     defaultVariants: {
@@ -51,7 +64,20 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading, loadingLabel = "Working...", disabled, children, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading,
+      loadingLabel = "Working...",
+      disabled,
+      children,
+      ...props
+    },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button";
     return (
       <Comp
@@ -64,7 +90,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading ? (
           <>
             <span
-              className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+              className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
               aria-hidden="true"
             />
             {loadingLabel}

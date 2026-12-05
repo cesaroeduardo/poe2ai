@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { resolveItemIconUrl } from "../shared/item-icons";
 import { CurrencyAmount } from "./CurrencyIcon";
+import { KeyCombo } from "./KeyHint";
+import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import type {
   CompanionCopiedItem,
   CompanionEquippedGear,
@@ -206,33 +208,59 @@ export function InventoryPaperdoll({
   }
 
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2 className="card-title">Inventário</h2>
-        <div className="row" style={{ gap: 6 }}>
-          <span className="badge">{equippedCount}/17</span>
-          <span className={`badge ${gggAuthenticated ? "ok" : "warn"}`}>
-            {gggAuthenticated ? "GGG + Manual" : "Modo manual"}
+    <TuffShell>
+      <TuffShellHeader
+        icon={
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        }
+        title="Inventário"
+        titleAddon={
+          <span className="info-tip-wrap" tabIndex={0} aria-label="Como colar itens no inventário">
+            <span className="info-tip-btn" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </span>
+            <span className="info-tip-pop" role="tooltip">
+              Dê <KeyCombo keys="Ctrl+Alt+C" size="xs" /> em um item no PoE2, clique no slot abaixo e aperte{" "}
+              <KeyCombo keys="Ctrl+V" size="xs" /> (ou duplo clique no slot).
+            </span>
           </span>
-        </div>
-      </div>
+        }
+        subtitle="Equipamento sincronizado com o MCP"
+        aside={
+          <>
+            <span className="badge">{equippedCount}/17</span>
+            <span className={`badge ${gggAuthenticated ? "ok" : "warn"}`}>
+              {gggAuthenticated ? "GGG + Manual" : "Modo manual"}
+            </span>
+          </>
+        }
+      />
+      <TuffPanel>
 
       {!hasActiveCharacter ? (
         <div className="alert info" style={{ marginTop: 0 }}>
           <div className="row space-between">
             <span>Crie um personagem ativo para montar seu inventário e enviar os itens ao MCP.</span>
             <button type="button" className="btn primary" onClick={onCreateCharacter}>
-              + Novo personagem
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Novo personagem</span>
             </button>
           </div>
         </div>
       ) : (
         <>
-          <p className="muted" style={{ margin: "0 0 10px", fontSize: 12 }}>
-            Dê <span className="mono">Ctrl+Alt+C</span> em um item no PoE2, clique no slot abaixo e aperte{" "}
-            <span className="mono">Ctrl+V</span> (ou duplo clique no slot).
-          </p>
-
           {lastItem && (
             <div className="pd-clip-banner">
               <span className="muted">No clipboard:</span>{" "}
@@ -244,7 +272,11 @@ export function InventoryPaperdoll({
                 disabled={pasting}
                 onClick={() => void triggerPaste(selectedSlot)}
               >
-                Colar em {SLOT_LABELS[selectedSlot]}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                </svg>
+                <span>Colar em {SLOT_LABELS[selectedSlot]}</span>
               </button>
             </div>
           )}
@@ -365,9 +397,11 @@ export function InventoryPaperdoll({
                       </div>
                     </div>
                   ) : (
-                    <p className="muted" style={{ margin: "4px 0 0", fontSize: 12 }}>
-                      Slot vazio. Copie o item no jogo (<span className="mono">Ctrl+Alt+C</span>) e clique em Colar ou
-                      aperte <span className="mono">Ctrl+V</span>.
+                    <p className="muted" style={{ margin: "4px 0 0", fontSize: 12, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
+                      <span>Slot vazio. Copie no jogo com</span>
+                      <KeyCombo keys="Ctrl+Alt+C" size="xs" />
+                      <span>e aperte</span>
+                      <KeyCombo keys="Ctrl+V" size="xs" />
                     </p>
                   )}
                 </div>
@@ -380,7 +414,12 @@ export function InventoryPaperdoll({
                   disabled={pasting}
                   onClick={() => void triggerPaste(selectedSlot)}
                 >
-                  {pasting ? "Colando..." : selectedItem ? "Substituir (Ctrl+V)" : "Colar item (Ctrl+V)"}
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  </svg>
+                  <span>{pasting ? "Colando..." : selectedItem ? "Substituir" : "Colar item"}</span>
+                  {!pasting && <KeyCombo keys="Ctrl+V" size="xs" tone="on-primary" />}
                 </button>
                 {selectedItem && (
                   <button
@@ -389,7 +428,11 @@ export function InventoryPaperdoll({
                     disabled={pricing}
                     onClick={() => void runSlotPriceCheck()}
                   >
-                    {pricing ? "Consultando..." : "Price check"}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <span>{pricing ? "Consultando..." : "Price check"}</span>
                   </button>
                 )}
                 {selectedItem && (
@@ -398,7 +441,13 @@ export function InventoryPaperdoll({
                     className="btn danger"
                     onClick={() => void onRemoveFromSlot(selectedSlot)}
                   >
-                    Remover
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                    </svg>
+                    <span>Remover</span>
                   </button>
                 )}
               </div>
@@ -473,6 +522,7 @@ export function InventoryPaperdoll({
           </div>
         </>
       )}
-    </section>
+      </TuffPanel>
+    </TuffShell>
   );
 }

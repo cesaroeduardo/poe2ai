@@ -11,6 +11,8 @@ import {
 import { resolveItemIconUrl } from "../shared/item-icons";
 import type { CompanionCopiedItem } from "../shared/types";
 import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
+import { KeyCombo } from "./KeyHint";
+import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import { playUiSound } from "./ui-sounds";
 
 type MaterialDef = {
@@ -555,28 +557,48 @@ export function CraftPanel({
       }}
     >
       {/* ==================== COLUNA 1: MATERIAIS ==================== */}
-      <section className="card craft-col craft-col-mats">
-        <div className="card-head" style={{ marginBottom: 8 }}>
-          <h2 className="card-title">Materiais</h2>
-          {selectedMatDef && (
-            <button
-              type="button"
-              className="btn"
-              style={{ padding: "2px 7px", fontSize: 10.5 }}
-              onClick={() => setSelectedAction(null)}
-            >
-              Soltar (Esc)
+      <TuffShell className="craft-col craft-col-mats">
+        <TuffShellHeader
+          icon={
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+          }
+          title="Materiais"
+          subtitle="Orbs, Abyss, Essências & Omens"
+          aside={
+            selectedMatDef ? (
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: "3px 8px", fontSize: 11 }}
+                onClick={() => setSelectedAction(null)}
+              >
+                <span>Soltar</span>
+                <KeyCombo keys="Esc" size="xs" />
+              </button>
+            ) : undefined
+          }
+        />
+        <TuffPanel className="tuff-panel-col">
+
+        <div className="tuff-search-field" style={{ marginBottom: 10 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Buscar orb, essência ou omen..."
+            value={matQuery}
+            onChange={(e) => setMatQuery(e.target.value)}
+          />
+          {matQuery && (
+            <button type="button" className="tuff-search-clear" aria-label="Limpar busca" onClick={() => setMatQuery("")}>
+              ×
             </button>
           )}
         </div>
-
-        <input
-          className="input"
-          style={{ width: "100%", marginBottom: 10, padding: "6px 9px", fontSize: 12 }}
-          placeholder="Buscar orb, essência ou omen..."
-          value={matQuery}
-          onChange={(e) => setMatQuery(e.target.value)}
-        />
 
         <div className="craft-mats-scroll">
           {/* Orbs */}
@@ -584,11 +606,16 @@ export function CraftPanel({
             <div className="craft-sec">
               <button
                 type="button"
-                className="craft-sec-head"
+                className={`craft-sec-head ${!collapsed.orbs ? "open" : ""}`}
                 onClick={() => setCollapsed((c) => ({ ...c, orbs: !c.orbs }))}
               >
-                <span>{collapsed.orbs ? "▸" : "▾"} Orbs Básicas</span>
-                <span className="muted mono">{filteredOrbs.length}</span>
+                <span className="craft-sec-title">
+                  <svg className="craft-sec-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                  <span>Orbs Básicas</span>
+                </span>
+                <span className="craft-sec-count mono">{filteredOrbs.length}</span>
               </button>
               {!collapsed.orbs && (
                 <div className="craft-mat-grid">
@@ -639,11 +666,16 @@ export function CraftPanel({
             <div className="craft-sec">
               <button
                 type="button"
-                className="craft-sec-head"
+                className={`craft-sec-head ${!collapsed.abyss ? "open" : ""}`}
                 onClick={() => setCollapsed((c) => ({ ...c, abyss: !c.abyss }))}
               >
-                <span>{collapsed.abyss ? "▸" : "▾"} Abyss / Desecrate</span>
-                <span className="muted mono">{filteredAbyss.length}</span>
+                <span className="craft-sec-title">
+                  <svg className="craft-sec-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                  <span>Abyss / Desecrate</span>
+                </span>
+                <span className="craft-sec-count mono">{filteredAbyss.length}</span>
               </button>
               {!collapsed.abyss && (
                 <div className="craft-mat-grid">
@@ -694,11 +726,16 @@ export function CraftPanel({
             <div className="craft-sec">
               <button
                 type="button"
-                className="craft-sec-head"
+                className={`craft-sec-head ${!collapsed.essences ? "open" : ""}`}
                 onClick={() => setCollapsed((c) => ({ ...c, essences: !c.essences }))}
               >
-                <span>{collapsed.essences ? "▸" : "▾"} Essências</span>
-                <span className="muted mono">{filteredEssences.length}</span>
+                <span className="craft-sec-title">
+                  <svg className="craft-sec-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                  <span>Essências</span>
+                </span>
+                <span className="craft-sec-count mono">{filteredEssences.length}</span>
               </button>
               {!collapsed.essences && (
                 <div className="craft-mat-grid">
@@ -750,10 +787,15 @@ export function CraftPanel({
               <div className="craft-sec-head-row">
                 <button
                   type="button"
-                  className="craft-sec-head"
+                  className={`craft-sec-head ${!collapsed.omens ? "open" : ""}`}
                   onClick={() => setCollapsed((c) => ({ ...c, omens: !c.omens }))}
                 >
-                  <span>{collapsed.omens ? "▸" : "▾"} Presságios (Omens)</span>
+                  <span className="craft-sec-title">
+                    <svg className="craft-sec-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                    <span>Presságios (Omens)</span>
+                  </span>
                 </button>
                 <label className="craft-keep-omen" title="Manter Omen ativo após aplicar">
                   <input
@@ -815,21 +857,31 @@ export function CraftPanel({
             </div>
           )}
         </div>
-      </section>
+        </TuffPanel>
+      </TuffShell>
 
       {/* ==================== COLUNA 2: BANCADA & ITEM ==================== */}
-      <section className="card craft-col craft-col-item">
-        <div className="card-head" style={{ marginBottom: 8 }}>
-          <h2 className="card-title">Item na Bancada</h2>
-          <span className="badge warn">
-            <CurrencyAmount prefix="Gasto: ~" amount={item.spentExalted} currency="exalted" size={13} />
-          </span>
-        </div>
+      <TuffShell className="craft-col craft-col-item">
+        <TuffShellHeader
+          icon={
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          }
+          title="Item na Bancada"
+          subtitle="Arraste ou clique no material para aplicar"
+          aside={
+            <span className="badge warn">
+              <CurrencyAmount prefix="Gasto: ~" amount={item.spentExalted} currency="exalted" size={13} />
+            </span>
+          }
+        />
+        <TuffPanel className="tuff-panel-col">
 
         {/* Setup bar */}
         <div className="craft-setup-bar">
           <select
-            className="select"
+            className="select craft-cat-select"
             style={{ flex: 1 }}
             value={item.category}
             onChange={(e) => changeCategory(e.target.value as CraftItemState["category"])}
@@ -839,25 +891,26 @@ export function CraftPanel({
             <option value="armour">Armadura / Elmo / Luvas</option>
             <option value="jewellery">Anel / Amuleto / Cinto</option>
           </select>
-          <div className="row" style={{ gap: 4 }}>
-            <span className="muted" style={{ fontSize: 11.5 }}>
-              iLvl
-            </span>
+          <label className="tuff-inline-number">
+            <span className="tuff-inline-label">iLvl</span>
             <input
-              className="input mono"
               type="number"
               min={1}
               max={100}
-              style={{ width: 62, padding: "5px 7px" }}
               value={item.itemLevel}
               onChange={(e) =>
                 setItem({ ...item, itemLevel: Math.max(1, Math.min(100, Number(e.target.value) || 82)) })
               }
             />
-          </div>
+          </label>
           {lastItem && (
             <button type="button" className="btn" onClick={loadFromClipboard} title="Importar último item Ctrl+Alt+C">
-              Ctrl+Alt+C
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              </svg>
+              <span>Importar</span>
+              <KeyCombo keys="Ctrl+Alt+C" size="xs" />
             </button>
           )}
         </div>
@@ -996,28 +1049,39 @@ export function CraftPanel({
 
         {/* Repeat & Quick Actions */}
         <div className="craft-actions-bar">
-          <label className="craft-repeat-box">
-            <span>Repetir</span>
+          <label className="tuff-inline-number tuff-inline-number-sm">
+            <span className="tuff-inline-label">Repetir</span>
             <input
-              className="input mono"
               type="number"
               min={1}
               max={50}
-              style={{ width: 52, padding: "4px 6px" }}
               value={repeatCount}
               onChange={(e) => setRepeatCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
             />
-            <span>×</span>
+            <span className="tuff-inline-label">×</span>
           </label>
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn" disabled={!history.length} onClick={undo} title="Atalho: Ctrl+Z">
-              Desfazer (Ctrl+Z)
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+              <span>Desfazer</span>
+              <KeyCombo keys="Ctrl+Z" size="xs" />
             </button>
             <button type="button" className="btn" onClick={() => void copyItemSummary()}>
-              Copiar
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copiar</span>
             </button>
             <button type="button" className="btn danger" onClick={resetToInitial} title="Restaura os mods iniciais da base ou do item importado">
-              Resetar
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+              <span>Resetar</span>
             </button>
           </div>
         </div>
@@ -1038,24 +1102,47 @@ export function CraftPanel({
             ))}
           </div>
         </div>
-      </section>
+        </TuffPanel>
+      </TuffShell>
 
       {/* ==================== COLUNA 3: POOL DE MODS & ODDS ==================== */}
-      <section className="card craft-col craft-col-pool">
-        <div className="card-head" style={{ marginBottom: 8 }}>
-          <h2 className="card-title">Pool de Mods</h2>
-          <span className="muted mono" style={{ fontSize: 11 }}>
-            {filteredPool.length} mods
-          </span>
-        </div>
-
-        <input
-          className="input"
-          style={{ width: "100%", marginBottom: 8, padding: "6px 9px", fontSize: 12 }}
-          placeholder="Filtrar prefixos ou sufixos..."
-          value={poolQuery}
-          onChange={(e) => setPoolQuery(e.target.value)}
+      <TuffShell className="craft-col craft-col-pool">
+        <TuffShellHeader
+          icon={
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+          }
+          title="Pool de Mods"
+          subtitle="Pesos, tiers e chances reais"
+          aside={
+            <span className="badge mono">{filteredPool.length} mods</span>
+          }
         />
+        <TuffPanel className="tuff-panel-col">
+
+        <div className="tuff-search-field" style={{ marginBottom: 8 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Filtrar prefixos ou sufixos..."
+            value={poolQuery}
+            onChange={(e) => setPoolQuery(e.target.value)}
+          />
+          {poolQuery && (
+            <button type="button" className="tuff-search-clear" aria-label="Limpar filtro" onClick={() => setPoolQuery("")}>
+              ×
+            </button>
+          )}
+        </div>
 
         <div className="craft-pool-seg">
           <button
@@ -1134,7 +1221,7 @@ export function CraftPanel({
                 <div className="muted" style={{ fontSize: 10.5 }}>
                   Chance
                 </div>
-                <div className="mono" style={{ fontWeight: 700, color: "var(--gold-bright)" }}>
+                <div className="mono" style={{ fontWeight: 700, color: "#ffffff" }}>
                   {odds.probabilityPerTry.toFixed(2)}%
                 </div>
               </div>
@@ -1161,7 +1248,8 @@ export function CraftPanel({
             </div>
           </div>
         )}
-      </section>
+        </TuffPanel>
+      </TuffShell>
     </div>
   );
 }

@@ -23,17 +23,19 @@ export default async function LoginPage({
   const dictionary = await getDictionary(locale);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
       <div className="w-full max-w-md">
-        <div className="mb-6 flex items-start justify-between gap-4">
+        <div className="mb-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <SiteLogo />
+            <LanguageSwitcher locale={locale} label={dictionary.common.language} />
+          </div>
           <div>
-            <SiteLogo className="mb-4" />
-            <h1 className="text-3xl font-bold text-poe-text">{dictionary.login.title}</h1>
-            <p className="mt-2 text-sm leading-6 text-poe-muted">
+            <h1 className="text-2xl font-bold text-poe-text sm:text-3xl">{dictionary.login.title}</h1>
+            <p className="mt-1.5 text-sm leading-6 text-poe-muted">
               {dictionary.login.body}
             </p>
           </div>
-          <LanguageSwitcher locale={locale} label={dictionary.common.language} />
         </div>
 
         <Card>

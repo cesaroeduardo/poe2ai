@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { playWebUiSound } from "@/lib/ui-sounds";
 import type { Locale } from "@/lib/i18n";
 
 const COMPANION_RELEASES_URL = "https://github.com/cesaroeduardo/poe2ai/releases/latest";
@@ -124,17 +125,27 @@ export function CopyPromptButton({
       document.body.removeChild(textarea);
     }
 
+    playWebUiSound("success");
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2500);
   }
 
+  const iconBox = size === "sm" ? "h-3 w-3" : "h-4 w-4";
+
   return (
     <Button type="button" variant={variant} size={size} onClick={handleCopy}>
-      {copied ? (
-        <Check className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} aria-hidden="true" />
-      ) : (
-        <Copy className={size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"} aria-hidden="true" />
-      )}
+      <span className={`relative inline-flex items-center justify-center ${iconBox}`} aria-hidden="true">
+        <Copy
+          className={`absolute inset-0 ${iconBox} transition-all duration-200 ease-out ${
+            copied ? "scale-50 opacity-0 blur-[3px]" : "scale-100 opacity-100 blur-0"
+          }`}
+        />
+        <Check
+          className={`absolute inset-0 ${iconBox} transition-all duration-200 ease-out ${
+            copied ? "scale-100 opacity-100 blur-0" : "scale-50 opacity-0 blur-[3px]"
+          }`}
+        />
+      </span>
       {copied ? copiedLabel : label}
     </Button>
   );

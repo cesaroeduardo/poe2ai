@@ -8,6 +8,8 @@ import {
 } from "../shared/poe2-tools";
 import type { CompanionCopiedItem, EconomySnapshot, PriceCheckResponse } from "../shared/types";
 import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
+import { KeyCombo } from "./KeyHint";
+import { TuffInset, TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import { playUiSound } from "./ui-sounds";
 
 export function WaystoneAlertCard({ check }: { check: WaystoneCheckResult }) {
@@ -16,37 +18,44 @@ export function WaystoneAlertCard({ check }: { check: WaystoneCheckResult }) {
     check.riskLevel === "danger" ? "Perigosa" : check.riskLevel === "caution" ? "Atenção" : "Segura";
 
   return (
-    <section className="card">
-      <div className="card-head">
-        <h2 className="card-title">Waystone Checker {check.tier ? `· T${check.tier}` : ""}</h2>
-        <span className={`badge ${badgeCls}`}>{badgeText}</span>
-      </div>
-      <p className="muted" style={{ margin: "0 0 8px", fontSize: 12 }}>
-        {check.summaryPt}
-      </p>
-      {check.dangerMods.map((m) => (
-        <div key={m.id} className="alert err" style={{ marginTop: 6 }}>
-          <strong>{m.labelPt}</strong> — {m.reasonPt}
-          <div className="mono" style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
-            {m.matchedLine}
+    <TuffShell>
+      <TuffShellHeader
+        icon={
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        }
+        title={`Waystone Checker${check.tier ? ` · T${check.tier}` : ""}`}
+        subtitle={check.summaryPt}
+        aside={<span className={`badge ${badgeCls}`}>{badgeText}</span>}
+      />
+      <TuffPanel>
+        {check.dangerMods.map((m) => (
+          <div key={m.id} className="alert err" style={{ marginTop: 6 }}>
+            <strong>{m.labelPt}</strong> — {m.reasonPt}
+            <div className="mono" style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
+              {m.matchedLine}
+            </div>
           </div>
-        </div>
-      ))}
-      {check.cautionMods.map((m) => (
-        <div key={m.id} className="alert info" style={{ marginTop: 6 }}>
-          <strong>{m.labelPt}</strong> — {m.reasonPt}
-        </div>
-      ))}
-      {check.goodMods.length > 0 && (
-        <div className="row" style={{ marginTop: 8, gap: 6 }}>
-          {check.goodMods.map((m) => (
-            <span key={m.id} className="badge ok">
-              + {m.labelPt}
-            </span>
-          ))}
-        </div>
-      )}
-    </section>
+        ))}
+        {check.cautionMods.map((m) => (
+          <div key={m.id} className="alert info" style={{ marginTop: 6 }}>
+            <strong>{m.labelPt}</strong> — {m.reasonPt}
+          </div>
+        ))}
+        {check.goodMods.length > 0 && (
+          <div className="row" style={{ marginTop: 8, gap: 6 }}>
+            {check.goodMods.map((m) => (
+              <span key={m.id} className="badge ok">
+                + {m.labelPt}
+              </span>
+            ))}
+          </div>
+        )}
+      </TuffPanel>
+    </TuffShell>
   );
 }
 
@@ -100,151 +109,187 @@ export function EconomyAndPricePanel({
   }
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Price Check (Trade Oficial)</h2>
-          <button
-            type="button"
-            className="btn primary"
-            disabled={checking}
-            onClick={() => void runCheckFromClipboard()}
-          >
-            {checking ? "Consultando..." : "Checar item (Ctrl+Alt+C)"}
-          </button>
-        </div>
-        <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-          {lastItem
-            ? `Pronto para consultar: ${lastItem.name || lastItem.base} (${lastItem.rarity})`
-            : "Copie um item no PoE2 com Ctrl+Alt+C e clique em Checar item."}
-        </p>
+    <div style={{ display: "grid", gap: 14 }}>
+      <TuffShell>
+        <TuffShellHeader
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          }
+          title="Price Check"
+          subtitle="Consulta direta no Trade Oficial do PoE2"
+          aside={
+            <button
+              type="button"
+              className="btn primary"
+              disabled={checking}
+              onClick={() => void runCheckFromClipboard()}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span>{checking ? "Consultando..." : "Checar item"}</span>
+              {!checking && <KeyCombo keys="Ctrl+Alt+C" size="xs" tone="on-primary" />}
+            </button>
+          }
+        />
+        <TuffPanel>
+          <p className="muted" style={{ margin: 0, fontSize: 12, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
+            {lastItem ? (
+              <span>
+                Pronto para consultar: <strong style={{ color: "#ffffff" }}>{lastItem.name || lastItem.base}</strong> ({lastItem.rarity})
+              </span>
+            ) : (
+              <>
+                <span>Copie um item no PoE2 com</span>
+                <KeyCombo keys="Ctrl+Alt+C" size="xs" />
+                <span>e clique em Checar item.</span>
+              </>
+            )}
+          </p>
 
-        {priceRes && (
-          <div className="pd-inspector" style={{ marginTop: 12 }}>
-            <div className="row space-between">
-              <div>
-                <strong>{priceRes.queryLabel}</strong>
-                <div className="muted" style={{ fontSize: 11.5 }}>
-                  Liga: {priceRes.league} · {priceRes.totalListings ?? 0} anúncio(s)
-                  {priceRes.exaltedPerDivine ? (
-                    <>
-                      {" · "}
-                      <CurrencyAmount amount={1} currency="divine" size={13} /> ≈{" "}
-                      <CurrencyAmount amount={priceRes.exaltedPerDivine} currency="exalted" size={13} />
-                    </>
-                  ) : null}
+          {priceRes && (
+            <TuffInset className="tuff-build-inset">
+              <div className="row space-between">
+                <div>
+                  <strong>{priceRes.queryLabel}</strong>
+                  <div className="muted" style={{ fontSize: 11.5 }}>
+                    Liga: {priceRes.league} · {priceRes.totalListings ?? 0} anúncio(s)
+                    {priceRes.exaltedPerDivine ? (
+                      <>
+                        {" · "}
+                        <CurrencyAmount amount={1} currency="divine" size={13} /> ≈{" "}
+                        <CurrencyAmount amount={priceRes.exaltedPerDivine} currency="exalted" size={13} />
+                      </>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-              {priceRes.tradeUrl && (
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => void window.luminarch.openExternalUrl(priceRes.tradeUrl!)}
-                >
-                  Abrir no Trade
-                </button>
-              )}
-            </div>
-
-            {priceRes.medianPrice ? (
-              <div className="row" style={{ marginTop: 10 }}>
-                <span className="badge ok">
-                  <CurrencyAmount
-                    prefix="Mediana:"
-                    amount={priceRes.medianPrice.amount}
-                    currency={priceRes.medianPrice.currency}
-                  />
-                </span>
-                {priceRes.minPrice && (
-                  <span className="badge">
-                    <CurrencyAmount
-                      prefix="Mínimo:"
-                      amount={priceRes.minPrice.amount}
-                      currency={priceRes.minPrice.currency}
-                    />
-                  </span>
+                {priceRes.tradeUrl && (
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => void window.luminarch.openExternalUrl(priceRes.tradeUrl!)}
+                  >
+                    Abrir no Trade
+                  </button>
                 )}
               </div>
-            ) : (
-              <p className="muted" style={{ marginTop: 8 }}>
-                {priceRes.note ?? "Nenhum preço encontrado."}
-              </p>
-            )}
 
-            {priceRes.listings && priceRes.listings.length > 0 && (
-              <ul className="mod-list" style={{ marginTop: 10 }}>
-                {priceRes.listings.map((l, i) => (
-                  <li className="mod-item" key={i}>
-                    <span>
-                      {l.itemName}
-                      {l.itemLevel ? ` (iLvl ${l.itemLevel})` : ""}
+              {priceRes.medianPrice ? (
+                <div className="row" style={{ marginTop: 10 }}>
+                  <span className="badge ok">
+                    <CurrencyAmount
+                      prefix="Mediana:"
+                      amount={priceRes.medianPrice.amount}
+                      currency={priceRes.medianPrice.currency}
+                    />
+                  </span>
+                  {priceRes.minPrice && (
+                    <span className="badge">
+                      <CurrencyAmount
+                        prefix="Mínimo:"
+                        amount={priceRes.minPrice.amount}
+                        currency={priceRes.minPrice.currency}
+                      />
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <p className="muted" style={{ marginTop: 8 }}>
+                  {priceRes.note ?? "Nenhum preço encontrado."}
+                </p>
+              )}
+
+              {priceRes.listings && priceRes.listings.length > 0 && (
+                <ul className="mod-list" style={{ marginTop: 10 }}>
+                  {priceRes.listings.map((l, i) => (
+                    <li className="mod-item" key={i}>
+                      <span>
+                        {l.itemName}
+                        {l.itemLevel ? ` (iLvl ${l.itemLevel})` : ""}
+                      </span>
+                      <span className="mod-meta">
+                        <CurrencyAmount amount={l.priceAmount} currency={l.priceCurrency} size={14} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </TuffInset>
+          )}
+        </TuffPanel>
+      </TuffShell>
+
+      <TuffShell>
+        <TuffShellHeader
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+          }
+          title="Economia da Liga"
+          subtitle={economy ? `Liga ativa: ${economy.league} · poe.ninja` : "Cotações em tempo real via poe.ninja"}
+          aside={
+            <>
+              <select className="select" value={econType} onChange={(e) => setEconType(e.target.value)}>
+                <option value="Currency">Currency</option>
+                <option value="Essences">Essences</option>
+                <option value="Fragments">Fragments</option>
+                <option value="SoulCores">Soul Cores</option>
+                <option value="Runes">Runes</option>
+                <option value="Ritual">Ritual / Omens</option>
+              </select>
+              <button type="button" className="btn" disabled={loadingEcon} onClick={() => void loadEconomy(econType)}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span>{loadingEcon ? "..." : "Atualizar"}</span>
+              </button>
+            </>
+          }
+        />
+        <TuffPanel>
+          {economy ? (
+            <>
+              {economy.exaltedPerDivine ? (
+                <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
+                  <CurrencyAmount amount={1} currency="divine" size={14} /> ={" "}
+                  <CurrencyAmount amount={economy.exaltedPerDivine} currency="exalted" size={14} />
+                </div>
+              ) : null}
+              <ul className="mod-list">
+                {economy.lines.slice(0, 15).map((line) => (
+                  <li className="mod-item" key={line.id}>
+                    <span className="currency-inline">
+                      <CurrencyIcon currency={line.name} size={16} />
+                      <span>{line.name}</span>
                     </span>
                     <span className="mod-meta">
-                      <CurrencyAmount amount={l.priceAmount} currency={l.priceCurrency} size={14} />
+                      {line.exaltedValue != null ? (
+                        <CurrencyAmount amount={line.exaltedValue} currency="exalted" size={14} />
+                      ) : (
+                        <CurrencyAmount amount={line.divineValue} currency="divine" size={14} />
+                      )}
+                      {line.change7d != null ? ` (${line.change7d >= 0 ? "+" : ""}${line.change7d}%)` : ""}
                     </span>
                   </li>
                 ))}
               </ul>
-            )}
-          </div>
-        )}
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Economia da Liga (poe.ninja)</h2>
-          <div className="row" style={{ gap: 6 }}>
-            <select className="select" value={econType} onChange={(e) => setEconType(e.target.value)}>
-              <option value="Currency">Currency</option>
-              <option value="Essences">Essences</option>
-              <option value="Fragments">Fragments</option>
-              <option value="SoulCores">Soul Cores</option>
-              <option value="Runes">Runes</option>
-              <option value="Ritual">Ritual / Omens</option>
-            </select>
-            <button type="button" className="btn" disabled={loadingEcon} onClick={() => void loadEconomy(econType)}>
-              {loadingEcon ? "..." : "Atualizar"}
-            </button>
-          </div>
-        </div>
-
-        {economy ? (
-          <>
-            <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
-              Liga ativa: <strong>{economy.league}</strong>
-              {economy.exaltedPerDivine ? (
-                <>
-                  {" · "}
-                  <CurrencyAmount amount={1} currency="divine" size={14} /> ={" "}
-                  <CurrencyAmount amount={economy.exaltedPerDivine} currency="exalted" size={14} />
-                </>
-              ) : null}
-            </div>
-            <ul className="mod-list">
-              {economy.lines.slice(0, 15).map((line) => (
-                <li className="mod-item" key={line.id}>
-                  <span className="currency-inline">
-                    <CurrencyIcon currency={line.name} size={16} />
-                    <span>{line.name}</span>
-                  </span>
-                  <span className="mod-meta">
-                    {line.exaltedValue != null ? (
-                      <CurrencyAmount amount={line.exaltedValue} currency="exalted" size={14} />
-                    ) : (
-                      <CurrencyAmount amount={line.divineValue} currency="divine" size={14} />
-                    )}
-                    {line.change7d != null ? ` (${line.change7d >= 0 ? "+" : ""}${line.change7d}%)` : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="muted" style={{ margin: 0 }}>
-            {loadingEcon ? "Carregando cotações do poe.ninja..." : "Clique em Atualizar para carregar cotações."}
-          </p>
-        )}
-      </section>
+            </>
+          ) : (
+            <p className="muted" style={{ margin: 0 }}>
+              {loadingEcon ? "Carregando cotações do poe.ninja..." : "Clique em Atualizar para carregar cotações."}
+            </p>
+          )}
+        </TuffPanel>
+      </TuffShell>
     </div>
   );
 }
@@ -456,7 +501,24 @@ export function RegexGeneratorPanel({
   }
 
   return (
-    <div className="regex-shell card">
+    <TuffShell>
+      <TuffShellHeader
+        icon={
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+          </svg>
+        }
+        title="Biblioteca de Regex"
+        subtitle="Filtros rápidos para Vendor, Waystones, Baú e Overlay"
+        aside={
+          <span className="row" style={{ gap: 6 }}>
+            <span className="muted" style={{ fontSize: 11.5 }}>Quick-Picker</span>
+            <KeyCombo keys="Alt+R" size="xs" />
+          </span>
+        }
+      />
+      <TuffPanel className="tuff-panel-flush">
+        <div className="regex-shell">
       {/* Left Sidebar: Categories */}
       <aside className="regex-sidebar">
         <div className="regex-side-group">Biblioteca</div>
@@ -765,5 +827,7 @@ export function RegexGeneratorPanel({
         )}
       </div>
     </div>
+      </TuffPanel>
+    </TuffShell>
   );
 }

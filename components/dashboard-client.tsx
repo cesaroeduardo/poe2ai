@@ -1,14 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { LogOut, Plug, RefreshCw, Unplug } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { Check, Copy, Plug, RefreshCw, Unplug, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Inset, Panel, Shell, ShellHeader } from "@/components/ui/surface";
 import { CompanionPanel } from "@/components/companion-panel";
 import { McpClientsPanel } from "@/components/mcp-clients-panel";
-import type { Dictionary } from "@/lib/i18n";
+import { CharacterPortraitBanner } from "@/components/CharacterPortraitBanner";
+import { OnboardingChecklist } from "@/components/onboarding-checklist";
+import {
+  BannerStack,
+  NumberPopIn,
+  Tooltip,
+  type StackBanner,
+} from "@/components/ui/transitions";
+import type { Dictionary, Locale } from "@/lib/i18n";
 
 type Status = {
   connected: boolean;
@@ -20,23 +27,48 @@ type Status = {
   };
 };
 
-type Character = Record<string, unknown>;
+type Character = Record<string, unknown> & {
+  _origin?: "ggg" | "manual";
+};
 
 export function DashboardClient({
+  userId,
   email,
-  mockMode,
   appUrl,
+  locale,
   dictionary,
 }: {
+  userId: string;
   email: string;
-  mockMode: boolean;
   appUrl: string;
+  locale: Locale;
   dictionary: Dictionary;
 }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [characters, setCharacters] = useState<Character[]>([]);
-  const [message, setMessage] = useState<{ text: string; type: "error" | "info" } | null>(null);
+  const [hasCompanionDevice, setHasCompanionDevice] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+  const [banners, setBanners] = useState<StackBanner[]>([]);
   const [loading, setLoading] = useState(true);
+
+  async function copyUserId() {
+    try {
+      await navigator.clipboard.writeText(userId);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
+    } catch {
+      // Clipboard unavailable.
+    }
+  }
+
+  const pushBanner = useCallback((text: string, type: StackBanner["type"]) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setBanners((prev) => [{ id, text, type }, ...prev].slice(0, 3));
+  }, []);
+
+  const dismissBanner = useCallback((id: string) => {
+    setBanners((prev) => prev.filter((b) => b.id !== id));
+  }, []);
 
   const connectionBadge = useMemo(() => {
     if (!status) return <Badge>{dictionary.dashboard.checking}</Badge>;
@@ -49,154 +81,242 @@ export function DashboardClient({
 
   const load = useCallback(async () => {
     setLoading(true);
-    setMessage(null);
 
-    const statusRes = await fetch("/api/auth/ggg/status");
+    const [statusRes, manualRes, devicesRes] = await Promise.all([
+      fetch("/api/auth/ggg/status"),
+      fetch("/api/companion/characters").catch(() => null),
+      fetch("/api/companion/devices").catch(() => null),
+    ]);
+
+    if (devicesRes?.ok) {
+      const devicesPayload = await devicesRes.json().catch(() => null);
+      const list = Array.isArray(devicesPayload?.devices) ? devicesPayload.devices : [];
+      setHasCompanionDevice(
+        list.some((d: { revokedAt?: string | null }) => !d?.revokedAt),
+      );
+    }
+
     const nextStatus: Status = await statusRes.json();
     setStatus(nextStatus);
 
+    const gggChars: Character[] = [];
     if (nextStatus.connected) {
       const charRes = await fetch("/api/poe/characters");
       const payload = await charRes.json();
-      setCharacters(Array.isArray(payload.characters) ? payload.characters : []);
-      if (!charRes.ok) {
-        setMessage({ text: payload.error ?? dictionary.dashboard.unableToLoadCharacters, type: "error" });
+      if (Array.isArray(payload.characters)) {
+        for (const c of payload.characters) {
+          gggChars.push({ ...(c as Record<string, unknown>), _origin: "ggg" });
+        }
       }
-    } else {
-      setCharacters([]);
+      if (!charRes.ok) {
+        pushBanner(payload.error ?? dictionary.dashboard.unableToLoadCharacters, "error");
+      }
     }
 
+    const manualChars: Character[] = [];
+    if (manualRes?.ok) {
+      const manualPayload = await manualRes.json().catch(() => null);
+      if (Array.isArray(manualPayload?.characters)) {
+        for (const c of manualPayload.characters) {
+          manualChars.push({ ...(c as Record<string, unknown>), _origin: "manual" });
+        }
+      }
+    }
+
+    const seen = new Set(
+      gggChars.map((c) => `${String(c.name ?? "").toLowerCase()}::${String(c.league ?? "").toLowerCase()}`),
+    );
+    const merged: Character[] = [
+      ...gggChars,
+      ...manualChars.filter((c) => {
+        const key = `${String(c.name ?? "").toLowerCase()}::${String(c.league ?? "").toLowerCase()}`;
+        return !seen.has(key);
+      }),
+    ];
+
+    setCharacters(merged);
     setLoading(false);
-  }, [dictionary]);
+  }, [dictionary, pushBanner]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function disconnect() {
-    setMessage(null);
     const res = await fetch("/api/auth/ggg/disconnect", { method: "POST" });
     const payload = await res.json();
     if (!res.ok) {
-      setMessage({ text: payload.error ?? dictionary.dashboard.unableToDisconnect, type: "error" });
+      pushBanner(payload.error ?? dictionary.dashboard.unableToDisconnect, "error");
       return;
     }
-    setMessage({ text: dictionary.dashboard.disconnectedMessage, type: "info" });
+    pushBanner(dictionary.dashboard.disconnectedMessage, "info");
     await load();
-  }
-
-  async function signOut() {
-    if (mockMode) {
-      await fetch("/api/auth/mock", { method: "DELETE" });
-      window.location.href = "/";
-      return;
-    }
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    window.location.href = "/";
   }
 
   return (
     <div className="grid gap-5">
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div>
-            <p className="text-sm text-poe-muted">{email}</p>
-            <div className="mt-2 flex items-center gap-3">
-              <h2 className="text-2xl font-bold text-poe-text">{dictionary.dashboard.gggConnection}</h2>
-              {connectionBadge}
-            </div>
-            {status?.account && (
-              <dl className="mt-4 grid gap-1 text-sm text-poe-muted">
-                <div className="flex gap-2">
-                  <dt className="text-poe-rust">{dictionary.dashboard.account}</dt>
-                  <dd className="text-poe-text">{status.account.name ?? dictionary.common.unknown}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-poe-rust">{dictionary.dashboard.gggId}</dt>
-                  <dd className="font-mono text-xs text-poe-text">{status.account.id ?? dictionary.common.unknown}</dd>
-                </div>
-                <div className="flex gap-2">
-                  <dt className="text-poe-rust">{dictionary.dashboard.scopes}</dt>
-                  <dd className="text-poe-text">{status.account.scopes?.join(", ") || dictionary.common.unknown}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
+      <OnboardingChecklist
+        locale={locale}
+        dictionary={dictionary}
+        appUrl={appUrl}
+        hasCompanionDevice={hasCompanionDevice}
+        hasCharacter={characters.length > 0}
+        gggConnected={Boolean(status?.connected)}
+      />
 
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="primary" size="sm">
-              <a href="/api/auth/ggg/start">
-                <Plug className="h-3.5 w-3.5" aria-hidden="true" />
-                {dictionary.dashboard.connectGgg}
-              </a>
-            </Button>
-            <Button variant="ghost" size="sm" onClick={disconnect}>
-              <Unplug className="h-3.5 w-3.5" aria-hidden="true" />
-              {dictionary.dashboard.disconnect}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={load} aria-label={dictionary.dashboard.refreshStatus}>
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              {dictionary.dashboard.refresh}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              {dictionary.common.signOut}
-            </Button>
-          </div>
-        </div>
-      </Card>
+      <Shell>
+        <ShellHeader
+          icon={Plug}
+          title={dictionary.dashboard.gggConnection}
+          badge={connectionBadge}
+          subtitle={email}
+          aside={
+            <>
+              {status?.connected ? (
+                <Tooltip content={dictionary.dashboard.disconnect}>
+                  <Button variant="ghost" size="sm" onClick={disconnect}>
+                    <Unplug className="h-3.5 w-3.5" aria-hidden="true" />
+                    {dictionary.dashboard.disconnect}
+                  </Button>
+                </Tooltip>
+              ) : (
+                <Button asChild variant="primary" size="sm">
+                  <a href="/api/auth/ggg/start">
+                    <Plug className="h-3.5 w-3.5" aria-hidden="true" />
+                    {dictionary.dashboard.connectGgg}
+                  </a>
+                </Button>
+              )}
+              <Tooltip content={dictionary.dashboard.refreshStatus}>
+                <Button variant="ghost" size="sm" onClick={load} aria-label={dictionary.dashboard.refreshStatus}>
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                  {dictionary.dashboard.refresh}
+                </Button>
+              </Tooltip>
+            </>
+          }
+        />
 
-      {message && (
-        <p
-          role="alert"
-          className={[
-            "rounded border px-4 py-3 text-sm",
-            message.type === "error"
-              ? "border-poe-crimson-surface bg-poe-crimson-surface text-poe-crimson-bright"
-              : "border-poe-gold-surface bg-poe-gold-surface text-poe-gold",
-          ].join(" ")}
-        >
-          {message.text}
-        </p>
-      )}
-
-      <Card>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-poe-text">{dictionary.dashboard.characters}</h2>
-          {loading && <span className="text-xs text-poe-muted">{dictionary.common.loading}</span>}
-        </div>
-
-        {characters.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {characters.map((character, index) => (
-              <div
-                key={String(character.id ?? character.name ?? index)}
-                className="rounded border border-poe-border bg-poe-overlay p-4 transition-colors hover:border-poe-gold/30"
-              >
-                <h3 className="font-semibold text-poe-text">
-                  {String(character.name ?? dictionary.dashboard.unnamedCharacter)}
-                </h3>
-                <p className="mt-2 text-sm text-poe-muted">
-                  {String(character.class ?? dictionary.dashboard.unknownClass)} - {dictionary.dashboard.level}{" "}
-                  {String(character.level ?? "?")}
-                </p>
-                <p className="mt-1">
-                  <Badge variant="default">{String(character.league ?? dictionary.dashboard.unknownLeague)}</Badge>
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm leading-6 text-poe-muted">
-            {status?.connected ? dictionary.dashboard.noCharacters : dictionary.dashboard.connectToList}
-          </p>
+        {status?.account && (
+          <Panel className="p-3.5">
+            <dl className="grid gap-2 sm:grid-cols-3">
+              <Inset className="px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium uppercase tracking-poe-wider text-poe-rust">
+                  {dictionary.dashboard.account}
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-poe-text">
+                  {status.account.name ?? dictionary.common.unknown}
+                </dd>
+              </Inset>
+              <Inset className="px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium uppercase tracking-poe-wider text-poe-rust">
+                  {dictionary.dashboard.gggId}
+                </dt>
+                <dd className="mt-1 truncate font-mono text-xs text-poe-text">
+                  {status.account.id ?? dictionary.common.unknown}
+                </dd>
+              </Inset>
+              <Inset className="px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium uppercase tracking-poe-wider text-poe-rust">
+                  {dictionary.dashboard.scopes}
+                </dt>
+                <dd className="mt-1 text-xs text-poe-text">
+                  {status.account.scopes?.join(", ") || dictionary.common.unknown}
+                </dd>
+              </Inset>
+            </dl>
+          </Panel>
         )}
-      </Card>
+      </Shell>
+
+      <BannerStack banners={banners} onDismiss={dismissBanner} />
+
+      <Shell>
+        <ShellHeader
+          icon={Users}
+          title={dictionary.dashboard.characters}
+          badge={
+            !loading && characters.length > 0 ? (
+              <Badge variant="default" showIcon={false}>
+                <NumberPopIn value={characters.length} />
+              </Badge>
+            ) : undefined
+          }
+          aside={loading && <span className="text-xs text-poe-muted">{dictionary.common.loading}</span>}
+        />
+
+        <Panel className="p-3.5">
+          {characters.length > 0 ? (
+            <div className="grid gap-2.5 md:grid-cols-2">
+              {characters.map((character, index) => {
+                const isManual = character._origin === "manual";
+                const charClass = character.class ? String(character.class) : null;
+                const ascendancy = character.ascendancy ? String(character.ascendancy) : null;
+                const mainSkill = character.mainSkill ? String(character.mainSkill) : null;
+                return (
+                  <Inset
+                    key={`${character._origin ?? "char"}-${String(character.id ?? character.name ?? index)}`}
+                    className="flex min-h-[96px] items-stretch overflow-hidden p-0 transition-colors hover:bg-foreground/[0.07]"
+                  >
+                    <CharacterPortraitBanner charClass={charClass} ascendancy={ascendancy} />
+                    <div className="min-w-0 flex-1 py-3.5 pe-4 ps-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="truncate font-semibold text-poe-text">
+                          {String(character.name ?? dictionary.dashboard.unnamedCharacter)}
+                        </h3>
+                        <Badge variant={isManual ? "gold" : "default"} showIcon={false}>
+                          {isManual ? "Manual" : "GGG"}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-sm text-poe-muted">
+                        {charClass ?? dictionary.dashboard.unknownClass}
+                        {ascendancy ? ` (${ascendancy})` : ""} - {dictionary.dashboard.level}{" "}
+                        <NumberPopIn value={String(character.level ?? "?")} className="font-medium text-poe-text" />
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <Badge variant="default" showIcon={false}>
+                          {String(character.league ?? dictionary.dashboard.unknownLeague)}
+                        </Badge>
+                        {mainSkill && (
+                          <Badge variant="default" showIcon={false}>
+                            {mainSkill}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  </Inset>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="px-1 py-1 text-sm leading-6 text-poe-muted">
+              {status?.connected ? dictionary.dashboard.noCharacters : dictionary.dashboard.connectToList}
+            </p>
+          )}
+        </Panel>
+      </Shell>
 
       <CompanionPanel dictionary={dictionary} />
 
-      <McpClientsPanel dictionary={dictionary} appUrl={appUrl} />
+      <McpClientsPanel dictionary={dictionary} appUrl={appUrl} locale={locale} />
+
+      <footer className="flex flex-wrap items-center justify-between gap-2 px-2 pt-2 text-xs text-poe-rust">
+        <span>{email}</span>
+        <Tooltip content={copiedId ? dictionary.dashboard.copied : "ID da conta"}>
+          <button
+            type="button"
+            onClick={copyUserId}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-white/[0.08] hover:text-foreground"
+          >
+            <span>ID: {userId}</span>
+            {copiedId ? (
+              <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3 w-3 opacity-60" aria-hidden="true" />
+            )}
+          </button>
+        </Tooltip>
+      </footer>
     </div>
   );
 }

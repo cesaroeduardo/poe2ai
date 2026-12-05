@@ -7,10 +7,10 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen px-6 py-10">
+    <main className="min-h-screen px-4 py-8 sm:px-6 sm:py-10">
       <article className="mx-auto max-w-3xl text-sm leading-7 text-stone-300">
         <SiteLogo />
-        <h1 className="mt-6 text-4xl font-bold text-stone-50">Terms of Service</h1>
+        <h1 className="mt-6 text-3xl font-bold text-stone-50 sm:text-4xl">Terms of Service</h1>
         <p className="mt-3 text-sm text-stone-400">These terms cover the Luminarch app and the Luminarch ChatGPT plugin.</p>
         <section className="mt-8">
           <h2 className="text-xl font-semibold text-stone-50">What Luminarch does</h2>

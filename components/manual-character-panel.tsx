@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, Shield, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { Inset, Panel, Shell, ShellHeader } from "@/components/ui/surface";
+import {
+  BannerStack,
+  NumberPopIn,
+  Tooltip,
+  type StackBanner,
+} from "@/components/ui/transitions";
 import { COMPANION_SLOTS, type CompanionSlot, type GggItem } from "@/lib/catalog/types";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -34,8 +41,17 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
 
   const [slot, setSlot] = useState<CompanionSlot>("Weapon");
   const [rawText, setRawText] = useState("");
-  const [feedback, setFeedback] = useState<{ text: string; type: "error" | "info" } | null>(null);
+  const [banners, setBanners] = useState<StackBanner[]>([]);
   const [saving, setSaving] = useState(false);
+
+  const pushBanner = useCallback((text: string, type: StackBanner["type"]) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setBanners((prev) => [{ id, text, type }, ...prev].slice(0, 3));
+  }, []);
+
+  const dismissBanner = useCallback((id: string) => {
+    setBanners((prev) => prev.filter((b) => b.id !== id));
+  }, []);
 
   const loadCharacters = useCallback(async () => {
     const res = await fetch("/api/companion/characters");
@@ -75,7 +91,6 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
     e.preventDefault();
     if (!name.trim()) return;
     setSaving(true);
-    setFeedback(null);
     try {
       const res = await fetch("/api/companion/characters", {
         method: "POST",
@@ -92,7 +107,7 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
       });
       const payload = await res.json();
       if (!res.ok) {
-        setFeedback({ text: payload.error ?? "Unable to save character.", type: "error" });
+        pushBanner(payload.error ?? "Unable to save character.", "error");
         return;
       }
       setName("");
@@ -112,7 +127,6 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
     e.preventDefault();
     if (!selectedId || !rawText.trim()) return;
     setSaving(true);
-    setFeedback(null);
     try {
       const res = await fetch(`/api/companion/characters/${encodeURIComponent(selectedId)}/gear`, {
         method: "PUT",
@@ -121,11 +135,11 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
       });
       const payload = await res.json();
       if (!res.ok) {
-        setFeedback({ text: payload.error ?? "Unable to parse item.", type: "error" });
+        pushBanner(payload.error ?? "Unable to parse item.", "error");
         return;
       }
       setRawText("");
-      setFeedback({ text: dictionary.dashboard.manualItemSaved, type: "info" });
+      pushBanner(dictionary.dashboard.manualItemSaved, "success");
       await loadGear(selectedId);
     } finally {
       setSaving(false);
@@ -134,7 +148,6 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
 
   async function handleRemoveGear(targetSlot: CompanionSlot) {
     if (!selectedId) return;
-    setFeedback(null);
     const res = await fetch(
       `/api/companion/characters/${encodeURIComponent(selectedId)}/gear?slot=${encodeURIComponent(targetSlot)}`,
       { method: "DELETE" }
@@ -145,187 +158,186 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
   }
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-poe-gold" aria-hidden="true" />
-            <h2 className="text-xl font-bold text-poe-text">{dictionary.dashboard.manualTitle}</h2>
-            <Badge variant="default">{dictionary.dashboard.manualActiveBadge}</Badge>
-          </div>
-          <p className="mt-1 text-sm text-poe-muted">{dictionary.dashboard.manualSubtitle}</p>
-        </div>
+    <Shell>
+      <ShellHeader
+        icon={Shield}
+        title={dictionary.dashboard.manualTitle}
+        badge={<Badge variant="default">{dictionary.dashboard.manualActiveBadge}</Badge>}
+        subtitle={dictionary.dashboard.manualSubtitle}
+        aside={
+          <Button variant="primary" size="sm" onClick={() => setShowForm((v) => !v)}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {dictionary.dashboard.manualAddCharacter}
+          </Button>
+        }
+      />
 
-        <Button variant="primary" size="sm" onClick={() => setShowForm((v) => !v)}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          {dictionary.dashboard.manualAddCharacter}
-        </Button>
-      </div>
-
-      {showForm && (
-        <form onSubmit={handleSaveCharacter} className="mt-4 grid gap-3 rounded border border-poe-border bg-poe-overlay p-4 md:grid-cols-3">
-          <input
-            className="rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-            placeholder={dictionary.dashboard.manualCharName}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-          <input
-            className="rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-            placeholder={dictionary.dashboard.manualCharClass}
-            value={charClass}
-            onChange={(e) => setCharClass(e.target.value)}
-          />
-          <input
-            className="rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-            placeholder={dictionary.dashboard.manualCharAscendancy}
-            value={ascendancy}
-            onChange={(e) => setAscendancy(e.target.value)}
-          />
-          <input
-            type="number"
-            min={1}
-            max={100}
-            className="rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-            placeholder={dictionary.dashboard.manualCharLevel}
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
-          />
-          <input
-            className="rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-            placeholder={dictionary.dashboard.manualCharSkill}
-            value={mainSkill}
-            onChange={(e) => setMainSkill(e.target.value)}
-          />
-          <div className="flex gap-2">
-            <input
-              className="w-full rounded border border-poe-border bg-poe-base px-3 py-2 text-sm text-poe-text"
-              placeholder={dictionary.dashboard.manualCharLeague}
-              value={league}
-              onChange={(e) => setLeague(e.target.value)}
-            />
-            <Button type="submit" variant="primary" size="sm" disabled={saving}>
-              {dictionary.dashboard.manualSaveCharacter}
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {feedback && (
-        <p
-          role="alert"
-          className={[
-            "mt-4 rounded border px-4 py-2.5 text-sm",
-            feedback.type === "error"
-              ? "border-poe-crimson-surface bg-poe-crimson-surface text-poe-crimson-bright"
-              : "border-poe-gold-surface bg-poe-gold-surface text-poe-gold"
-          ].join(" ")}
-        >
-          {feedback.text}
-        </p>
-      )}
-
-      {characters.length > 0 ? (
-        <div className="mt-5 grid gap-4">
-          <div className="flex flex-wrap gap-2">
-            {characters.map((char) => {
-              const selected = char.id === selectedId;
-              return (
-                <button
-                  key={char.id}
-                  type="button"
-                  onClick={() => setSelectedId(char.id)}
-                  className={[
-                    "rounded border px-3 py-1.5 text-sm transition-colors",
-                    selected
-                      ? "border-poe-gold bg-poe-gold-surface text-poe-gold"
-                      : "border-poe-border bg-poe-overlay text-poe-text hover:border-poe-gold/40"
-                  ].join(" ")}
-                >
-                  {char.name}
-                  {char.class ? ` · ${char.class}` : ""}
-                  {char.level ? ` (${dictionary.dashboard.level} ${char.level})` : ""}
-                </button>
-              );
-            })}
-          </div>
-
-          {selectedId && (
-            <div className="grid gap-4 md:grid-cols-2">
-              <form onSubmit={handleSaveGear} className="grid gap-2.5 rounded border border-poe-border bg-poe-overlay p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs font-semibold uppercase tracking-poe-wider text-poe-rust">
-                    {dictionary.dashboard.manualSelectSlot}
-                  </label>
-                  <select
-                    className="rounded border border-poe-border bg-poe-base px-2.5 py-1 text-sm text-poe-text"
-                    value={slot}
-                    onChange={(e) => setSlot(e.target.value as CompanionSlot)}
-                  >
-                    {COMPANION_SLOTS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <textarea
-                  rows={5}
-                  className="w-full rounded border border-poe-border bg-poe-base p-2.5 font-mono text-xs text-poe-text"
-                  placeholder={dictionary.dashboard.manualPasteItem}
-                  value={rawText}
-                  onChange={(e) => setRawText(e.target.value)}
+      <Panel className="space-y-4 p-3.5">
+        {showForm && (
+          <Inset className="p-3.5">
+            <form onSubmit={handleSaveCharacter} className="grid gap-3 md:grid-cols-3">
+              <Input
+                placeholder={dictionary.dashboard.manualCharName}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <Input
+                placeholder={dictionary.dashboard.manualCharClass}
+                value={charClass}
+                onChange={(e) => setCharClass(e.target.value)}
+              />
+              <Input
+                placeholder={dictionary.dashboard.manualCharAscendancy}
+                value={ascendancy}
+                onChange={(e) => setAscendancy(e.target.value)}
+              />
+              <Input
+                type="number"
+                min={1}
+                max={100}
+                placeholder={dictionary.dashboard.manualCharLevel}
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+              />
+              <Input
+                placeholder={dictionary.dashboard.manualCharSkill}
+                value={mainSkill}
+                onChange={(e) => setMainSkill(e.target.value)}
+              />
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <Input
+                  placeholder={dictionary.dashboard.manualCharLeague}
+                  value={league}
+                  onChange={(e) => setLeague(e.target.value)}
                 />
-
-                <Button type="submit" variant="primary" size="sm" disabled={saving || !rawText.trim()}>
-                  {dictionary.dashboard.manualSaveItem}
+                <Button type="submit" variant="primary" size="sm" disabled={saving} className="w-full sm:w-auto">
+                  {dictionary.dashboard.manualSaveCharacter}
                 </Button>
-              </form>
-
-              <div className="rounded border border-poe-border bg-poe-overlay p-4">
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-poe-wider text-poe-rust">
-                  {dictionary.dashboard.manualEquippedSlots}
-                </h3>
-                {equipment.length > 0 ? (
-                  <div className="grid gap-2">
-                    {equipment.map((item) => (
-                      <div
-                        key={item.id ?? item.inventoryId}
-                        className="flex items-center justify-between gap-2 rounded border border-poe-border/70 bg-poe-base px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <span className="font-mono text-poe-gold">{item.inventoryId}: </span>
-                          <span className="font-semibold text-poe-text">
-                            {[item.name, item.typeLine].filter(Boolean).join(" — ")}
-                          </span>
-                        </div>
-                        {item.inventoryId && (
-                          <button
-                            type="button"
-                            onClick={() => void handleRemoveGear(item.inventoryId!)}
-                            className="text-poe-muted hover:text-poe-crimson-bright"
-                            title={dictionary.dashboard.manualRemoveItem}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-poe-muted">
-                    {dictionary.dashboard.manualNoCharacters}
-                  </p>
-                )}
               </div>
+            </form>
+          </Inset>
+        )}
+
+        <BannerStack banners={banners} onDismiss={dismissBanner} />
+
+        {characters.length > 0 ? (
+          <div className="grid gap-4">
+            <div className="flex flex-wrap gap-2">
+              {characters.map((char) => {
+                const selected = char.id === selectedId;
+                return (
+                  <button
+                    key={char.id}
+                    type="button"
+                    onClick={() => setSelectedId(char.id)}
+                    className={[
+                      "h-8 rounded-full px-3.5 text-[0.8125rem] font-medium transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97]",
+                      selected
+                        ? "bg-foreground/[0.12] text-foreground"
+                        : "bg-foreground/[0.05] text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground"
+                    ].join(" ")}
+                  >
+                    {char.name}
+                    {char.class ? ` · ${char.class}` : ""}
+                    {char.level ? (
+                      <>
+                        {` (${dictionary.dashboard.level} `}
+                        <NumberPopIn value={char.level} />
+                        {")"}
+                      </>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </div>
-      ) : (
-        <p className="mt-4 text-sm text-poe-muted">{dictionary.dashboard.manualNoCharacters}</p>
-      )}
-    </Card>
+
+            {selectedId && (
+              <div className="grid gap-3 md:grid-cols-2">
+                <Inset className="p-4">
+                  <form onSubmit={handleSaveGear} className="grid gap-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <label className="text-xs font-semibold uppercase tracking-poe-wider text-poe-rust">
+                        {dictionary.dashboard.manualSelectSlot}
+                      </label>
+                      <div className="w-full sm:w-44">
+                        <Select
+                          value={slot}
+                          onChange={(e) => setSlot(e.target.value as CompanionSlot)}
+                        >
+                          {COMPANION_SLOTS.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </Select>
+                      </div>
+                    </div>
+
+                    <Textarea
+                      rows={5}
+                      className="font-mono text-xs"
+                      placeholder={dictionary.dashboard.manualPasteItem}
+                      value={rawText}
+                      onChange={(e) => setRawText(e.target.value)}
+                    />
+
+                    <Button type="submit" variant="primary" size="sm" disabled={saving || !rawText.trim()}>
+                      {dictionary.dashboard.manualSaveItem}
+                    </Button>
+                  </form>
+                </Inset>
+
+                <Inset className="p-4">
+                  <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-poe-wider text-poe-rust">
+                    {dictionary.dashboard.manualEquippedSlots}
+                    {equipment.length > 0 && (
+                      <Badge variant="default" showIcon={false}>
+                        <NumberPopIn value={equipment.length} />
+                      </Badge>
+                    )}
+                  </h3>
+                  {equipment.length > 0 ? (
+                    <div className="grid gap-2">
+                      {equipment.map((item) => (
+                        <div
+                          key={item.id ?? item.inventoryId}
+                          className="flex items-center justify-between gap-2 rounded-xl bg-foreground/[0.05] px-3 py-2 text-xs"
+                        >
+                          <div>
+                            <span className="font-mono text-poe-gold">{item.inventoryId}: </span>
+                            <span className="font-semibold text-poe-text">
+                              {[item.name, item.typeLine].filter(Boolean).join(" — ")}
+                            </span>
+                          </div>
+                          {item.inventoryId && (
+                            <Tooltip content={dictionary.dashboard.manualRemoveItem}>
+                              <button
+                                type="button"
+                                onClick={() => void handleRemoveGear(item.inventoryId!)}
+                                className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-negative"
+                                aria-label={dictionary.dashboard.manualRemoveItem}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </Tooltip>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-poe-muted">
+                      {dictionary.dashboard.manualNoCharacters}
+                    </p>
+                  )}
+                </Inset>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="px-1 text-sm text-poe-muted">{dictionary.dashboard.manualNoCharacters}</p>
+        )}
+      </Panel>
+    </Shell>
   );
 }

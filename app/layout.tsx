@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
+import { UiSoundProvider } from "@/components/UiSoundProvider";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           "min-h-screen bg-poe-base text-poe-text antialiased"
         )}
       >
+        <UiSoundProvider />
         {children}
       </body>
     </html>

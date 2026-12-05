@@ -21,6 +21,7 @@ export const dictionaries = {
       appName: "Luminarch Companion",
       openInChatGPT: "Copy prompt",
       promptCopied: "Prompt copied!",
+      downloadCompanion: "Download Companion",
       dashboard: "Dashboard",
       signIn: "Sign in",
       signOut: "Sign out",
@@ -78,8 +79,8 @@ export const dictionaries = {
         },
         {
           number: "02",
-          title: "Open ChatGPT",
-          body: "Use the LuminarchAI assistant directly in ChatGPT, already configured with your characters and items.",
+          title: "Connect your AI via MCP",
+          body: "Add the LuminarchAI MCP server to any compatible AI model, already synced with your characters and items.",
         },
         {
           number: "03",
@@ -230,6 +231,7 @@ export const dictionaries = {
       appName: "Luminarch Companion",
       openInChatGPT: "Copiar prompt",
       promptCopied: "Prompt copiado!",
+      downloadCompanion: "Baixar Companion",
       dashboard: "Dashboard",
       signIn: "Entrar",
       signOut: "Sair",
@@ -287,8 +289,8 @@ export const dictionaries = {
         },
         {
           number: "02",
-          title: "Abra o ChatGPT",
-          body: "Acesse o assistente LuminarchAI direto no ChatGPT, ja configurado com seus personagens e itens.",
+          title: "Conecte sua IA via MCP",
+          body: "Adicione o servidor MCP do LuminarchAI em qualquer modelo de IA compativel, ja sincronizado com seus personagens e itens.",
         },
         {
           number: "03",
@@ -439,6 +441,7 @@ export const dictionaries = {
       appName: "Luminarch Companion",
       openInChatGPT: "Copiar prompt",
       promptCopied: "¡Prompt copiado!",
+      downloadCompanion: "Descargar Companion",
       dashboard: "Panel",
       signIn: "Iniciar sesion",
       signOut: "Cerrar sesion",
@@ -496,8 +499,8 @@ export const dictionaries = {
         },
         {
           number: "02",
-          title: "Abre ChatGPT",
-          body: "Usa el asistente LuminarchAI directamente en ChatGPT, ya configurado con tus personajes y objetos.",
+          title: "Conecta tu IA via MCP",
+          body: "Agrega el servidor MCP de LuminarchAI en cualquier modelo de IA compatible, ya sincronizado con tus personajes y objetos.",
         },
         {
           number: "03",
@@ -648,6 +651,7 @@ export const dictionaries = {
       appName: "Luminarch Companion",
       openInChatGPT: "Copier le prompt",
       promptCopied: "Prompt copié !",
+      downloadCompanion: "Télécharger Companion",
       dashboard: "Tableau de bord",
       signIn: "Se connecter",
       signOut: "Se deconnecter",
@@ -705,8 +709,8 @@ export const dictionaries = {
         },
         {
           number: "02",
-          title: "Ouvrez ChatGPT",
-          body: "Utilisez l'assistant LuminarchAI directement dans ChatGPT, deja configure avec vos personnages et objets.",
+          title: "Connectez votre IA via MCP",
+          body: "Ajoutez le serveur MCP LuminarchAI a n'importe quel modele d'IA compatible, deja synchronise avec vos personnages et objets.",
         },
         {
           number: "03",

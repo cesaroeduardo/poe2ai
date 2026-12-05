@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { playUiSound } from "./ui-sounds";
+import { KeyCombo } from "./KeyHint";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -20,18 +21,18 @@ type SectionDef = {
 
 const SECTIONS: SectionDef[] = [
   {
-    id: "game",
-    group: "Jogo",
-    label: "Client.txt & Idioma",
-    subtitle: "Caminho do log do Path of Exile 2 e idioma dos itens copiados.",
-    keywords: "client txt log pasta arquivo caminho detectar idioma portugues ingles auto jogo poe2"
-  },
-  {
     id: "overlays",
     group: "Jogo",
     label: "Overlays (GGG-Safe)",
     subtitle: "HUD de Tempo de Mapa, Quick-Regex (Alt+R) e alertas de Waystone/Item sem automação.",
     keywords: "overlay hud mapa timer regex alt r popup waystone price check opacidade travar arrastar click through"
+  },
+  {
+    id: "game",
+    group: "Jogo",
+    label: "Client.txt & Idioma",
+    subtitle: "Caminho do log do Path of Exile 2 e idioma dos itens copiados.",
+    keywords: "client txt log pasta arquivo caminho detectar idioma portugues ingles auto jogo poe2"
   },
   {
     id: "sync",
@@ -149,8 +150,8 @@ function ToggleSwitch({
   onChange
 }: {
   checked: boolean;
-  label: string;
-  description: string;
+  label: React.ReactNode;
+  description: React.ReactNode;
   onChange: (next: boolean) => void;
 }) {
   return (
@@ -182,7 +183,7 @@ const LANG_OPTIONS: Array<{ value: CompanionSettings["gameLang"]; title: string;
 ];
 
 export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps) {
-  const [activeSection, setActiveSection] = useState<SectionId>("game");
+  const [activeSection, setActiveSection] = useState<SectionId>("overlays");
   const [query, setQuery] = useState("");
   const [copiedAbout, setCopiedAbout] = useState<"prompt" | "mcp" | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -306,9 +307,12 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
         {/* Painel principal direito */}
         <div className="stg-main">
           <header className="stg-main-head">
-            <div>
-              <h3 className="stg-section-title">{currentSection ? currentSection.label : "Sem resultados"}</h3>
-              {currentSection && <p className="stg-section-sub">{currentSection.subtitle}</p>}
+            <div style={{ minWidth: 0 }}>
+              {currentSection ? (
+                <p className="stg-section-sub">{currentSection.subtitle}</p>
+              ) : (
+                <p className="stg-section-sub">Sem resultados para a busca.</p>
+              )}
             </div>
             <button type="button" className="stg-close-btn" title="Fechar (Esc)" onClick={onClose}>
               ×
@@ -342,10 +346,17 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                   {logStatus.file && <div className="stg-code-box mono">{logStatus.file}</div>}
                   <div className="row" style={{ marginTop: 8 }}>
                     <button type="button" className="btn primary" onClick={() => void window.luminarch.detectClientLog()}>
-                      Detectar automaticamente
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      </svg>
+                      <span>Detectar automaticamente</span>
                     </button>
                     <button type="button" className="btn" onClick={() => void window.luminarch.pickClientLog()}>
-                      Escolher arquivo...
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                      </svg>
+                      <span>Escolher arquivo...</span>
                     </button>
                   </div>
                 </div>
@@ -378,142 +389,257 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
             )}
 
             {currentSection?.id === "overlays" && (
-              <div className="stg-stack">
-                <div className="stg-group-card">
-                  <ToggleSwitch
-                    checked={settings.overlayEnabled}
-                    label="Ativar Overlays sobre o jogo (100% GGG-Safe)"
-                    description="Exibe janelas transparentes sobre o PoE2 em Windowed Fullscreen. Zero leitura de memória, zero OCR e zero envio de teclas."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayEnabled: v })}
-                  />
-                  <div className="stg-divider" />
-                  <ToggleSwitch
-                    checked={settings.overlayMapTimer}
-                    label="HUD de Tempo de Mapa & Sessão"
-                    description="Barra compacta click-through com área atual, cronômetro do mapa, média, mapas concluídos e mortes via Client.txt."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayMapTimer: v })}
-                  />
-                  <div className="stg-divider" />
-                  <ToggleSwitch
-                    checked={settings.overlayRegexShortcut}
-                    label="Quick-Picker de Regex (Alt+R)"
-                    description="Abre um popup rápido com suas Regex Favoritas e busca. Clicar copia para o clipboard e fecha — você só aperta Ctrl+V no jogo."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayRegexShortcut: v })}
-                  />
-                  <div className="stg-divider" />
-                  <ToggleSwitch
-                    checked={settings.overlayItemTip}
-                    label="Popup de Waystone, Comparador PoB2 & Registrar Slot (Ctrl+Alt+C)"
-                    description="Ao copiar um item ou Waystone no jogo, exibe alertas letais, comparação de upgrades com seu PoB2 e botão para registrar no slot automático."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayItemTip: v })}
-                  />
-                  <div className="stg-divider" />
-                  <ToggleSwitch
-                    checked={Boolean(settings.overlayCapsLockShortcut)}
-                    label="Atalho CapsLock para abrir/fechar Comparador PoB2"
-                    description="Permite abrir ou fechar rapidamente o overlay de Comparador de Item e Registro de Slot pressionando CapsLock."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayCapsLockShortcut: v })}
-                  />
-                </div>
-
-                <div className="stg-group-card">
-                  <div className="stg-row" style={{ marginBottom: 8 }}>
-                    <div className="stg-row-info">
-                      <div className="stg-row-title">Posição do HUD na tela</div>
-                      <div className="stg-row-desc">
-                        Escolha um canto fixo ou arraste diretamente pela barra superior (⋮⋮) do overlay sobre o jogo.
-                      </div>
+              <div className="stg-ov-layout">
+                {/* Visualizador fixo (Live Preview estilo TUFFUI) */}
+                <div className="stg-ov-preview-sticky">
+                  <div className="stg-ov-preview-head">
+                    <div className="row" style={{ gap: 6 }}>
+                      <span className={`badge ${settings.overlayEnabled && settings.overlayMapTimer ? "ok" : "warn"}`}>
+                        {!settings.overlayEnabled
+                          ? "Overlays desativados"
+                          : settings.overlayMapTimer
+                            ? "Preview ao vivo"
+                            : "HUD oculto"}
+                      </span>
+                      <span className="muted mono" style={{ fontSize: 11 }}>
+                        {Math.round((settings.overlayScale ?? 1) * 100)}% · {Math.round((settings.overlayOpacity ?? 0.92) * 100)}%
+                        {settings.overlayLocked ? " · Click-through" : " · Interativo"}
+                      </span>
                     </div>
-                    {settings.overlayHudAnchor === "custom" && (
-                      <span className="badge warn">Personalizada</span>
-                    )}
-                  </div>
-                  <div className="stg-anchor-grid">
-                    {(
-                      [
-                        { id: "top-left", label: "↖ Topo Esq." },
-                        { id: "top-center", label: "↑ Topo Centro" },
-                        { id: "top-right", label: "↗ Topo Dir." },
-                        { id: "bottom-left", label: "↙ Base Esq." },
-                        { id: "bottom-center", label: "↓ Base Centro" },
-                        { id: "bottom-right", label: "↘ Base Dir." }
-                      ] as const
-                    ).map((pos) => (
-                      <button
-                        key={pos.id}
-                        type="button"
-                        className={`stg-anchor-btn ${(settings.overlayHudAnchor ?? "top-center") === pos.id ? "active" : ""}`}
-                        onClick={() =>
-                          void window.luminarch.updateSettings({
-                            overlayHudAnchor: pos.id,
-                            overlayHudPos: null
-                          })
-                        }
-                      >
-                        {pos.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="stg-divider" />
-                  <ToggleSwitch
-                    checked={settings.overlayLocked}
-                    label="Clique atravessa o corpo do HUD (Alt+Shift+L)"
-                    description="Cliques passam direto para o jogo; passar o mouse na barra superior (⋮⋮) libera o arraste automaticamente."
-                    onChange={(v) => void window.luminarch.updateSettings({ overlayLocked: v })}
-                  />
-                  <div className="stg-divider" />
-                  <div className="stg-row">
-                    <div className="stg-row-info">
-                      <div className="stg-row-title">Tamanho / Escala do HUD</div>
-                      <div className="stg-row-desc">Ajusta o tamanho da fonte e da janela do HUD.</div>
-                    </div>
-                    <div className="row" style={{ gap: 4 }}>
-                      {[
-                        { v: 0.85, lbl: "85%" },
-                        { v: 1, lbl: "100%" },
-                        { v: 1.15, lbl: "115%" }
-                      ].map((opt) => (
-                        <button
-                          key={opt.v}
-                          type="button"
-                          className={`btn ${(settings.overlayScale ?? 1) === opt.v ? "primary" : ""}`}
-                          style={{ padding: "4px 9px", fontSize: 11.5 }}
-                          onClick={() => void window.luminarch.updateSettings({ overlayScale: opt.v })}
-                        >
-                          {opt.lbl}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="stg-divider" />
-                  <div className="stg-row">
-                    <div className="stg-row-info">
-                      <div className="stg-row-title">
-                        Opacidade dos Overlays ({Math.round((settings.overlayOpacity ?? 0.92) * 100)}%)
-                      </div>
-                      <div className="stg-row-desc">Ajuste a transparência do HUD e popups sobre o jogo.</div>
-                    </div>
-                    <input
-                      type="range"
-                      min={50}
-                      max={100}
-                      value={Math.round((settings.overlayOpacity ?? 0.92) * 100)}
-                      onChange={(e) =>
-                        void window.luminarch.updateSettings({ overlayOpacity: Number(e.target.value) / 100 })
-                      }
-                      style={{ width: 130, accentColor: "var(--gold)" }}
-                    />
-                  </div>
-                  <div className="row" style={{ marginTop: 10 }}>
                     <button
                       type="button"
                       className="btn"
+                      style={{ padding: "4px 10px", fontSize: 11 }}
                       disabled={!settings.overlayEnabled}
                       onClick={() => void window.luminarch.toggleRegexOverlay()}
                     >
-                      Testar Quick-Regex (Alt+R)
+                      <span>Testar Quick-Regex</span>
+                      <KeyCombo keys="Alt+R" size="xs" />
                     </button>
+                  </div>
+
+                  <div className="stg-ov-stage">
+                    <img
+                      src={`${settings.apiBaseUrl.replace(/\/+$/, "")}/images/gameplay.gif`}
+                      alt=""
+                      className="stg-ov-stage-bg"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                    <div className="stg-ov-stage-scrim" aria-hidden="true" />
+                    {/* 6 pontos clicáveis no viewport simulado */}
+                    {(
+                      [
+                        "top-left",
+                        "top-center",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-center",
+                        "bottom-right"
+                      ] as const
+                    ).map((anchor) => {
+                      const active = (settings.overlayHudAnchor ?? "top-center") === anchor;
+                      return (
+                        <button
+                          key={anchor}
+                          type="button"
+                          className={`stg-ov-dot-anchor anchor-${anchor} ${active ? "active" : ""}`}
+                          title={`Posicionar HUD em ${anchor}`}
+                          onClick={() =>
+                            void window.luminarch.updateSettings({
+                              overlayHudAnchor: anchor,
+                              overlayHudPos: null
+                            })
+                          }
+                        />
+                      );
+                    })}
+
+                    {/* Mini HUD refletindo posição, escala, opacidade e estado em tempo real */}
+                    <div
+                      className={`stg-ov-hud-mock anchor-${
+                        settings.overlayHudAnchor && settings.overlayHudAnchor !== "custom"
+                          ? settings.overlayHudAnchor
+                          : "top-center"
+                      } ${!settings.overlayEnabled || !settings.overlayMapTimer ? "is-off" : ""}`}
+                      style={{
+                        opacity:
+                          !settings.overlayEnabled || !settings.overlayMapTimer
+                            ? 0.25
+                            : Math.max(0.35, settings.overlayOpacity ?? 0.92),
+                        transform: `scale(${settings.overlayScale ?? 1})`
+                      }}
+                    >
+                      <div className="stg-ov-hud-drag">⋮⋮</div>
+                      <div className="stg-ov-hud-row">
+                        <span className="stg-ov-hud-pulse" />
+                        <span className="stg-ov-hud-area">
+                          {snapshot.lastArea?.namePt ?? "Clearfell Encampment"}
+                        </span>
+                        <span className="stg-ov-hud-sep">·</span>
+                        <span className="mono stg-ov-hud-time">02:14</span>
+                        <span className="stg-ov-hud-sep">·</span>
+                        <span className="mono muted">3 mapas</span>
+                      </div>
+                    </div>
+
+                    <div className="stg-ov-stage-hint">
+                      Clique em qualquer ponto da tela para reposicionar o HUD
+                    </div>
+                  </div>
+                </div>
+
+                {/* Controles abaixo do visualizador fixo */}
+                <div className="stg-stack">
+                  <div className="stg-group-card">
+                    <ToggleSwitch
+                      checked={settings.overlayEnabled}
+                      label="Ativar Overlays sobre o jogo (100% GGG-Safe)"
+                      description="Exibe janelas transparentes sobre o PoE2 em Windowed Fullscreen. Zero leitura de memória, zero OCR e zero envio de teclas."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayEnabled: v })}
+                    />
+                    <div className="stg-divider" />
+                    <ToggleSwitch
+                      checked={settings.overlayMapTimer}
+                      label="HUD de Tempo de Mapa & Sessão"
+                      description="Barra compacta click-through com área atual, cronômetro do mapa, média, mapas concluídos e mortes via Client.txt."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayMapTimer: v })}
+                    />
+                    <div className="stg-divider" />
+                    <ToggleSwitch
+                      checked={settings.overlayRegexShortcut}
+                      label={
+                        <span className="row" style={{ gap: 6 }}>
+                          <span>Quick-Picker de Regex</span>
+                          <KeyCombo keys="Alt+R" size="xs" />
+                        </span>
+                      }
+                      description="Abre um popup rápido com suas Regex Favoritas e busca. Clicar copia para o clipboard e fecha — você só aperta Ctrl+V no jogo."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayRegexShortcut: v })}
+                    />
+                    <div className="stg-divider" />
+                    <ToggleSwitch
+                      checked={settings.overlayItemTip}
+                      label={
+                        <span className="row" style={{ gap: 6 }}>
+                          <span>Popup de Waystone, Comparador PoB2 & Registrar Slot</span>
+                          <KeyCombo keys="Ctrl+Alt+C" size="xs" />
+                        </span>
+                      }
+                      description="Ao copiar um item ou Waystone no jogo, exibe alertas letais, comparação de upgrades com seu PoB2 e botão para registrar no slot automático."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayItemTip: v })}
+                    />
+                    <div className="stg-divider" />
+                    <ToggleSwitch
+                      checked={Boolean(settings.overlayCapsLockShortcut)}
+                      label={
+                        <span className="row" style={{ gap: 6 }}>
+                          <span>Abrir/fechar Comparador PoB2</span>
+                          <KeyCombo keys="CapsLock" size="xs" />
+                        </span>
+                      }
+                      description="Permite abrir ou fechar rapidamente o overlay de Comparador de Item e Registro de Slot pressionando CapsLock."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayCapsLockShortcut: v })}
+                    />
+                  </div>
+
+                  <div className="stg-group-card">
+                    <div className="stg-row" style={{ marginBottom: 8 }}>
+                      <div className="stg-row-info">
+                        <div className="stg-row-title">Posição do HUD na tela</div>
+                        <div className="stg-row-desc">
+                          Escolha um canto fixo ou arraste diretamente pela barra superior (⋮⋮) do overlay sobre o jogo.
+                        </div>
+                      </div>
+                      {settings.overlayHudAnchor === "custom" && (
+                        <span className="badge warn">Personalizada</span>
+                      )}
+                    </div>
+                    <div className="stg-anchor-grid">
+                      {(
+                        [
+                          { id: "top-left", label: "↖ Topo Esq." },
+                          { id: "top-center", label: "↑ Topo Centro" },
+                          { id: "top-right", label: "↗ Topo Dir." },
+                          { id: "bottom-left", label: "↙ Base Esq." },
+                          { id: "bottom-center", label: "↓ Base Centro" },
+                          { id: "bottom-right", label: "↘ Base Dir." }
+                        ] as const
+                      ).map((pos) => (
+                        <button
+                          key={pos.id}
+                          type="button"
+                          className={`stg-anchor-btn ${(settings.overlayHudAnchor ?? "top-center") === pos.id ? "active" : ""}`}
+                          onClick={() =>
+                            void window.luminarch.updateSettings({
+                              overlayHudAnchor: pos.id,
+                              overlayHudPos: null
+                            })
+                          }
+                        >
+                          {pos.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="stg-divider" />
+                    <ToggleSwitch
+                      checked={settings.overlayLocked}
+                      label={
+                        <span className="row" style={{ gap: 6 }}>
+                          <span>Clique atravessa o corpo do HUD</span>
+                          <KeyCombo keys="Alt+Shift+L" size="xs" />
+                        </span>
+                      }
+                      description="Cliques passam direto para o jogo; passar o mouse na barra superior (⋮⋮) libera o arraste automaticamente."
+                      onChange={(v) => void window.luminarch.updateSettings({ overlayLocked: v })}
+                    />
+                    <div className="stg-divider" />
+                    <div className="stg-row">
+                      <div className="stg-row-info">
+                        <div className="stg-row-title">Tamanho / Escala do HUD</div>
+                        <div className="stg-row-desc">Ajusta o tamanho da fonte e da janela do HUD.</div>
+                      </div>
+                      <div className="row" style={{ gap: 4 }}>
+                        {[
+                          { v: 0.85, lbl: "85%" },
+                          { v: 1, lbl: "100%" },
+                          { v: 1.15, lbl: "115%" }
+                        ].map((opt) => (
+                          <button
+                            key={opt.v}
+                            type="button"
+                            className={`btn ${(settings.overlayScale ?? 1) === opt.v ? "primary" : ""}`}
+                            style={{ padding: "4px 9px", fontSize: 11.5 }}
+                            onClick={() => void window.luminarch.updateSettings({ overlayScale: opt.v })}
+                          >
+                            {opt.lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="stg-divider" />
+                    <div className="stg-row">
+                      <div className="stg-row-info">
+                        <div className="stg-row-title">
+                          Opacidade dos Overlays ({Math.round((settings.overlayOpacity ?? 0.92) * 100)}%)
+                        </div>
+                        <div className="stg-row-desc">Ajuste a transparência do HUD e popups sobre o jogo.</div>
+                      </div>
+                      <input
+                        type="range"
+                        min={50}
+                        max={100}
+                        value={Math.round((settings.overlayOpacity ?? 0.92) * 100)}
+                        onChange={(e) =>
+                          void window.luminarch.updateSettings({ overlayOpacity: Number(e.target.value) / 100 })
+                        }
+                        style={{ width: 140, accentColor: "#ffffff" }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -540,9 +666,19 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                 <div className="stg-group-card">
                   <div className="stg-row">
                     <div className="stg-row-info">
-                      <div className="stg-row-title">Fila offline (Outbox)</div>
+                      <div className="stg-row-title">Status da sincronização</div>
                       <div className="stg-row-desc">
-                        {syncStatus.pendingOps} operação(ões) pendente(s) · catálogo {syncStatus.catalogVersion ?? "local"}
+                        Fila offline: <span className="mono">{syncStatus.pendingOps} pendente(s)</span> · Último sync:{" "}
+                        <span className="mono">
+                          {syncStatus.lastSyncAt
+                            ? new Date(syncStatus.lastSyncAt).toLocaleTimeString("pt-BR", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                second: "2-digit"
+                              })
+                            : "—"}
+                        </span>{" "}
+                        · Catálogo <span className="mono">{syncStatus.catalogVersion ?? "local"}</span>
                       </div>
                     </div>
                     <button
@@ -554,6 +690,11 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       {syncStatus.syncing ? "Sincronizando..." : "Sincronizar agora"}
                     </button>
                   </div>
+                  {syncStatus.lastError && (
+                    <div className="alert err" style={{ marginTop: 10 }}>
+                      Último erro: {syncStatus.lastError}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -595,8 +736,8 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                           : "Este PC ainda não está conectado a uma conta Luminarch."}
                       </div>
                     </div>
-                    <span className={`badge ${linkStatus.linked ? "ok" : "warn"}`}>
-                      {linkStatus.linked ? "Vinculado" : "Desconectado"}
+                    <span className={`badge ${linkStatus.linked ? "ok" : linkStatus.revoked ? "err" : "warn"}`}>
+                      {linkStatus.linked ? "Vinculado" : linkStatus.revoked ? "Revogado" : "Desconectado"}
                     </span>
                   </div>
                   <div className="row" style={{ marginTop: 10 }}>
@@ -612,6 +753,22 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         Desvincular este PC
                       </button>
                     )}
+                  </div>
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">OAuth Path of Exile (GGG)</div>
+                      <div className="stg-row-desc">
+                        {snapshot.gggStatus.authenticated
+                          ? `Autenticado como ${snapshot.gggStatus.accountName ?? "conta GGG"}.`
+                          : "Opcional. Permite importar personagens diretamente da API oficial da GGG quando disponível."}
+                      </div>
+                    </div>
+                    <span className={`badge ${snapshot.gggStatus.authenticated ? "ok" : ""}`}>
+                      {snapshot.gggStatus.authenticated ? snapshot.gggStatus.accountName ?? "Autenticado" : "Opcional"}
+                    </span>
                   </div>
                 </div>
               </div>

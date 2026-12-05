@@ -1,17 +1,18 @@
+// Adapted from TUFFUI Shell/Panel (https://tuffui.com) · MIT License
 import * as React from "react";
-
 import { cn } from "@/lib/utils";
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
+  ({ className, children, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "rounded-md border border-poe-border bg-poe-raised p-6 shadow-poe-md",
-        className
-      )}
+      className="rounded-[1.375rem] bg-surface p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
       {...props}
-    />
+    >
+      <div className={cn("rounded-2xl bg-surface-inset p-6", className)}>
+        {children}
+      </div>
+    </div>
   )
 );
 Card.displayName = "Card";
@@ -27,7 +28,7 @@ const CardTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("text-lg font-semibold text-poe-text leading-tight", className)}
+      className={cn("text-xl font-bold tracking-tight text-white leading-tight", className)}
       {...props}
     />
   )

@@ -1,21 +1,39 @@
 :root {
-  --bg-base: #050303;
-  --bg-raised: #120908;
-  --bg-overlay: #1e0f0c;
-  --border: #3a2118;
-  --border-subtle: #24130f;
-  --text-primary: #f4dfc7;
-  --text-secondary: #b39b8f;
-  --text-muted: #b39b8f;
-  --rust: #8f6250;
-  --gold: #ff5a2e;
-  --gold-bright: #ffb066;
-  --gold-surface: #30110b;
-  --danger: #ff3d22;
-  --danger-bg: #2a0806;
-  --success: #2dd4bf;
-  --success-bg: #0a1a18;
-  --success-border: #1a5c56;
+  /* Official TUFFUI dark theme tokens (https://tuffui.com/r/theme.json · MIT) */
+  --surface: oklch(0.212 0 0);
+  --surface-inset: oklch(0.172 0 0);
+  --surface-raised: oklch(0.265 0 0);
+  --brand: #ffffff;
+  --brand-foreground: #111111;
+  --positive: #30d158;
+  --negative: #ff453a;
+  --warning: #ff9f0a;
+  --button: linear-gradient(0deg, #ffffff 0%, #ababab 100%);
+  --button-hover: linear-gradient(0deg, #ffffff 0%, #c2c2c2 100%);
+  --button-foreground: #111111;
+  --button-edge: rgba(255, 255, 255, 0.5);
+  --button-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.1);
+  --button-secondary: linear-gradient(180deg, #1d1d1d 0%, #262626 100%);
+  --button-secondary-hover: linear-gradient(180deg, #242424 0%, #2d2d2d 100%);
+
+  --bg-base: #0c0c0c;
+  --bg-raised: var(--surface);
+  --bg-overlay: var(--surface-inset);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --text-primary: #f5f5f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --rust: #71717a;
+  --gold: #ffffff;
+  --gold-bright: #ffffff;
+  --gold-surface: rgba(255, 255, 255, 0.08);
+  --accent: #ffffff;
+  --danger: var(--negative);
+  --danger-bg: rgba(255, 69, 58, 0.15);
+  --success: var(--positive);
+  --success-bg: rgba(48, 209, 88, 0.15);
+  --success-border: transparent;
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
 }
 
@@ -370,16 +388,18 @@ body {
 
 .modal-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 90, 46, 0.14) 0%, transparent 60%),
-    var(--bg-raised);
+  background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+}
+
+.modal-card.modal-char {
+  max-width: 580px;
 }
 
 .modal-title {
@@ -2695,4 +2715,1641 @@ body.is-overlay {
   background: rgba(34, 197, 94, 0.22);
   color: #86efac;
   letter-spacing: 0.04em;
+}
+
+/* ========================================================================== */
+/* Official TUFFUI Theme Layer (Shell/Panel/Inset + Tactile Gradient Buttons  */
+/* + Borderless Tinted Status Pills)                                          */
+/* ========================================================================== */
+.app-shell {
+  background: var(--bg-base);
+}
+
+.win-titlebar {
+  background: var(--surface-inset);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* TUFFUI Shell → Panel feel: thick 6px surface rim via inset box-shadow + 22px radius */
+.card,
+.pd-board,
+.stg-group-card,
+.modal-card,
+.regex-shell {
+  background: var(--surface-inset);
+  border: 6px solid var(--surface);
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.stg-dialog {
+  background: var(--surface-inset);
+  border: 6px solid var(--surface);
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+.stg-sidebar,
+.regex-sidebar {
+  background: var(--surface);
+  border-right: none;
+}
+
+/* TUFFUI Inset blocks: depth without harsh borders */
+.status-row,
+.alert,
+.pd-inspector,
+.pd-charms-group,
+.pd-clip-banner,
+.regex-detail,
+.regex-preview-box,
+.regex-row,
+.craft-mat-tip,
+.craft-log-strip,
+.craft-odds-box,
+.craft-item-card,
+.stg-visual-card,
+.stg-code-box,
+.ov-compare-box,
+.ov-tip-mods {
+  border-radius: 14px;
+  border: none;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.pd-slot,
+.pd-inspector-art,
+.craft-mat-tile,
+.craft-omen-btn,
+.craft-pool-row,
+.class-option,
+.stg-anchor-btn {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface);
+}
+
+.input,
+.select,
+.stg-search,
+.regex-search-wrap {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+}
+
+.input:focus,
+.select:focus,
+.regex-search-wrap:focus-within {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+}
+
+/* Official TUFFUI ActionButton: silver gradient primary + muted gradient secondary */
+.btn {
+  border-radius: 9999px;
+  border: none;
+  background: var(--button-secondary);
+  color: #f5f5f5;
+  font-weight: 500;
+  padding: 7px 15px;
+  transition: background 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms ease, transform 150ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--button-secondary-hover);
+  color: #ffffff;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  border: 1px solid var(--button-edge);
+  background: var(--button);
+  background-origin: border-box;
+  color: var(--button-foreground);
+  box-shadow: var(--button-shadow);
+  font-weight: 600;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--button-hover);
+  color: var(--button-foreground);
+}
+
+.btn.danger {
+  border: none;
+  background: rgba(255, 69, 58, 0.15);
+  color: var(--negative);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.25);
+  color: var(--negative);
+}
+
+.icon-btn,
+.stg-close-btn {
+  border-radius: 9999px;
+  border: none;
+  background: var(--button-secondary);
+  color: var(--text-muted);
+}
+
+.icon-btn:hover:not(:disabled),
+.stg-close-btn:hover {
+  background: var(--button-secondary-hover);
+  color: #ffffff;
+}
+
+/* TUFFUI SegmentedControl style for top tab bar */
+.tab-bar {
+  background: var(--surface);
+  border: none;
+  border-radius: 9999px;
+  padding: 4px;
+  box-shadow: none;
+}
+
+.tab-btn {
+  border-radius: 9999px;
+  border: none;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.tab-btn.active {
+  border: 1px solid var(--button-edge);
+  background: var(--button);
+  background-origin: border-box;
+  color: var(--button-foreground);
+  font-weight: 600;
+  box-shadow: var(--button-shadow);
+}
+
+/* TUFFUI Status Pill style for all .badge tags (borderless tinted pill) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  border-radius: 9999px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: #a1a1aa;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+.badge.ok {
+  border: none;
+  background: rgba(48, 209, 88, 0.15);
+  color: var(--positive);
+}
+
+.badge.ok::before {
+  opacity: 1;
+}
+
+.badge.warn {
+  border: none;
+  background: rgba(255, 159, 10, 0.15);
+  color: var(--warning);
+}
+
+.badge.warn::before {
+  opacity: 1;
+}
+
+.badge.err {
+  border: none;
+  background: rgba(255, 69, 58, 0.15);
+  color: var(--negative);
+}
+
+.badge.err::before {
+  opacity: 1;
+}
+
+.alert.info {
+  background: #1a1a20;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4f4f5;
+}
+
+/* Active states in Settings, Regex, Craft, Overlays -> clean White accent */
+.stg-nav-item,
+.regex-nav-btn {
+  border-radius: 10px;
+}
+
+.stg-nav-item.active,
+.regex-nav-btn.active,
+.stg-anchor-btn.active,
+.craft-pool-row.target,
+.regex-row.selected {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.stg-switch.on {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.stg-switch.on .stg-switch-knob {
+  background: #09090b;
+}
+
+.regex-lang-seg,
+.craft-pool-seg {
+  border-radius: 9999px;
+  background: #111114;
+  border: 1.5px solid var(--border);
+  padding: 3px;
+}
+
+.regex-lang-seg button,
+.craft-pool-seg button {
+  border-radius: 9999px;
+}
+
+.regex-lang-seg button.active,
+.craft-pool-seg button.active {
+  background: #ffffff;
+  color: #09090b;
+}
+
+.regex-chip {
+  border-radius: 9999px;
+  background: #1c1c22;
+  border: 1px solid var(--border);
+}
+
+.craft-mat-tile:hover:not(.dim),
+.craft-mat-tile.active {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.craft-apply-banner {
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.craft-diamonds i.full {
+  border-color: #ffffff;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+}
+
+.update-progress-fill {
+  background: linear-gradient(90deg, #d4d4d8, #ffffff);
+}
+
+/* Overlays in TuffUI neutral dark gray + generous rounded borders */
+.ov-hud-card,
+.ov-popup {
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 16, 20, 0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ov-hud-dot {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+.ov-hud-dragbar:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ov-regex-row {
+  border-radius: 12px;
+  background: #19191f;
+  border-color: var(--border-subtle);
+}
+
+.ov-regex-row:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: #22222a;
+}
+
+.ov-icon-pill,
+.ov-copy-pill,
+.ov-close-btn {
+  border-radius: 9999px;
+}
+
+.ov-icon-pill.active,
+.ov-icon-pill:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: #ffffff;
+  color: #09090b;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #2e2e36;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Full-Height Masked Class & Ascendancy Cards (No Colored Class Border)      */
+/* -------------------------------------------------------------------------- */
+.class-portrait-img {
+  border: none !important;
+  border-radius: 10px;
+}
+
+.class-portrait-fallback {
+  border: none !important;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.class-option-card {
+  position: relative;
+  padding: 0 12px 0 0 !important;
+  gap: 8px;
+  min-height: 52px;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.class-option-asc {
+  min-height: 40px;
+  padding: 0 12px 0 0 !important;
+}
+
+.class-option-plain {
+  min-height: 40px;
+  padding: 0 12px !important;
+  align-items: center;
+}
+
+.class-portrait-banner-wrap {
+  position: relative;
+  display: block;
+  width: 60px;
+  min-height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 48%, rgba(0, 0, 0, 0) 100%);
+}
+
+.class-option-asc .class-portrait-banner-wrap {
+  width: 48px;
+}
+
+.class-portrait-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.class-portrait-banner-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 100%;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.class-option-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 0;
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Remove all legacy ember/orange radial gradients & glows (pure TUFFUI gray) */
+/* -------------------------------------------------------------------------- */
+.stg-content {
+  background: var(--surface-inset) !important;
+}
+
+.stg-visual-card.selected,
+.pd-slot.selected {
+  border-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.craft-item-art {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 68%) !important;
+}
+
+.craft-item-card.is-target {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 18px rgba(255, 255, 255, 0.1) !important;
+}
+
+.craft-item-card.is-drop-hover,
+.craft-item-card.is-flash {
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+}
+
+.craft-mod-tier,
+.ov-copy-pill {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f5f5f5 !important;
+}
+
+.regex-nav-btn:hover,
+.regex-row:hover,
+.craft-pool-row:hover,
+.stg-anchor-btn:hover {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI KeyHint (key-hint.json, MIT License)                                */
+/* -------------------------------------------------------------------------- */
+.key-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.key-cap {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.09);
+  color: #a1a1aa;
+  border: none;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  user-select: none;
+}
+
+.key-cap-sm {
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.key-cap-xs {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 4.5px;
+  font-size: 10.5px;
+  border-radius: 5px;
+}
+
+.key-cap-on-primary {
+  background: rgba(9, 9, 11, 0.14);
+  color: #18181b;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Info Tooltip next to section titles (e.g., Inventário)                     */
+/* -------------------------------------------------------------------------- */
+.info-tip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  outline: none;
+}
+
+.info-tip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  cursor: help;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.info-tip-wrap:hover .info-tip-btn,
+.info-tip-wrap:focus-visible .info-tip-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.info-tip-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 80;
+  width: 276px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #202024;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  color: #d4d4d8;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.info-tip-wrap:hover .info-tip-pop,
+.info-tip-wrap:focus-visible .info-tip-pop {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Borderless Paperdoll Inventory Slots                                */
+/* -------------------------------------------------------------------------- */
+.pd-board {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  padding: 10px !important;
+}
+
+.pd-set-tab {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-muted) !important;
+  border-radius: 8px !important;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.pd-set-tab:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.pd-set-tab.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.pd-slot {
+  border: none !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+  transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
+}
+
+.pd-slot:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+
+.pd-slot.filled,
+.pd-slot.filled.rarity-normal,
+.pd-slot.filled.rarity-magic,
+.pd-slot.filled.rarity-rare,
+.pd-slot.filled.rarity-unique {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.pd-slot.filled:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+.pd-slot.selected {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important;
+}
+
+.pd-inspector-art {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Surface Primitives (Shell -> Header -> Panel -> Inset)              */
+/* -------------------------------------------------------------------------- */
+.tuff-shell {
+  width: 100%;
+  border-radius: 22px;
+  background: var(--surface);
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.tuff-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 10px 10px 6px;
+}
+
+.tuff-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+}
+
+.tuff-header-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.tuff-header-text.no-icon {
+  padding-left: 6px;
+}
+
+.tuff-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.tuff-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.tuff-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tuff-header-aside {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tuff-panel {
+  border-radius: 16px;
+  background: var(--surface-inset);
+  padding: 14px;
+}
+
+.tuff-inset {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 12px;
+}
+
+.tuff-build-inset {
+  margin-top: 12px;
+}
+
+/* Full-height masked portrait inside Home "Personagem atual" panel */
+.tuff-char-panel {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.tuff-char-hero {
+  display: flex;
+  align-items: stretch;
+  min-height: 88px;
+}
+
+.tuff-char-hero .class-portrait-banner-wrap {
+  width: 116px;
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 42%, rgba(0, 0, 0, 0) 100%);
+}
+
+.tuff-char-hero .class-portrait-banner-fallback {
+  width: 88px;
+  font-size: 16px;
+}
+
+.tuff-char-hero-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 14px 4px;
+}
+
+.tuff-char-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.tuff-char-build-wrap {
+  padding: 0 12px 12px;
+}
+
+.tuff-char-build-wrap .tuff-build-inset {
+  margin-top: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Modals (Shell -> Header -> Panel) & Borderless Class Pickers        */
+/* -------------------------------------------------------------------------- */
+.modal-backdrop {
+  background: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.modal-shell-wrap {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 22px;
+}
+
+.modal-shell-wrap.modal-char {
+  max-width: 600px;
+}
+
+.class-option {
+  border: none !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+  color: var(--text-primary);
+  transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
+}
+
+.class-option:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+
+.class-option.selected {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important;
+}
+
+.autocomplete-list {
+  border: none !important;
+  border-radius: 14px !important;
+  background: #202024 !important;
+  padding: 4px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.autocomplete-item {
+  border-bottom: none !important;
+  border-radius: 10px !important;
+  padding: 8px 10px !important;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.autocomplete-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Borderless Inputs, Numbers, Textareas, Selects & Search Bars        */
+/* -------------------------------------------------------------------------- */
+.input,
+.select,
+textarea.input,
+.stg-search,
+.regex-search-wrap {
+  border: none !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: #f5f5f5 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.input::placeholder,
+textarea.input::placeholder,
+.stg-search::placeholder {
+  color: #71717a;
+}
+
+.input:hover:not(:disabled),
+.select:hover:not(:disabled),
+textarea.input:hover:not(:disabled),
+.stg-search:hover,
+.regex-search-wrap:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.input:focus,
+.select:focus,
+textarea.input:focus,
+.stg-search:focus,
+.regex-search-wrap:focus-within {
+  outline: none !important;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.06) !important;
+}
+
+input[type="number"].input {
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+input[type="number"].input::-webkit-inner-spin-button,
+input[type="number"].input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+textarea.input {
+  line-height: 1.5;
+  padding: 10px 12px;
+}
+
+.select {
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 14px 14px !important;
+  cursor: pointer;
+}
+
+.select option {
+  background: #1c1c20;
+  color: #f5f5f5;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: #ffffff;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Panel layout helpers for Regex, Craft & PoB2 tabs                   */
+/* -------------------------------------------------------------------------- */
+.tuff-panel-flush {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.tuff-panel-flush > .regex-shell {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.tuff-shell.craft-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tuff-panel-col {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px !important;
+}
+
+.pob-compare-grid > .tuff-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.pob-compare-grid > .tuff-shell > .tuff-panel {
+  flex: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Borderless Craft Accordions, Material Tiles & Mod Pool              */
+/* -------------------------------------------------------------------------- */
+.tuff-shell.craft-col {
+  padding: 6px !important;
+}
+
+.craft-mats-scroll {
+  gap: 8px;
+}
+
+.craft-sec {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 6px;
+  gap: 6px;
+}
+
+.craft-sec-head-row {
+  padding-right: 4px;
+}
+
+.craft-sec-head {
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: #e4e4e7;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.craft-sec-head:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.craft-sec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-sec-chev {
+  color: var(--text-muted);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms ease;
+}
+
+.craft-sec-head.open .craft-sec-chev {
+  transform: rotate(90deg);
+  color: #e4e4e7;
+}
+
+.craft-sec-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.craft-mat-grid {
+  gap: 6px;
+  padding: 2px;
+}
+
+.craft-mat-tile {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+  padding: 7px 4px;
+  transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
+}
+
+.craft-mat-tile:hover:not(.dim) {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.095) !important;
+  box-shadow: none !important;
+  transform: translateY(-1px);
+}
+
+.craft-mat-tile.active {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important;
+}
+
+.craft-omen-list {
+  gap: 6px;
+  padding: 2px;
+}
+
+.craft-omen-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+  padding: 8px 9px;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.craft-omen-btn:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+
+.craft-omen-btn.active {
+  border: none !important;
+  background: rgba(192, 132, 252, 0.14) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(192, 132, 252, 0.55) !important;
+}
+
+.craft-item-card,
+.craft-item-card.r-normal,
+.craft-item-card.r-magic,
+.craft-item-card.r-rare,
+.craft-item-card.is-corrupted {
+  border: none !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+
+.craft-item-head {
+  border-bottom: none !important;
+}
+
+.craft-item-sep {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.craft-mod-row {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(136, 156, 255, 0.1) !important;
+  padding: 6px 9px;
+}
+
+.craft-mod-row.is-abyss {
+  background: rgba(52, 211, 153, 0.12) !important;
+}
+
+.craft-mod-free {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  padding: 6px 9px;
+}
+
+.craft-pool-seg {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 9999px !important;
+  padding: 3px !important;
+}
+
+.craft-pool-row {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  box-shadow: none !important;
+  padding: 8px 10px;
+  transition: background 140ms ease, box-shadow 140ms ease !important;
+}
+
+.craft-pool-row:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.craft-pool-row.target {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5) !important;
+}
+
+.craft-history {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Neutral TUFFUI Tag for P / S in Mod Pool (no random blue/yellow colors) */
+.craft-side-pill,
+.craft-side-pill.prefix,
+.craft-side-pill.suffix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #a1a1aa !important;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.craft-pool-row.rolled {
+  border-left: none !important;
+  box-shadow: inset 3px 0 0 var(--positive) !important;
+}
+
+/* TUFFUI Search Field & Inline Number Inputs for Craft */
+.tuff-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #71717a;
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.tuff-search-field:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tuff-search-field:focus-within {
+  background: rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+}
+
+.tuff-search-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f5f5;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.tuff-search-field input::placeholder {
+  color: #71717a;
+}
+
+.tuff-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tuff-search-clear:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.craft-cat-select {
+  height: 36px;
+  padding: 0 30px 0 12px !important;
+  font-size: 12.5px;
+}
+
+.tuff-inline-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+
+.tuff-inline-number:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tuff-inline-number:focus-within {
+  background: rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+.tuff-inline-number-sm {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 9999px;
+}
+
+.tuff-inline-label {
+  font-size: 11.5px;
+  color: #71717a;
+  user-select: none;
+}
+
+.tuff-inline-number input[type="number"] {
+  width: 34px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f5f5f5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+.tuff-inline-number input[type="number"]::-webkit-inner-spin-button,
+.tuff-inline-number input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Settings Dialog: Zero legacy gradients, zero harsh borders          */
+/* -------------------------------------------------------------------------- */
+.stg-backdrop {
+  background: rgba(0, 0, 0, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+.stg-dialog {
+  width: min(940px, 94vw) !important;
+  height: min(650px, 88vh) !important;
+  grid-template-columns: 224px 1fr !important;
+  background: var(--surface) !important;
+  border: none !important;
+  padding: 6px !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+  gap: 6px;
+}
+
+.stg-sidebar {
+  background: transparent !important;
+  border-right: none !important;
+  padding: 10px 8px !important;
+}
+
+.stg-main {
+  background: var(--surface-inset) !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+}
+
+.stg-main-head {
+  align-items: center !important;
+  padding: 14px 16px 8px !important;
+  border-bottom: none !important;
+}
+
+.stg-section-sub {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  color: var(--text-muted) !important;
+}
+
+.stg-main-body {
+  padding: 8px 16px 18px !important;
+}
+
+.stg-group-card {
+  border: none !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  box-shadow: none !important;
+  padding: 14px 16px !important;
+}
+
+.stg-divider {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.stg-nav-item {
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 7px 10px !important;
+}
+
+.stg-nav-item:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+.stg-nav-item.active {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.stg-visual-card {
+  border: none !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+  transition: background 140ms ease, box-shadow 140ms ease !important;
+}
+
+.stg-visual-card:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+
+.stg-visual-card.active,
+.stg-visual-card.selected {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important;
+}
+
+.stg-anchor-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  box-shadow: none !important;
+}
+
+.stg-anchor-btn:hover {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+
+.stg-anchor-btn.active {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+
+.stg-switch {
+  border: none !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  width: 38px;
+  height: 22px;
+}
+
+.stg-switch.on {
+  border: none !important;
+  background: #ffffff !important;
+}
+
+.stg-switch-knob {
+  top: 3px !important;
+  left: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: #d4d4d8;
+}
+
+.stg-switch.on .stg-switch-knob {
+  transform: translateX(16px) !important;
+  background: #09090b !important;
+}
+
+.stg-code-box {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* TUFFUI Sticky Live Overlay Preview Stage inside Settings                   */
+/* -------------------------------------------------------------------------- */
+.stg-ov-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stg-ov-preview-sticky {
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 6px;
+}
+
+.stg-ov-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 8px;
+}
+
+.stg-ov-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  background-color: #0b0b0e;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stg-ov-stage-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.stg-ov-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.45) 100%);
+  pointer-events: none;
+}
+
+.stg-ov-stage-hint {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.58);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  user-select: none;
+  pointer-events: none;
+}
+
+.stg-ov-dot-anchor {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  z-index: 2;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.stg-ov-dot-anchor:hover {
+  background: rgba(255, 255, 255, 0.45);
+  transform: scale(1.25);
+}
+
+.stg-ov-dot-anchor.active {
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+}
+
+.stg-ov-dot-anchor.anchor-top-left { top: 12px; left: 12px; }
+.stg-ov-dot-anchor.anchor-top-center { top: 12px; left: 50%; transform: translateX(-50%); }
+.stg-ov-dot-anchor.anchor-top-right { top: 12px; right: 12px; }
+.stg-ov-dot-anchor.anchor-bottom-left { bottom: 12px; left: 12px; }
+.stg-ov-dot-anchor.anchor-bottom-center { bottom: 12px; left: 50%; transform: translateX(-50%); }
+.stg-ov-dot-anchor.anchor-bottom-right { bottom: 12px; right: 12px; }
+
+.stg-ov-hud-mock {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 12px;
+  background: rgba(18, 18, 22, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  padding: 2px 10px 6px;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1), top 180ms ease, bottom 180ms ease, left 180ms ease, right 180ms ease;
+}
+
+.stg-ov-hud-mock.anchor-top-left {
+  top: 12px;
+  left: 12px;
+  transform-origin: top left;
+}
+.stg-ov-hud-mock.anchor-top-center {
+  top: 12px;
+  left: 50%;
+  margin-left: -120px;
+  width: 240px;
+  transform-origin: top center;
+}
+.stg-ov-hud-mock.anchor-top-right {
+  top: 12px;
+  right: 12px;
+  transform-origin: top right;
+}
+.stg-ov-hud-mock.anchor-bottom-left {
+  bottom: 12px;
+  left: 12px;
+  transform-origin: bottom left;
+}
+.stg-ov-hud-mock.anchor-bottom-center {
+  bottom: 12px;
+  left: 50%;
+  margin-left: -120px;
+  width: 240px;
+  transform-origin: bottom center;
+}
+.stg-ov-hud-mock.anchor-bottom-right {
+  bottom: 12px;
+  right: 12px;
+  transform-origin: bottom right;
+}
+
+.stg-ov-hud-drag {
+  font-size: 9px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 2px;
+  letter-spacing: 1px;
+}
+
+.stg-ov-hud-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.stg-ov-hud-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--positive);
+  box-shadow: 0 0 6px var(--positive);
+}
+
+.stg-ov-hud-area {
+  font-weight: 600;
+  color: #ffffff;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stg-ov-hud-sep {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.stg-ov-hud-time {
+  font-weight: 700;
+  color: #f4f4f5;
+}
+
+.home-two-col {
+  gap: 14px;
+}
+
+.home-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }

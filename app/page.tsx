@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { env } from "@/lib/env";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
-import { LiveDemoSection } from "@/components/LiveDemoSection";
+import { VoiceSessionDemoSection } from "@/components/VoiceSessionDemoSection";
 import { SiteLogo } from "@/components/site-logo";
 import { QuestionCard } from "@/components/QuestionCard";
-import { CopyPromptButton } from "@/components/CopyPromptButton";
+import { SoundToggle } from "@/components/UiSoundProvider";
+import { Badge } from "@/components/ui/badge";
+import { Inset, Panel, Shell } from "@/components/ui/surface";
+import { NumberPopIn } from "@/components/ui/transitions";
 import { getDictionary, getLocale } from "@/lib/i18n-server";
 
 export default async function HomePage() {
@@ -16,23 +18,15 @@ export default async function HomePage() {
   const locale = await getLocale();
   const dictionary = await getDictionary(locale);
   const { common, home } = dictionary;
-  const appUrl = env.appUrl();
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-poe-base text-poe-text">
-      <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+      <nav className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-6 sm:py-6">
         <SiteLogo />
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-3">
+          <SoundToggle />
           <LanguageSwitcher locale={locale} label={common.language} />
-          <CopyPromptButton
-            label={common.openInChatGPT}
-            copiedLabel={common.promptCopied}
-            locale={locale}
-            appUrl={appUrl}
-            variant="ghost"
-            size="sm"
-          />
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm" className="px-2.5 sm:px-3.5">
             <Link href={user ? "/dashboard" : "/login"}>
               {user ? common.dashboard : common.signIn}
             </Link>
@@ -40,37 +34,45 @@ export default async function HomePage() {
         </div>
       </nav>
 
-      <section className="relative mx-auto grid min-h-[560px] w-full max-w-6xl grid-cols-1 items-center overflow-visible px-6 pb-12 pt-8 md:min-h-[620px] md:grid-cols-[minmax(0,1fr)_420px] md:pt-4">
-        <div className="pointer-events-none absolute inset-y-[-120px] right-[-260px] z-0 h-[760px] w-[760px] opacity-95 sm:right-[-180px] md:right-[-160px] md:h-[900px] md:w-[900px] lg:right-[-220px] lg:h-[980px] lg:w-[980px]">
+      <section className="relative mx-auto grid min-h-[420px] w-full max-w-6xl grid-cols-1 items-center overflow-visible px-4 pb-10 pt-6 sm:min-h-[500px] sm:px-6 sm:pb-12 sm:pt-8 md:min-h-[560px] md:grid-cols-[minmax(0,1fr)_280px] md:pt-4 lg:min-h-[620px] lg:grid-cols-[minmax(0,1fr)_420px]">
+        <div className="pointer-events-none absolute right-[-150px] top-[-40px] z-0 h-[420px] w-[420px] opacity-35 sm:right-[-160px] sm:top-[-70px] sm:h-[580px] sm:w-[580px] sm:opacity-55 md:inset-y-[-100px] md:right-[-240px] md:h-[760px] md:w-[760px] md:opacity-85 lg:inset-y-[-120px] lg:right-[-220px] lg:h-[980px] lg:w-[980px] lg:opacity-95">
           <div
             className="absolute inset-0"
             aria-hidden="true"
             style={{
               background:
-                "radial-gradient(ellipse 58% 60% at 52% 50%, rgba(255,90,46,0.18) 0%, rgba(159,31,20,0.08) 42%, transparent 72%)",
+                "radial-gradient(ellipse 58% 60% at 52% 50%, rgba(255,255,255,0.08) 0%, rgba(161,161,170,0.04) 42%, transparent 72%)",
             }}
           />
           <HeroCoin3DClient className="absolute inset-0" />
         </div>
 
+        <div
+          className="pointer-events-none absolute inset-0 z-[5] md:hidden"
+          aria-hidden="true"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(9,9,11,0.88) 0%, rgba(9,9,11,0.68) 58%, rgba(9,9,11,0.18) 100%)",
+          }}
+        />
+
         <div className="relative z-10">
-          <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-poe-text md:text-6xl lg:text-7xl">
+          <h1 className="text-[2.25rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-5xl lg:text-7xl lg:leading-[1.06]">
             {home.headlinePrefix}
             <br />
             <span className="text-poe-gold">{home.headlineHighlight}</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 text-poe-muted">
+          <p className="mt-4 max-w-lg text-base leading-7 text-poe-muted sm:mt-6 sm:text-lg sm:leading-8">
             {home.heroBody}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <CopyPromptButton
-              label={common.openInChatGPT}
-              copiedLabel={common.promptCopied}
-              locale={locale}
-              appUrl={appUrl}
-              variant="primary"
-            />
-            <Button asChild variant="ghost">
+          <div className="mt-7 flex flex-col gap-2.5 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-3">
+            <Button asChild variant="primary" className="w-full sm:w-auto">
+              <a href="/api/companion/download">
+                <Download className="h-4 w-4" aria-hidden="true" />
+                {common.downloadCompanion}
+              </a>
+            </Button>
+            <Button asChild variant="ghost" className="w-full sm:w-auto">
               <Link href={user ? "/dashboard" : "/login"}>
                 {user ? common.myDashboard : common.connectAccount}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -85,37 +87,42 @@ export default async function HomePage() {
             aria-hidden="true"
             style={{
               background:
-                "radial-gradient(ellipse 60% 80% at 50% 60%, rgba(255,90,46,0.22) 0%, rgba(159,31,20,0.1) 42%, transparent 72%)",
+                "radial-gradient(ellipse 60% 80% at 50% 60%, rgba(255,255,255,0.08) 0%, rgba(161,161,170,0.04) 42%, transparent 72%)",
             }}
           />
           <div
             className="absolute bottom-0 left-1/2 h-32 w-4/5 -translate-x-1/2"
             aria-hidden="true"
             style={{
-              background: "radial-gradient(ellipse at center, rgba(255,61,34,0.16) 0%, transparent 70%)",
+              background: "radial-gradient(ellipse at center, rgba(255,255,255,0.07) 0%, transparent 70%)",
               filter: "blur(12px)",
             }}
           />
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      <section className="mx-auto w-full max-w-6xl px-6 py-16">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {home.exampleQuestions.map((question) => (
-            <QuestionCard key={question} question={question} />
-          ))}
-        </div>
+      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 md:py-16">
+        <Shell>
+          <Panel className="p-3 sm:p-3.5">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {home.exampleQuestions.map((question) => (
+                <QuestionCard key={question} question={question} />
+              ))}
+            </div>
+          </Panel>
+        </Shell>
       </section>
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      <LiveDemoSection
+      <VoiceSessionDemoSection
+        locale={locale}
         userLabel={home.demoUserLabel}
         aiLabel={home.demoAiLabel}
         userMessage={home.demoUserMessage}
@@ -124,34 +131,41 @@ export default async function HomePage() {
         aiMessage2={home.demoAiMessage2}
       />
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      <section className="mx-auto w-full max-w-6xl px-6 py-16">
-        <div className="grid gap-6 sm:grid-cols-3">
-          {home.steps.map((step, index) => (
-            <div key={step.number} className="flex gap-5">
-              <div className="flex flex-col items-center">
-                <span className="text-2xl font-bold text-poe-gold opacity-40">{step.number}</span>
-                <div className="mt-2 w-px flex-1 bg-poe-border" />
-              </div>
-              <div className="pb-6">
-                <h3 className="mb-2 text-base font-semibold text-poe-text">{step.title}</h3>
-                <p className="text-sm leading-6 text-poe-muted">{step.body}</p>
-              </div>
+      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 md:py-16">
+        <Shell>
+          <Panel className="p-3 sm:p-3.5">
+            <div className="grid gap-3 md:grid-cols-3">
+              {home.steps.map((step) => (
+                <Inset key={step.number} className="flex flex-col gap-3 p-4 sm:p-5">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="gold" showIcon={false}>
+                      <NumberPopIn value={step.number} className="font-mono text-xs font-bold" />
+                    </Badge>
+                  </div>
+                  <div>
+                    <h3 className="mb-1.5 text-base font-bold tracking-tight text-white">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm leading-6 text-poe-muted">{step.body}</p>
+                  </div>
+                </Inset>
+              ))}
             </div>
-          ))}
-        </div>
+          </Panel>
+        </Shell>
       </section>
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      <section className="mx-auto flex w-full max-w-6xl items-center justify-center gap-4 px-6 py-10">
+      <section className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-3 px-4 py-8 text-center sm:flex-row sm:flex-wrap sm:gap-4 sm:px-6 sm:py-10">
         <span className="text-sm font-medium text-poe-muted">{home.worksWithLabel}</span>
-        <div className="flex items-center -space-x-2.5">
+        <div className="t-avatar-group">
           {[
             {
               name: "ChatGPT (OpenAI)",
@@ -202,12 +216,12 @@ export default async function HomePage() {
           ].map((ai) => (
             <div
               key={ai.name}
-              title={ai.name}
+              tabIndex={0}
               aria-label={ai.name}
-              className={`group relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-poe-base ${ai.bg} ring-1 ring-poe-border shadow-poe-sm transition-all duration-200 hover:z-20 hover:-translate-y-2 hover:ring-poe-gold`}
+              className={`t-avatar-item t-tooltip-wrap flex h-11 w-11 cursor-default items-center justify-center rounded-full border-2 border-poe-base ${ai.bg} ring-1 ring-poe-border shadow-poe-sm outline-none hover:ring-white/80 focus-visible:ring-2 focus-visible:ring-white`}
             >
               {ai.icon}
-              <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-poe-border bg-poe-raised px-2 py-0.5 text-[11px] font-medium text-poe-text opacity-0 shadow-poe-sm transition-opacity duration-150 group-hover:opacity-100">
+              <span role="tooltip" data-side="top" className="t-tooltip">
                 {ai.name}
               </span>
             </div>
@@ -215,47 +229,49 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-6 pb-16">
-        <div className="relative overflow-hidden rounded-md border border-poe-border bg-poe-raised p-8 text-center shadow-poe-md">
-          <div
-            className="pointer-events-none absolute inset-0"
-            aria-hidden="true"
-            style={{
-              background: "radial-gradient(ellipse at 50% 0%, rgba(255,90,46,0.12) 0%, rgba(159,31,20,0.06) 36%, transparent 64%)",
-            }}
-          />
-          <h2 className="relative mb-2 text-2xl font-bold text-poe-text">
-            {home.ctaTitle}
-          </h2>
-          <p className="relative mb-6 text-sm text-poe-muted">{home.ctaBody}</p>
-          <div className="relative flex flex-wrap justify-center gap-3">
-            <CopyPromptButton
-              label={common.openInChatGPT}
-              copiedLabel={common.promptCopied}
-              locale={locale}
-              appUrl={appUrl}
-              variant="primary"
+      <section className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
+        <Shell>
+          <Panel className="relative overflow-hidden p-6 text-center sm:p-10">
+            <div
+              className="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.07) 0%, rgba(161,161,170,0.03) 36%, transparent 64%)",
+              }}
             />
-            <Button asChild variant="ghost">
-              <Link href={user ? "/dashboard" : "/login"}>
-                {user ? common.myDashboard : common.connectAccount}
-              </Link>
-            </Button>
-          </div>
-        </div>
+            <h2 className="relative mb-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              {home.ctaTitle}
+            </h2>
+            <p className="relative mb-6 text-sm text-poe-muted">{home.ctaBody}</p>
+            <div className="relative flex flex-col justify-center gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+              <Button asChild variant="primary" className="w-full sm:w-auto">
+                <a href="/api/companion/download">
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  {common.downloadCompanion}
+                </a>
+              </Button>
+              <Button asChild variant="ghost" className="w-full sm:w-auto">
+                <Link href={user ? "/dashboard" : "/login"}>
+                  {user ? common.myDashboard : common.connectAccount}
+                </Link>
+              </Button>
+            </div>
+          </Panel>
+        </Shell>
       </section>
 
-      <footer className="mx-auto w-full max-w-6xl px-6 pb-10 pt-2 text-center">
-        <div className="flex flex-col items-center gap-5">
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 text-center sm:px-6">
+        <div className="flex flex-col items-center gap-4 sm:gap-5">
           <p className="text-xs text-poe-rust">{home.footer}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <div className="flex flex-col items-center justify-center gap-y-2 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
             <Link
               href="/privacy"
               className="text-xs text-poe-rust transition-colors hover:text-poe-gold"
             >
               {home.privacyLink}
             </Link>
-            <span className="text-poe-border text-xs">·</span>
+            <span className="hidden text-xs text-poe-border sm:inline" aria-hidden="true">·</span>
             <a
               href="https://twitter.com/reidophotoshops"
               target="_blank"
@@ -264,7 +280,7 @@ export default async function HomePage() {
             >
               Made with ♥ by @reidophotoshops
             </a>
-            <span className="text-poe-border text-xs">·</span>
+            <span className="hidden text-xs text-poe-border sm:inline" aria-hidden="true">·</span>
             <a
               href="https://buymeacoffee.com/reidophotoshops?new=1"
               target="_blank"

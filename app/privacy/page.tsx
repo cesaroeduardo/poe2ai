@@ -7,13 +7,13 @@ export default async function PrivacyPage() {
   const dictionary = await getDictionary(locale);
 
   return (
-    <main className="min-h-screen px-6 py-10">
+    <main className="min-h-screen px-4 py-8 sm:px-6 sm:py-10">
       <article className="mx-auto max-w-3xl">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
           <SiteLogo />
           <LanguageSwitcher locale={locale} label={dictionary.common.language} />
         </div>
-        <h1 className="mt-6 text-4xl font-bold text-stone-50">{dictionary.privacy.title}</h1>
+        <h1 className="mt-6 text-3xl font-bold text-stone-50 sm:text-4xl">{dictionary.privacy.title}</h1>
         <p className="mt-3 text-sm text-stone-400">{dictionary.privacy.lastUpdated}</p>
 
         <div className="mt-8 space-y-6 text-sm leading-7 text-stone-300">

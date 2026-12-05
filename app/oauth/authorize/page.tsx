@@ -63,12 +63,12 @@ export default async function OauthAuthorizePage({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
       <div className="w-full max-w-lg">
         <SiteLogo className="mb-6" />
         <Card>
-          <h1 className="text-2xl font-bold text-poe-text">Connect Luminarch</h1>
-          <p className="mt-3 text-sm leading-6 text-poe-muted">
+          <h1 className="text-xl font-bold text-poe-text sm:text-2xl">Connect Luminarch</h1>
+          <p className="mt-3 break-words text-sm leading-6 text-poe-muted">
             {clientName} is asking to use Luminarch for the account {user.email ?? user.id}. This grants access only to
             that signed-in account.
           </p>
@@ -89,16 +89,16 @@ export default async function OauthAuthorizePage({
             </a>
             .
           </p>
-          <form method="POST" action="/oauth/authorize/decision" className="mt-6 flex gap-3">
+          <form method="POST" action="/oauth/authorize/decision" className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:gap-3">
             <input type="hidden" name="consent" value={consent} />
-            <Button type="submit" name="decision" value="deny" variant="ghost">
+            <Button type="submit" name="decision" value="deny" variant="ghost" className="w-full sm:w-auto">
               Deny
             </Button>
-            <Button type="submit" name="decision" value="approve" variant="primary">
+            <Button type="submit" name="decision" value="approve" variant="primary" className="w-full sm:w-auto">
               Approve
             </Button>
           </form>
-          <p className="mt-4 text-xs text-poe-muted">Authorization server: {issuerFromAppUrl(env.appUrl())}</p>
+          <p className="mt-4 break-all text-xs text-poe-muted">Authorization server: {issuerFromAppUrl(env.appUrl())}</p>
         </Card>
       </div>
     </main>

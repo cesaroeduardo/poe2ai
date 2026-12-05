@@ -10,7 +10,17 @@ const AFTER_USER_PAUSE = 2800;
 const AFTER_AI_PAUSE = 5000;
 const START_DELAY = 500;
 
-const BAR_HEIGHTS = [18, 30, 42, 48, 36, 44, 26, 34, 20];
+const WAVEFORM_BARS = [
+  { maxH: 20, delay: -0.72 },
+  { maxH: 34, delay: -0.58 },
+  { maxH: 46, delay: -0.44 },
+  { maxH: 38, delay: -0.30 },
+  { maxH: 48, delay: -0.16 },
+  { maxH: 36, delay: -0.30 },
+  { maxH: 44, delay: -0.44 },
+  { maxH: 30, delay: -0.58 },
+  { maxH: 18, delay: -0.72 },
+];
 
 const PHASES: { convoIdx: number; speaker: "user" | "ai" }[] = [
   { convoIdx: 0, speaker: "user" },
@@ -30,26 +40,22 @@ interface LiveDemoSectionProps {
   aiMessage2: string;
 }
 
-function VoiceBars({ typing, variant }: { typing: boolean; variant: "user" | "ai" }) {
-  const color = variant === "user" ? "#ff5a2e" : "#ffb066";
-
+function WaveformLoader({ active }: { active: boolean }) {
   return (
-    <div className="flex items-end justify-center gap-[3px] h-14" aria-hidden="true">
-      {BAR_HEIGHTS.map((maxH, i) => (
-        <div
-          key={i}
+    <div
+      className="amicro-waveform flex h-12 items-center justify-center gap-1.5"
+      data-active={active ? "true" : "false"}
+      aria-hidden="true"
+    >
+      {WAVEFORM_BARS.map((bar, idx) => (
+        <span
+          key={idx}
+          className="amicro-waveform-bar block w-[3.5px] rounded-full bg-white"
           style={{
-            width: 5,
-            height: maxH,
-            backgroundColor: color,
-            borderRadius: 3,
-            transformOrigin: "bottom",
-            animation: typing
-              ? `voice-bar ${0.48 + (i % 5) * 0.11}s ease-in-out ${i * 0.055}s infinite`
-              : "none",
-            transform: typing ? undefined : "scaleY(0.12)",
-            opacity: typing ? 0.88 : 0.18,
-            transition: "transform 0.4s ease, opacity 0.4s ease",
+            height: bar.maxH,
+            animationDelay: `${bar.delay}s`,
+            transform: active ? undefined : "scaleY(0.18)",
+            opacity: active ? undefined : 0.22,
           }}
         />
       ))}
@@ -149,31 +155,25 @@ export function LiveDemoSection({
               />
             )}
             <span className={`text-sm font-semibold ${accentColor}`}>{label}</span>
-            {typing && (
-              <span className="ml-auto flex gap-1" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className="block h-1.5 w-1.5 rounded-full"
-                    style={{
-                      backgroundColor: isUser ? "#ff5a2e" : "#ffb066",
-                      opacity: 0.65,
-                      animation: `pulse 1s ease-in-out ${i * 0.18}s infinite`,
-                    }}
-                  />
-                ))}
-              </span>
-            )}
           </div>
 
-          {/* Voice bars */}
+          {/* Waveform loader */}
           <div className="py-6">
-            <VoiceBars typing={typing} variant={speaker} />
+            <WaveformLoader active={typing} />
           </div>
 
           {/* Subtitle */}
-          <div className="flex-1 min-h-[5.5rem]">
-            <p className={`text-sm leading-6 ${isUser ? "text-poe-text" : "text-poe-muted"}`}>
+          <div className="grid flex-1">
+            {[userMessage, aiMessage, userMessage2, aiMessage2].map((msg, idx) => (
+              <p
+                key={idx}
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 select-none text-center text-sm leading-6"
+              >
+                {msg}
+              </p>
+            ))}
+            <p className={`col-start-1 row-start-1 text-center text-sm leading-6 ${isUser ? "text-poe-text" : "text-poe-muted"}`}>
               {text}
               {typing && (
                 <span
@@ -192,7 +192,7 @@ export function LiveDemoSection({
                 className="block h-[3px] rounded-full transition-all duration-500"
                 style={{
                   width: convoIdx === i ? 20 : 6,
-                  backgroundColor: convoIdx === i ? "#ff5a2e" : "#3a2118",
+                  backgroundColor: convoIdx === i ? "#ffffff" : "#2a2a32",
                 }}
               />
             ))}
