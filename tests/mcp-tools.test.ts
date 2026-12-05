@@ -93,6 +93,31 @@ describe("mcp tools", () => {
     expect(MCP_SERVER_INSTRUCTIONS).toContain("POESESSID");
   });
 
+  it("advertises server metadata and icons on initialize", async () => {
+    const response = await post(
+      {
+        jsonrpc: "2.0",
+        id: 0,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "test-client", version: "1.0.0" }
+        }
+      },
+      runtime()
+    );
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.result.serverInfo.name).toBe("luminarch");
+    expect(body.result.serverInfo.title).toBe("Luminarch");
+    expect(body.result.serverInfo.websiteUrl).toBe(issuer);
+    expect(body.result.serverInfo.icons).toEqual([
+      { src: `${issuer}/icon.png`, mimeType: "image/png", sizes: ["512x512"] },
+      { src: `${issuer}/images/favicon.png`, mimeType: "image/png", sizes: ["141x141"] }
+    ]);
+  });
+
   it("marks tools read-only and does not accept a caller user id", async () => {
     const response = await post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, runtime());
     expect(response.status).toBe(200);

@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { REQUIRED_TOOL_SCOPE } from "@/lib/mcp/constants";
+import { APP_VERSION, REQUIRED_TOOL_SCOPE } from "@/lib/mcp/constants";
 import { MCP_SERVER_INSTRUCTIONS } from "@/lib/mcp/instructions";
 import { wwwAuthenticate } from "@/lib/mcp/oauth/metadata";
 import type { AccountIdentity } from "@/lib/identity";
@@ -100,7 +100,25 @@ export function createLuminarchMcpServer(options: {
   const companion = options.companion ?? getCompanionStore();
   const appUrl = options.appUrl.replace(/\/+$/, "");
   const server = new McpServer(
-    { name: "luminarch", version: "0.1.0" },
+    {
+      name: "luminarch",
+      title: "Luminarch",
+      version: APP_VERSION,
+      description: "Path of Exile 2 build, gear, crafting, economy & live companion assistant.",
+      websiteUrl: appUrl,
+      icons: [
+        {
+          src: `${appUrl}/icon.png`,
+          mimeType: "image/png",
+          sizes: ["512x512"]
+        },
+        {
+          src: `${appUrl}/images/favicon.png`,
+          mimeType: "image/png",
+          sizes: ["141x141"]
+        }
+      ]
+    },
     { instructions: MCP_SERVER_INSTRUCTIONS }
   );
 

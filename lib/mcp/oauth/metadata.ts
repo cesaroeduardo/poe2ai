@@ -30,6 +30,8 @@ export function protectedResourceMetadata(appUrl: string) {
   const issuer = issuerFromAppUrl(appUrl);
   return {
     resource: mcpResourceUrl(issuer),
+    resource_name: "Luminarch",
+    logo_uri: `${issuer}/icon.png`,
     authorization_servers: [issuer],
     scopes_supported: [...OAUTH_SCOPES],
     bearer_methods_supported: ["header"],

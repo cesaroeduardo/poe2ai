@@ -314,9 +314,16 @@ export class OverlayManager {
 
     const width = 415;
     const height = 470;
-    const display = screen.getPrimaryDisplay().workArea;
-    const x = display.x + display.width - width - 18;
-    const y = display.y + 78;
+    const cursor = screen.getCursorScreenPoint();
+    const display = screen.getDisplayNearestPoint(cursor).workArea;
+    const x = Math.max(
+      display.x + 12,
+      Math.round(display.x + (display.width - width) / 2)
+    );
+    const y = Math.max(
+      display.y + 12,
+      Math.round(display.y + (display.height - height) / 2)
+    );
 
     if (!this.itemTipWin || this.itemTipWin.isDestroyed()) {
       const win = this.createTransparentWindow({

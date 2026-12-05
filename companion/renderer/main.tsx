@@ -30,7 +30,7 @@ function installBrowserPreviewShim() {
   };
 
   let snapshot: CompanionSnapshot = {
-    appVersion: "0.1.12-preview",
+    appVersion: "0.1.13-preview",
     logStatus: {
       file: settings.clientLogPath,
       ok: true,

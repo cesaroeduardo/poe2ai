@@ -20,9 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     icons: {
-      icon: "/images/favicon.png",
-      shortcut: "/images/favicon.png",
-      apple: "/images/favicon.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/images/favicon.png", type: "image/png", sizes: "141x141" },
+        { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-touch-icon.png", sizes: "512x512", type: "image/png" }],
     },
     openGraph: {
       title,

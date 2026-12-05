@@ -1776,7 +1776,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 410px;
+  max-height: 500px;
   overflow-y: auto;
   padding-right: 3px;
 }
@@ -2186,7 +2186,8 @@ body {
 }
 
 .craft-pool-row.rolled {
-  border-left: 3px solid #4ade80;
+  background: rgba(48, 209, 88, 0.15);
+  color: var(--positive);
 }
 
 .craft-pool-name {
@@ -3761,7 +3762,8 @@ input[type="range"] {
   border-radius: 10px !important;
   background: rgba(255, 255, 255, 0.045) !important;
   box-shadow: none !important;
-  padding: 7px 4px;
+  height: 44px;
+  padding: 6px;
   transition: background 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
 }
 
@@ -3890,7 +3892,77 @@ input[type="range"] {
 
 .craft-pool-row.rolled {
   border-left: none !important;
-  box-shadow: inset 3px 0 0 var(--positive) !important;
+  box-shadow: none !important;
+  background: rgba(48, 209, 88, 0.15) !important;
+  color: var(--positive);
+}
+
+.craft-pool-row.rolled:hover {
+  background: rgba(48, 209, 88, 0.22) !important;
+}
+
+.craft-pool-row.rolled.target {
+  background: rgba(48, 209, 88, 0.22) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(48, 209, 88, 0.55) !important;
+  color: var(--positive);
+}
+
+.craft-pool-row.rolled .craft-pool-name {
+  color: var(--positive);
+}
+
+.craft-pool-row.rolled .muted {
+  color: rgba(48, 209, 88, 0.78);
+}
+
+.craft-pool-row.rolled .craft-side-pill {
+  background: rgba(48, 209, 88, 0.18) !important;
+  color: var(--positive) !important;
+}
+
+.craft-mat-tooltip {
+  position: fixed;
+  z-index: 140;
+  width: 248px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #202024;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  color: #d4d4d8;
+  pointer-events: none;
+}
+
+.craft-mat-tooltip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.craft-mat-tooltip-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.craft-mat-tooltip-cost {
+  font-size: 11px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.craft-mat-tooltip-desc {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.craft-mat-tooltip-blocked {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--warning);
 }
 
 /* TUFFUI Search Field & Inline Number Inputs for Craft */

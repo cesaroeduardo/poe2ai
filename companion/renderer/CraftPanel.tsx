@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   applyCraftStep,
   calculateCraftOdds,
@@ -309,7 +310,10 @@ export function CraftPanel({
   const [initialItem, setInitialItem] = useState<CraftItemState>(() => makeInitialItem("boots", 82));
   const [history, setHistory] = useState<CraftItemState[]>([]);
   const [selectedAction, setSelectedAction] = useState<CraftAction | null>(null);
-  const [hoveredMat, setHoveredMat] = useState<MaterialDef | null>(null);
+  const [hoveredTile, setHoveredTile] = useState<{
+    mat: MaterialDef;
+    rect: { left: number; top: number; bottom: number; width: number };
+  } | null>(null);
   const [omen, setOmen] = useState<CraftOmen>("none");
   const [keepOmen, setKeepOmen] = useState(false);
   const [repeatCount, setRepeatCount] = useState(1);
@@ -541,7 +545,53 @@ export function CraftPanel({
   const freeSuffixes = Math.max(0, maxPerSide - suffixes.length);
   const rolledModIds = new Set(item.mods.map((m) => m.modId));
   const selectedMatDef = MATERIALS.find((m) => m.id === selectedAction) ?? null;
-  const activeInspectMat = hoveredMat ?? selectedMatDef;
+
+  function renderMaterialTile(mat: MaterialDef, extraClass = "") {
+    const blocked = getBlockedReason(mat.id, item);
+    const isSel = selectedAction === mat.id;
+    const showTip = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      setHoveredTile({
+        mat,
+        rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width }
+      });
+    };
+    return (
+      <button
+        key={mat.id}
+        type="button"
+        aria-label={mat.label}
+        draggable={!blocked}
+        onDragStart={(e) => {
+          if (blocked) {
+            e.preventDefault();
+            return;
+          }
+          setHoveredTile(null);
+          e.dataTransfer.setData("text/luminarch-craft-action", mat.id);
+          e.dataTransfer.effectAllowed = "copy";
+          setSelectedAction(mat.id);
+        }}
+        className={`craft-mat-tile ${extraClass} ${isSel ? "active" : ""} ${blocked ? "dim" : ""}`}
+        onMouseEnter={(e) => showTip(e.currentTarget)}
+        onMouseLeave={() => setHoveredTile(null)}
+        onFocus={(e) => showTip(e.currentTarget)}
+        onBlur={() => setHoveredTile(null)}
+        onClick={() => {
+          if (blocked) {
+            setLogMsg(`Bloqueado: ${blocked}.`);
+            playUiSound("error");
+            return;
+          }
+          setSelectedAction((prev) => (prev === mat.id ? null : mat.id));
+          playUiSound("click");
+        }}
+        onDoubleClick={() => doStep(mat.id, 1)}
+      >
+        <CurrencyIcon currency={mat.iconKey} size={26} />
+      </button>
+    );
+  }
 
   const rarityClass =
     item.rarity === "Rare" ? "r-rare" : item.rarity === "Magic" ? "r-magic" : "r-normal";
@@ -600,7 +650,7 @@ export function CraftPanel({
           )}
         </div>
 
-        <div className="craft-mats-scroll">
+        <div className="craft-mats-scroll" onScroll={() => hoveredTile && setHoveredTile(null)}>
           {/* Orbs */}
           {filteredOrbs.length > 0 && (
             <div className="craft-sec">
@@ -619,43 +669,7 @@ export function CraftPanel({
               </button>
               {!collapsed.orbs && (
                 <div className="craft-mat-grid">
-                  {filteredOrbs.map((mat) => {
-                    const blocked = getBlockedReason(mat.id, item);
-                    const isSel = selectedAction === mat.id;
-                    return (
-                      <button
-                        key={mat.id}
-                        type="button"
-                        draggable={!blocked}
-                        onDragStart={(e) => {
-                          if (blocked) {
-                            e.preventDefault();
-                            return;
-                          }
-                          e.dataTransfer.setData("text/luminarch-craft-action", mat.id);
-                          e.dataTransfer.effectAllowed = "copy";
-                          setSelectedAction(mat.id);
-                        }}
-                        className={`craft-mat-tile ${isSel ? "active" : ""} ${blocked ? "dim" : ""}`}
-                        title={`${mat.label} (~${CRAFT_ACTION_COST_EX[mat.id]} ex)${blocked ? ` · ${blocked}` : " · Arraste para o item ou clique"}`}
-                        onMouseEnter={() => setHoveredMat(mat)}
-                        onMouseLeave={() => setHoveredMat(null)}
-                        onClick={() => {
-                          if (blocked) {
-                            setLogMsg(`Bloqueado: ${blocked}.`);
-                            playUiSound("error");
-                            return;
-                          }
-                          setSelectedAction((prev) => (prev === mat.id ? null : mat.id));
-                          playUiSound("click");
-                        }}
-                        onDoubleClick={() => doStep(mat.id, 1)}
-                      >
-                        <CurrencyIcon currency={mat.iconKey} size={24} />
-                        <span className="craft-mat-name">{mat.short}</span>
-                      </button>
-                    );
-                  })}
+                  {filteredOrbs.map((mat) => renderMaterialTile(mat))}
                 </div>
               )}
             </div>
@@ -679,43 +693,7 @@ export function CraftPanel({
               </button>
               {!collapsed.abyss && (
                 <div className="craft-mat-grid">
-                  {filteredAbyss.map((mat) => {
-                    const blocked = getBlockedReason(mat.id, item);
-                    const isSel = selectedAction === mat.id;
-                    return (
-                      <button
-                        key={mat.id}
-                        type="button"
-                        draggable={!blocked}
-                        onDragStart={(e) => {
-                          if (blocked) {
-                            e.preventDefault();
-                            return;
-                          }
-                          e.dataTransfer.setData("text/luminarch-craft-action", mat.id);
-                          e.dataTransfer.effectAllowed = "copy";
-                          setSelectedAction(mat.id);
-                        }}
-                        className={`craft-mat-tile craft-abyss-tile ${isSel ? "active" : ""} ${blocked ? "dim" : ""}`}
-                        title={`${mat.label} (~${CRAFT_ACTION_COST_EX[mat.id]} ex)${blocked ? ` · ${blocked}` : " · Arraste para o item ou clique"}`}
-                        onMouseEnter={() => setHoveredMat(mat)}
-                        onMouseLeave={() => setHoveredMat(null)}
-                        onClick={() => {
-                          if (blocked) {
-                            setLogMsg(`Bloqueado: ${blocked}.`);
-                            playUiSound("error");
-                            return;
-                          }
-                          setSelectedAction((prev) => (prev === mat.id ? null : mat.id));
-                          playUiSound("click");
-                        }}
-                        onDoubleClick={() => doStep(mat.id, 1)}
-                      >
-                        <CurrencyIcon currency={mat.iconKey} size={24} />
-                        <span className="craft-mat-name">{mat.short}</span>
-                      </button>
-                    );
-                  })}
+                  {filteredAbyss.map((mat) => renderMaterialTile(mat, "craft-abyss-tile"))}
                 </div>
               )}
             </div>
@@ -739,43 +717,7 @@ export function CraftPanel({
               </button>
               {!collapsed.essences && (
                 <div className="craft-mat-grid">
-                  {filteredEssences.map((mat) => {
-                    const blocked = getBlockedReason(mat.id, item);
-                    const isSel = selectedAction === mat.id;
-                    return (
-                      <button
-                        key={mat.id}
-                        type="button"
-                        draggable={!blocked}
-                        onDragStart={(e) => {
-                          if (blocked) {
-                            e.preventDefault();
-                            return;
-                          }
-                          e.dataTransfer.setData("text/luminarch-craft-action", mat.id);
-                          e.dataTransfer.effectAllowed = "copy";
-                          setSelectedAction(mat.id);
-                        }}
-                        className={`craft-mat-tile ${isSel ? "active" : ""} ${blocked ? "dim" : ""}`}
-                        title={`${mat.label} (~${CRAFT_ACTION_COST_EX[mat.id]} ex)${blocked ? ` · ${blocked}` : " · Arraste para o item ou clique"}`}
-                        onMouseEnter={() => setHoveredMat(mat)}
-                        onMouseLeave={() => setHoveredMat(null)}
-                        onClick={() => {
-                          if (blocked) {
-                            setLogMsg(`Bloqueado: ${blocked}.`);
-                            playUiSound("error");
-                            return;
-                          }
-                          setSelectedAction((prev) => (prev === mat.id ? null : mat.id));
-                          playUiSound("click");
-                        }}
-                        onDoubleClick={() => doStep(mat.id, 1)}
-                      >
-                        <CurrencyIcon currency={mat.iconKey} size={24} />
-                        <span className="craft-mat-name">{mat.short}</span>
-                      </button>
-                    );
-                  })}
+                  {filteredEssences.map((mat) => renderMaterialTile(mat))}
                 </div>
               )}
             </div>
@@ -830,30 +772,6 @@ export function CraftPanel({
                   })}
                 </div>
               )}
-            </div>
-          )}
-        </div>
-
-        {/* Material Tooltip Box */}
-        <div className="craft-mat-tip">
-          {activeInspectMat ? (
-            <>
-              <div className="row space-between">
-                <strong style={{ fontSize: 12 }}>{activeInspectMat.label}</strong>
-                <span className="mono muted" style={{ fontSize: 11 }}>
-                  <CurrencyAmount amount={CRAFT_ACTION_COST_EX[activeInspectMat.id]} currency="exalted" size={12} />
-                </span>
-              </div>
-              <div className="muted" style={{ fontSize: 11, marginTop: 3, lineHeight: 1.35 }}>
-                {activeInspectMat.desc}
-              </div>
-              <div className="muted" style={{ fontSize: 10.5, marginTop: 4, opacity: 0.75 }}>
-                Clique no item ao lado para aplicar · Duplo clique aplica direto
-              </div>
-            </>
-          ) : (
-            <div className="muted" style={{ fontSize: 11.5 }}>
-              Passe o mouse ou clique em um material para ver detalhes e aplicar no item.
             </div>
           )}
         </div>
@@ -1250,6 +1168,43 @@ export function CraftPanel({
         )}
         </TuffPanel>
       </TuffShell>
+
+      {hoveredTile &&
+        typeof document !== "undefined" &&
+        createPortal(
+          (() => {
+            const { mat, rect } = hoveredTile;
+            const blocked = getBlockedReason(mat.id, item);
+            const tipWidth = 248;
+            const placeAbove = rect.top > 120;
+            const left = Math.min(
+              Math.max(12, rect.left + rect.width / 2 - tipWidth / 2),
+              window.innerWidth - tipWidth - 12
+            );
+            const top = placeAbove ? rect.top - 8 : rect.bottom + 8;
+            return (
+              <div
+                className="craft-mat-tooltip"
+                role="tooltip"
+                style={{
+                  left,
+                  top,
+                  transform: placeAbove ? "translateY(-100%)" : "translateY(0)"
+                }}
+              >
+                <div className="craft-mat-tooltip-head">
+                  <span className="craft-mat-tooltip-title">{mat.label}</span>
+                  <span className="craft-mat-tooltip-cost mono">
+                    <CurrencyAmount amount={CRAFT_ACTION_COST_EX[mat.id]} currency="exalted" size={12} />
+                  </span>
+                </div>
+                <div className="craft-mat-tooltip-desc">{mat.desc}</div>
+                {blocked && <div className="craft-mat-tooltip-blocked">{blocked}</div>}
+              </div>
+            );
+          })(),
+          document.body
+        )}
     </div>
   );
 }
