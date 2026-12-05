@@ -35,6 +35,7 @@ export function App() {
   const [showPobModal, setShowPobModal] = useState(false);
   const [pobInput, setPobInput] = useState("");
   const [pobBusy, setPobBusy] = useState(false);
+  const [craftAutoLoad, setCraftAutoLoad] = useState(0);
   const [busy, setBusy] = useState(false);
 
   const [editingCharId, setEditingCharId] = useState<string | undefined>(undefined);
@@ -49,6 +50,11 @@ export function App() {
     void window.luminarch.getSnapshot().then(setSnapshot);
     const unsub = window.luminarch.onSnapshot(setSnapshot);
     const unsubNav = window.luminarch.onNavigate((tab) => {
+      if (tab === "craft-load") {
+        setActiveTab("craft");
+        setCraftAutoLoad((n) => n + 1);
+        return;
+      }
       if (tab === "pob2" || tab === "main" || tab === "session" || tab === "economy" || tab === "regex" || tab === "craft") {
         setActiveTab(tab);
       }
@@ -443,19 +449,17 @@ export function App() {
         <RegexGeneratorPanel defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />
       )}
 
-      {activeTab === "craft" && <CraftPanel lastItem={lastItem} />}
+      {activeTab === "craft" && <CraftPanel lastItem={lastItem} autoLoadSignal={craftAutoLoad} />}
 
       {activeTab === "pob2" && (
         <PobComparatorPanel
           lastItem={lastItem}
           equippedGear={equippedGear}
           importedBuild={importedBuild}
-          hasActiveCharacter={Boolean(activeCharacter)}
           onOpenImportModal={() => {
             setPobInput("");
             setShowPobModal(true);
           }}
-          onNotify={(text, type) => setNotice({ text, type })}
         />
       )}
 

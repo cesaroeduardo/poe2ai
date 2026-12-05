@@ -26,6 +26,15 @@ export const COMPANION_SLOTS = [
 
 export type CompanionSlot = (typeof COMPANION_SLOTS)[number];
 
+export type OverlayHudAnchor =
+  | "top-left"
+  | "top-center"
+  | "top-right"
+  | "bottom-left"
+  | "bottom-center"
+  | "bottom-right"
+  | "custom";
+
 export type CompanionSettings = {
   apiBaseUrl: string;
   gggPublicClientId: string;
@@ -41,7 +50,9 @@ export type CompanionSettings = {
   overlayItemTip: boolean;
   overlayCapsLockShortcut: boolean;
   overlayOpacity: number;
+  overlayScale: number;
   overlayLocked: boolean;
+  overlayHudAnchor: OverlayHudAnchor;
   overlayHudPos: { x: number; y: number } | null;
 };
 

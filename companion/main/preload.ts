@@ -14,6 +14,7 @@ export interface LuminarchBridge {
   onSnapshot(listener: (snapshot: CompanionSnapshot) => void): () => void;
   onNavigate(listener: (tab: string) => void): () => void;
   openPobComparator(): Promise<void>;
+  openCraftWithItem(): Promise<void>;
   detectClientLog(): Promise<{ found: string | null; candidates: string[] }>;
   pickClientLog(): Promise<{ selected: string | null }>;
   authWithPassword(
@@ -70,6 +71,7 @@ const api: LuminarchBridge = {
     return () => ipcRenderer.removeListener("companion:navigate", handler);
   },
   openPobComparator: () => ipcRenderer.invoke("companion:open-pob-comparator"),
+  openCraftWithItem: () => ipcRenderer.invoke("companion:open-craft-with-item"),
   detectClientLog: () => ipcRenderer.invoke("companion:detect-log"),
   pickClientLog: () => ipcRenderer.invoke("companion:pick-log"),
   authWithPassword: (input) => ipcRenderer.invoke("companion:auth-password", input),

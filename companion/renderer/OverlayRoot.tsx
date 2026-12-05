@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import campaignBonusesData from "../vendor/guia/campaign-bonuses.json";
+import campaignGuideData from "../vendor/guia/guide.json";
 import { compareItemForUpgrade, SLOT_LABELS_PT } from "../shared/pob2-compare";
 import { POE2_REGEX_PRESETS } from "../shared/poe2-tools";
 import { COMPANION_SLOTS, type CompanionSlot, type CompanionSnapshot, type PriceCheckResponse } from "../shared/types";
@@ -16,51 +18,135 @@ function formatClockSec(sec: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
+type CampaignStep = {
+  id: string;
+  area: string;
+  kind?: string;
+  title: string;
+  notes?: string[];
+  rewards?: Array<{ quest?: string; items?: string; from?: string }>;
+};
+
+type CampaignBonus = {
+  act: number;
+  cat: string;
+  title: string;
+  where: string;
+  area: string;
+  how: string;
+};
+
+const GUIDE_BY_AREA = new Map<string, CampaignStep[]>();
+for (const act of (campaignGuideData as { acts?: Array<{ steps?: CampaignStep[] }> }).acts ?? []) {
+  for (const step of act.steps ?? []) {
+    if (!step.area) continue;
+    const list = GUIDE_BY_AREA.get(step.area) ?? [];
+    list.push(step);
+    GUIDE_BY_AREA.set(step.area, list);
+  }
+}
+
+const BONUS_BY_AREA = new Map<string, CampaignBonus[]>();
+for (const b of (campaignBonusesData as { bonuses?: CampaignBonus[] }).bonuses ?? []) {
+  if (!b.area) continue;
+  const list = BONUS_BY_AREA.get(b.area) ?? [];
+  list.push(b);
+  BONUS_BY_AREA.set(b.area, list);
+}
+
 function HudOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
   const { sessionStats, lastArea, settings } = snapshot;
   const unlocked = !settings.overlayLocked;
   const zoneSec = sessionStats.currentZoneSec ?? 0;
   const areaLabel = lastArea?.namePt || lastArea?.nameEn || sessionStats.currentAreaName || "Aguardando área...";
+  const scale = settings.overlayScale ?? 1;
+
+  const areaSteps = lastArea?.areaId ? GUIDE_BY_AREA.get(lastArea.areaId) ?? [] : [];
+  const areaBonuses = lastArea?.areaId ? BONUS_BY_AREA.get(lastArea.areaId) ?? [] : [];
+  const primaryStep = areaSteps[0] ?? null;
+  const isCampaignMode = Boolean(lastArea?.act != null && (primaryStep || areaBonuses.length > 0));
+
+  const rewardLabels: string[] = [];
+  for (const b of areaBonuses) {
+    if (!rewardLabels.includes(b.title)) rewardLabels.push(b.title);
+  }
+  for (const r of primaryStep?.rewards ?? []) {
+    if (r.items && !rewardLabels.includes(r.items)) rewardLabels.push(r.items);
+  }
 
   return (
     <div
-      className={`ov-hud ${unlocked ? "unlocked" : ""}`}
-      style={{ opacity: settings.overlayOpacity ?? 0.92 }}
+      className={`ov-hud-card ${unlocked ? "unlocked" : ""}`}
+      style={{
+        opacity: settings.overlayOpacity ?? 0.92,
+        transform: scale !== 1 ? `scale(${scale})` : undefined,
+        transformOrigin: "top left",
+        width: scale !== 1 ? `${Math.round(100 / scale)}%` : undefined
+      }}
     >
-      <div className="ov-hud-left">
-        <span className="ov-hud-dot" />
-        <div className="ov-hud-area">
-          <div className="ov-hud-area-name">{areaLabel}</div>
-          <div className="ov-hud-sub">
-            {lastArea?.act ? `Ato ${lastArea.act}` : "Endgame / Hideout"}
+      {/* Top Drag Bar (always draggable even with click-through enabled!) */}
+      <div className="ov-hud-dragbar" title="Arraste aqui para mover o overlay">
+        <div className="ov-hud-drag-left">
+          <span className="ov-hud-grip" aria-hidden="true">
+            ⋮⋮
+          </span>
+          <span className="ov-hud-dot" />
+          <span className="ov-hud-area-name">{areaLabel}</span>
+          <span className="ov-hud-pill">
+            {lastArea?.act ? `Ato ${lastArea.act}` : sessionStats.inMap ? "Mapa" : "Hideout"}
             {lastArea?.areaLevel ? ` · Nv ${lastArea.areaLevel}` : ""}
-            {unlocked ? " · Arraste (Alt+Shift+L trava)" : ""}
-          </div>
+          </span>
         </div>
+        <span className="ov-hud-clock mono">{formatClockSec(zoneSec)}</span>
       </div>
 
-      <div className="ov-hud-metrics">
-        <div className="ov-hud-stat">
-          <span className="ov-hud-stat-lbl">{sessionStats.inMap ? "Mapa" : "Zona"}</span>
-          <span className="ov-hud-stat-val mono gold">{formatClockSec(zoneSec)}</span>
+      {/* Body: Campaign Objective + Permanent Rewards OR Endgame Map Stats */}
+      {isCampaignMode ? (
+        <div className="ov-hud-campaign">
+          {primaryStep && (
+            <div className="ov-hud-step">
+              <span className="ov-hud-step-title">{primaryStep.title}</span>
+              {primaryStep.notes?.[0] && (
+                <div className="ov-hud-step-note">{primaryStep.notes[0]}</div>
+              )}
+            </div>
+          )}
+          {rewardLabels.length > 0 && (
+            <div className="ov-hud-rewards">
+              {rewardLabels.slice(0, 2).map((rw) => (
+                <span key={rw} className="ov-hud-reward-badge">
+                  ★ {rw}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="ov-hud-stat">
-          <span className="ov-hud-stat-lbl">Mapas</span>
-          <span className="ov-hud-stat-val mono">{sessionStats.mapsCompleted}</span>
+      ) : (
+        <div className="ov-hud-endgame">
+          <div className="ov-hud-stat">
+            <span className="ov-hud-stat-lbl">Mapas</span>
+            <span className="ov-hud-stat-val mono">{sessionStats.mapsCompleted}</span>
+          </div>
+          <div className="ov-hud-stat">
+            <span className="ov-hud-stat-lbl">Média</span>
+            <span className="ov-hud-stat-val mono">
+              {sessionStats.avgMapSec != null ? formatClockSec(sessionStats.avgMapSec) : "--:--"}
+            </span>
+          </div>
+          <div className="ov-hud-stat">
+            <span className="ov-hud-stat-lbl">Mapas/h</span>
+            <span className="ov-hud-stat-val mono">
+              {sessionStats.mapsPerHour != null ? sessionStats.mapsPerHour.toFixed(1) : "—"}
+            </span>
+          </div>
+          <div className="ov-hud-stat">
+            <span className="ov-hud-stat-lbl">Mortes</span>
+            <span className={`ov-hud-stat-val mono ${sessionStats.totalDeaths > 0 ? "err" : ""}`}>
+              {sessionStats.totalDeaths}
+            </span>
+          </div>
         </div>
-        <div className="ov-hud-stat">
-          <span className="ov-hud-stat-lbl">Média</span>
-          <span className="ov-hud-stat-val mono">
-            {sessionStats.avgMapSec != null ? formatClockSec(sessionStats.avgMapSec) : "--:--"}
-          </span>
-        </div>
-        <div className="ov-hud-stat">
-          <span className="ov-hud-stat-lbl">Mortes</span>
-          <span className={`ov-hud-stat-val mono ${sessionStats.totalDeaths > 0 ? "err" : ""}`}>
-            {sessionStats.totalDeaths}
-          </span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -214,6 +300,16 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
     setRegisterMsg(null);
     setSlotChoice("");
   }, [lastItem?.capturedAt]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        void window.luminarch.hideOverlay("item-tip");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const effectiveSlot: CompanionSlot | null =
     (slotChoice ? (slotChoice as CompanionSlot) : null) ?? comparison?.detectedSlot ?? null;
@@ -505,14 +601,23 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
             </div>
           )}
 
-          <div className="row" style={{ gap: 6 }}>
+          <div className="row" style={{ gap: 5 }}>
             <button
               type="button"
               className="btn primary"
-              style={{ flex: 1, padding: "5px 8px", fontSize: 11 }}
+              style={{ flex: 1, padding: "5px 7px", fontSize: 11 }}
               onClick={() => void window.luminarch.openPobComparator()}
             >
-              Ver upgrade no PoB2
+              Ver upgrade
+            </button>
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: "5px 8px", fontSize: 11 }}
+              title="Abrir item no Simulador de Craft"
+              onClick={() => void window.luminarch.openCraftWithItem()}
+            >
+              Craft
             </button>
             <button
               type="button"
@@ -521,13 +626,13 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
               disabled={pcLoading}
               onClick={() => void runQuickPriceCheck()}
             >
-              {pcLoading ? "Consultando..." : "Price Check"}
+              {pcLoading ? "..." : "Price Check"}
             </button>
             {pcResult?.tradeUrl && (
               <button
                 type="button"
                 className="btn"
-                style={{ padding: "5px 8px", fontSize: 11 }}
+                style={{ padding: "5px 7px", fontSize: 11 }}
                 onClick={() => void window.luminarch.openExternalUrl(pcResult.tradeUrl!)}
               >
                 Trade

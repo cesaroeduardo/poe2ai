@@ -31,6 +31,7 @@ export type RolledCraftMod = {
   value: number;
   text: string;
   labelPt: string;
+  origin?: "normal" | "essence" | "desecrated";
 };
 
 export type CraftItemState = {
@@ -59,9 +60,24 @@ export type CraftAction =
   | "essence_lightning"
   | "essence_phys"
   | "essence_speed"
+  | "abyss_jawbone"
+  | "abyss_rib"
+  | "abyss_collarbone"
+  | "abyss_ancient_jawbone"
+  | "abyss_ancient_rib"
+  | "abyss_ancient_collarbone"
   | "scour";
 
-export type CraftOmen = "none" | "whittling" | "dextral_exalt" | "sinistral_exalt";
+export type CraftOmen =
+  | "none"
+  | "whittling"
+  | "dextral_exalt"
+  | "sinistral_exalt"
+  | "dextral_annul"
+  | "sinistral_annul"
+  | "dextral_necromancy"
+  | "sinistral_necromancy"
+  | "light";
 
 export const CRAFT_ACTION_COST_EX: Record<CraftAction, number> = {
   transmutation: 0.05,
@@ -77,6 +93,12 @@ export const CRAFT_ACTION_COST_EX: Record<CraftAction, number> = {
   essence_lightning: 1.5,
   essence_phys: 3,
   essence_speed: 4,
+  abyss_jawbone: 3,
+  abyss_rib: 3,
+  abyss_collarbone: 4,
+  abyss_ancient_jawbone: 25,
+  abyss_ancient_rib: 25,
+  abyss_ancient_collarbone: 30,
   scour: 0
 };
 
@@ -463,9 +485,25 @@ export function applyCraftStep(
 
   if (action === "annulment") {
     if (next.mods.length === 0) return { next: state, message: "O item não tem mods para remover." };
-    const idx = Math.floor(Math.random() * next.mods.length);
+    let candidateIndices = next.mods.map((_, i) => i);
+    if (omen === "light") {
+      const desecrated = candidateIndices.filter((i) => next.mods[i].origin === "desecrated");
+      if (desecrated.length === 0) {
+        return { next: state, message: "Omen of Light exige pelo menos 1 mod Desecrated (Abyss) no item." };
+      }
+      candidateIndices = desecrated;
+    } else if (omen === "dextral_annul") {
+      const sufs = candidateIndices.filter((i) => next.mods[i].affix === "suffix");
+      if (sufs.length === 0) return { next: state, message: "Nenhum sufixo disponível para Dextral Annulment." };
+      candidateIndices = sufs;
+    } else if (omen === "sinistral_annul") {
+      const pres = candidateIndices.filter((i) => next.mods[i].affix === "prefix");
+      if (pres.length === 0) return { next: state, message: "Nenhum prefixo disponível para Sinistral Annulment." };
+      candidateIndices = pres;
+    }
+    const idx = candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
     const [removed] = next.mods.splice(idx, 1);
-    next.steps.push(`Annulment: -${removed.text}`);
+    next.steps.push(`Annulment${omen !== "none" ? ` (${omen})` : ""}: -${removed.text}`);
     return { next, message: `Annulment removeu: ${removed.text}.` };
   }
 
@@ -498,11 +536,60 @@ export function applyCraftStep(
     next.rarity = state.rarity === "Normal" ? "Magic" : "Rare";
     if (!next.mods.some((m) => m.modId === def.id)) {
       const guaranteed = rollModFromDef(def, next.itemLevel);
-      if (guaranteed) next.mods.push(guaranteed);
+      if (guaranteed) next.mods.push({ ...guaranteed, origin: "essence" });
       next.steps.push(`Essence (${def.labelPt}) -> + ${guaranteed?.text ?? ""}`);
       return { next, message: `Essence garantiu: ${guaranteed?.text ?? def.labelPt}.` };
     }
     return { next: state, message: "O item já possui esse mod." };
+  }
+
+  if (action.startsWith("abyss_")) {
+    if (state.rarity !== "Rare") {
+      return { next: state, message: "Ossos do Abismo (Desecrate) exigem item Rare." };
+    }
+    const isAncient = action.includes("_ancient_");
+    if (action.includes("jawbone") && state.category !== "weapon") {
+      return { next: state, message: "Jawbone aplica apenas em Armas." };
+    }
+    if (action.includes("rib") && state.category !== "armour" && state.category !== "boots") {
+      return { next: state, message: "Rib aplica apenas em Armaduras / Elmos / Luvas / Botas." };
+    }
+    if (action.includes("collarbone") && state.category !== "jewellery") {
+      return { next: state, message: "Collarbone aplica apenas em Anéis / Amuletos / Cintos." };
+    }
+    if (next.mods.length >= 6) {
+      return { next: state, message: "Item já possui 6/6 mods. Libere um espaço antes de usar Desecrate." };
+    }
+
+    const forced =
+      omen === "dextral_necromancy" ? "suffix" : omen === "sinistral_necromancy" ? "prefix" : undefined;
+    let rolled = rollRandomMod(next, forced);
+    if (rolled && isAncient && rolled.tier > 2) {
+      // Ancient Bones bias strongly toward T1-T2 high-tier rolls
+      const def = POE2_CRAFT_MOD_POOL.find((m) => m.id === rolled!.modId);
+      if (def) {
+        const highTiers = def.tiers.filter((t) => t.minIlvl <= next.itemLevel && t.tier <= 2);
+        if (highTiers.length > 0) {
+          const picked = highTiers[Math.floor(Math.random() * highTiers.length)];
+          const val =
+            picked.minVal + Math.floor(Math.random() * Math.max(1, picked.maxVal - picked.minVal + 1));
+          rolled = {
+            ...rolled,
+            tier: picked.tier,
+            value: val,
+            text: def.template.replace("#", String(val))
+          };
+        }
+      }
+    }
+    if (!rolled) {
+      return { next: state, message: "Sem espaço disponível para esse afixo Desecrated." };
+    }
+    const desecrated: RolledCraftMod = { ...rolled, origin: "desecrated" };
+    next.mods.push(desecrated);
+    const label = isAncient ? "Ancient Abyss" : "Preserved Abyss";
+    next.steps.push(`${label}${forced ? ` (${omen})` : ""} -> + [Abyss] ${desecrated.text}`);
+    return { next, message: `${label} adicionou mod Desecrated: ${desecrated.text}.` };
   }
 
   return { next: state, message: "Ação desconhecida." };

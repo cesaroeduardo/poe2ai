@@ -648,6 +648,14 @@ function registerIpc() {
     }
   });
 
+  ipcMain.handle("companion:open-craft-with-item", () => {
+    overlayManager?.hide("item-tip");
+    showMainWindow();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("companion:navigate", "craft-load");
+    }
+  });
+
   ipcMain.handle("companion:check-updates", async () => {
     await updater.checkNow();
   });
@@ -855,7 +863,8 @@ app.whenReady().then(() => {
     preloadPath,
     rendererIndexPath,
     (pos) => {
-      db.updateSettings({ overlayHudPos: pos });
+      db.updateSettings({ overlayHudPos: pos, overlayHudAnchor: "custom" });
+      broadcastSnapshot();
     },
     () => {
       const cur = db.getSettings();

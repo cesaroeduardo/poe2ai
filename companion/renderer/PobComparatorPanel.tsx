@@ -1,58 +1,31 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { compareItemForUpgrade, SLOT_LABELS_PT } from "../shared/pob2-compare";
-import {
-  COMPANION_SLOTS,
-  type CompanionCopiedItem,
-  type CompanionEquippedGear,
-  type CompanionSlot,
-  type ImportedDotBuild
+import type {
+  CompanionCopiedItem,
+  CompanionEquippedGear,
+  CompanionSlot,
+  ImportedDotBuild
 } from "../shared/types";
-import { playUiSound } from "./ui-sounds";
 
 export function PobComparatorPanel({
   lastItem,
   equippedGear,
   importedBuild,
-  hasActiveCharacter,
-  onOpenImportModal,
-  onNotify
+  onOpenImportModal
 }: {
   lastItem: CompanionCopiedItem | null;
   equippedGear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
   importedBuild: ImportedDotBuild | null;
-  hasActiveCharacter: boolean;
   onOpenImportModal: () => void;
-  onNotify: (text: string, type: "info" | "err") => void;
 }) {
-  const [slotOverride, setSlotOverride] = useState<CompanionSlot | "">("");
-
   const comparison = useMemo(() => {
     if (!lastItem) return null;
-    return compareItemForUpgrade(
-      lastItem,
-      equippedGear,
-      importedBuild,
-      slotOverride ? (slotOverride as CompanionSlot) : null
-    );
-  }, [lastItem, equippedGear, importedBuild, slotOverride]);
+    return compareItemForUpgrade(lastItem, equippedGear, importedBuild);
+  }, [lastItem, equippedGear, importedBuild]);
 
-  const effectiveSlot: CompanionSlot | null =
-    (slotOverride ? (slotOverride as CompanionSlot) : null) ?? comparison?.detectedSlot ?? null;
-
+  const effectiveSlot: CompanionSlot | null = comparison?.detectedSlot ?? null;
   const equippedInSlot = effectiveSlot ? equippedGear[effectiveSlot] ?? null : null;
   const targetSpec = effectiveSlot && importedBuild?.targetSlots ? importedBuild.targetSlots[effectiveSlot] ?? null : null;
-
-  async function handleRegisterSlot() {
-    if (!effectiveSlot) return;
-    const res = await window.luminarch.assignLastItemSlot(effectiveSlot);
-    if (!res.ok) {
-      playUiSound("error");
-      onNotify(res.error ?? "Não foi possível registrar o item no slot.", "err");
-      return;
-    }
-    playUiSound("success");
-    onNotify(`Item registrado em ${SLOT_LABELS_PT[effectiveSlot]} e enfileirado para o MCP!`, "info");
-  }
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -106,6 +79,7 @@ export function PobComparatorPanel({
               >
                 {comparison.verdictLabel}
               </span>
+              {effectiveSlot && <span className="badge">{SLOT_LABELS_PT[effectiveSlot]}</span>}
               {comparison.pobTarget && (
                 <span className="badge ok">
                   PoB2: {comparison.pobTarget.matchPercent}% match
@@ -117,29 +91,6 @@ export function PobComparatorPanel({
                   {comparison.scoreDelta}
                 </span>
               )}
-            </div>
-
-            <div className="row" style={{ gap: 6 }}>
-              <select
-                className="select"
-                value={effectiveSlot ?? ""}
-                onChange={(e) => setSlotOverride(e.target.value as CompanionSlot)}
-              >
-                {!effectiveSlot && <option value="">Selecionar slot...</option>}
-                {COMPANION_SLOTS.map((s) => (
-                  <option key={s} value={s}>
-                    {SLOT_LABELS_PT[s]}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={!effectiveSlot || !hasActiveCharacter}
-                onClick={() => void handleRegisterSlot()}
-              >
-                {effectiveSlot ? `Registrar em ${SLOT_LABELS_PT[effectiveSlot]}` : "Registrar slot"}
-              </button>
             </div>
           </div>
         ) : (
@@ -235,7 +186,7 @@ export function PobComparatorPanel({
               </>
             ) : (
               <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                Nenhum item registrado neste slot ainda. Use o botão <strong>Registrar em {effectiveSlot ? SLOT_LABELS_PT[effectiveSlot] : "Slot"}</strong> acima para salvar.
+                Nenhum item registrado neste slot ainda. Você pode registrar direto pelo overlay (Ctrl+Alt+C) ou no Inventário.
               </p>
             )}
           </section>

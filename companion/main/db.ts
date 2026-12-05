@@ -48,7 +48,9 @@ const DEFAULT_SETTINGS: CompanionSettings = {
   overlayItemTip: true,
   overlayCapsLockShortcut: false,
   overlayOpacity: 0.92,
+  overlayScale: 1,
   overlayLocked: true,
+  overlayHudAnchor: "top-center",
   overlayHudPos: null
 };
 

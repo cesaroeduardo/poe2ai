@@ -8,7 +8,7 @@ type SettingsDialogProps = {
   onClose: () => void;
 };
 
-type SectionId = "game" | "overlays" | "sync" | "window" | "account" | "updates";
+type SectionId = "game" | "overlays" | "sync" | "window" | "account" | "updates" | "about";
 
 type SectionDef = {
   id: SectionId;
@@ -50,16 +50,23 @@ const SECTIONS: SectionDef[] = [
   {
     id: "account",
     group: "Conexão",
-    label: "Conta & Servidor",
-    subtitle: "Conta vinculada, URL do servidor Luminarch e OAuth da GGG.",
-    keywords: "conta email servidor url api ggg oauth pkce client id dashboard desvincular sair"
+    label: "Conta",
+    subtitle: "Status do dispositivo conectado e acesso ao dashboard web.",
+    keywords: "conta email dashboard desvincular sair conectado"
   },
   {
     id: "updates",
     group: "Aplicativo",
-    label: "Atualizações & Sobre",
-    subtitle: "Versão instalada e verificação automática via GitHub Releases.",
-    keywords: "atualizacao update versao github release baixar sobre"
+    label: "Atualizações",
+    subtitle: "Versão instalada e atualizações automáticas dentro do app.",
+    keywords: "atualizacao update versao github release baixar"
+  },
+  {
+    id: "about",
+    group: "Sobre",
+    label: "Sobre o Luminarch",
+    subtitle: "Sobre o projeto, conexão MCP, GitHub, site oficial e apoio.",
+    keywords: "sobre about projeto github site mcp prompt copiar twitter x reidophotoshops buy me a coffee cafe apoio"
   }
 ];
 
@@ -124,6 +131,14 @@ function SectionIcon({ id }: { id: SectionId }) {
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
       );
+    case "about":
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+      );
   }
 }
 
@@ -169,6 +184,7 @@ const LANG_OPTIONS: Array<{ value: CompanionSettings["gameLang"]; title: string;
 export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps) {
   const [activeSection, setActiveSection] = useState<SectionId>("game");
   const [query, setQuery] = useState("");
+  const [copiedAbout, setCopiedAbout] = useState<"prompt" | "mcp" | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -401,12 +417,75 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                 </div>
 
                 <div className="stg-group-card">
+                  <div className="stg-row" style={{ marginBottom: 8 }}>
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Posição do HUD na tela</div>
+                      <div className="stg-row-desc">
+                        Escolha um canto fixo ou arraste diretamente pela barra superior (⋮⋮) do overlay sobre o jogo.
+                      </div>
+                    </div>
+                    {settings.overlayHudAnchor === "custom" && (
+                      <span className="badge warn">Personalizada</span>
+                    )}
+                  </div>
+                  <div className="stg-anchor-grid">
+                    {(
+                      [
+                        { id: "top-left", label: "↖ Topo Esq." },
+                        { id: "top-center", label: "↑ Topo Centro" },
+                        { id: "top-right", label: "↗ Topo Dir." },
+                        { id: "bottom-left", label: "↙ Base Esq." },
+                        { id: "bottom-center", label: "↓ Base Centro" },
+                        { id: "bottom-right", label: "↘ Base Dir." }
+                      ] as const
+                    ).map((pos) => (
+                      <button
+                        key={pos.id}
+                        type="button"
+                        className={`stg-anchor-btn ${(settings.overlayHudAnchor ?? "top-center") === pos.id ? "active" : ""}`}
+                        onClick={() =>
+                          void window.luminarch.updateSettings({
+                            overlayHudAnchor: pos.id,
+                            overlayHudPos: null
+                          })
+                        }
+                      >
+                        {pos.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="stg-divider" />
                   <ToggleSwitch
                     checked={settings.overlayLocked}
-                    label="Travar HUD (modo click-through · Alt+Shift+L)"
-                    description="Quando travado, o HUD ignora cliques do mouse para não atrapalhar o combate. Destrave para arrastar o HUD para onde preferir."
+                    label="Clique atravessa o corpo do HUD (Alt+Shift+L)"
+                    description="Cliques passam direto para o jogo; passar o mouse na barra superior (⋮⋮) libera o arraste automaticamente."
                     onChange={(v) => void window.luminarch.updateSettings({ overlayLocked: v })}
                   />
+                  <div className="stg-divider" />
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Tamanho / Escala do HUD</div>
+                      <div className="stg-row-desc">Ajusta o tamanho da fonte e da janela do HUD.</div>
+                    </div>
+                    <div className="row" style={{ gap: 4 }}>
+                      {[
+                        { v: 0.85, lbl: "85%" },
+                        { v: 1, lbl: "100%" },
+                        { v: 1.15, lbl: "115%" }
+                      ].map((opt) => (
+                        <button
+                          key={opt.v}
+                          type="button"
+                          className={`btn ${(settings.overlayScale ?? 1) === opt.v ? "primary" : ""}`}
+                          style={{ padding: "4px 9px", fontSize: 11.5 }}
+                          onClick={() => void window.luminarch.updateSettings({ overlayScale: opt.v })}
+                        >
+                          {opt.lbl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="stg-divider" />
                   <div className="stg-row">
                     <div className="stg-row-info">
@@ -417,7 +496,7 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     </div>
                     <input
                       type="range"
-                      min={45}
+                      min={50}
                       max={100}
                       value={Math.round((settings.overlayOpacity ?? 0.92) * 100)}
                       onChange={(e) =>
@@ -434,13 +513,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       onClick={() => void window.luminarch.toggleRegexOverlay()}
                     >
                       Testar Quick-Regex (Alt+R)
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => void window.luminarch.updateSettings({ overlayHudPos: null })}
-                    >
-                      Centralizar HUD
                     </button>
                   </div>
                 </div>
@@ -542,32 +614,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     )}
                   </div>
                 </div>
-
-                <div className="stg-group-card" style={{ display: "grid", gap: 10 }}>
-                  <div>
-                    <div className="stg-row-title" style={{ marginBottom: 4 }}>
-                      URL do servidor Luminarch
-                    </div>
-                    <input
-                      className="input mono"
-                      style={{ width: "100%" }}
-                      value={settings.apiBaseUrl}
-                      onChange={(e) => void window.luminarch.updateSettings({ apiBaseUrl: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <div className="stg-row-title" style={{ marginBottom: 4 }}>
-                      GGG Public OAuth Client ID (PKCE, opcional)
-                    </div>
-                    <input
-                      className="input mono"
-                      style={{ width: "100%" }}
-                      placeholder="opcional — só se possuir app público na GGG"
-                      value={settings.gggPublicClientId}
-                      onChange={(e) => void window.luminarch.updateSettings({ gggPublicClientId: e.target.value })}
-                    />
-                  </div>
-                </div>
               </div>
             )}
 
@@ -659,6 +705,108 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         Notas da versão
                       </button>
                     )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentSection?.id === "about" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <div className="stg-row" style={{ marginBottom: 8 }}>
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Luminarch Companion v{snapshot.appVersion}</div>
+                      <div className="stg-row-desc">
+                        Assistente desktop para Path of Exile 2 com leitura local de Client.txt, overlays GGG-Safe,
+                        Comparador PoB2, Simulador de Craft, Regex e integração direta via MCP com ChatGPT, Claude,
+                        Gemini e Grok.
+                      </div>
+                    </div>
+                    <span className="badge ok">GGG-Safe</span>
+                  </div>
+                  <div className="stg-row-desc" style={{ opacity: 0.78 }}>
+                    Não afiliado à Grinding Gear Games. Inclui módulos e dados de campanha inspirados no Guia do Exilado (MIT).
+                  </div>
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                    Conectar sua IA via MCP
+                  </div>
+                  <div className="stg-row-desc" style={{ marginBottom: 10 }}>
+                    Copie o prompt pronto abaixo e cole no ChatGPT, Claude, Gemini ou Grok para configurar o servidor
+                    MCP do Luminarch passo a passo.
+                  </div>
+                  <div className="stg-code-box mono" style={{ marginBottom: 10 }}>
+                    {`${settings.apiBaseUrl.replace(/\/+$/, "")}/api/mcp`}
+                  </div>
+                  <div className="row" style={{ gap: 8 }}>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      onClick={async () => {
+                        const base = settings.apiBaseUrl.replace(/\/+$/, "");
+                        const prompt = `Quero conectar o LuminarchAI (meu assistente de Path of Exile 2) a você via MCP. Me guie passo a passo:\n\n1. Instalar o servidor MCP (Streamable HTTP + OAuth 2.1): ${base}/api/mcp\n2. Criar ou entrar na minha conta gratuita: ${base}/login\n3. Baixar o Luminarch Companion (Windows/macOS): https://github.com/cesaroeduardo/poe2ai/releases/latest\n\nAssim que o MCP estiver conectado, leia meu personagem ativo, equipamentos e área atual e me diga qual o melhor próximo upgrade.`;
+                        await window.luminarch.copyText(prompt);
+                        playUiSound("success");
+                        setCopiedAbout("prompt");
+                        setTimeout(() => setCopiedAbout(null), 2200);
+                      }}
+                    >
+                      {copiedAbout === "prompt" ? "Prompt copiado!" : "Copiar prompt MCP"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={async () => {
+                        const base = settings.apiBaseUrl.replace(/\/+$/, "");
+                        await window.luminarch.copyText(`${base}/api/mcp`);
+                        playUiSound("success");
+                        setCopiedAbout("mcp");
+                        setTimeout(() => setCopiedAbout(null), 2200);
+                      }}
+                    >
+                      {copiedAbout === "mcp" ? "URL copiada!" : "Copiar URL do MCP"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                    Projeto, Comunidade & Apoio
+                  </div>
+                  <div className="stg-row-desc" style={{ marginBottom: 10 }}>
+                    Feito por <strong>@reidophotoshops</strong>. Se o Luminarch ajuda nas suas runs de PoE2, considere apoiar o projeto!
+                  </div>
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void window.luminarch.openExternalUrl(settings.apiBaseUrl.replace(/\/+$/, ""))}
+                    >
+                      Site oficial
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void window.luminarch.openExternalUrl("https://github.com/cesaroeduardo/poe2ai")}
+                    >
+                      GitHub
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void window.luminarch.openExternalUrl("https://x.com/reidophotoshops/")}
+                    >
+                      Twitter / X
+                    </button>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      onClick={() => void window.luminarch.openExternalUrl("https://buymeacoffee.com/reidophotoshops")}
+                    >
+                      ☕ Buy Me a Coffee
+                    </button>
                   </div>
                 </div>
               </div>
