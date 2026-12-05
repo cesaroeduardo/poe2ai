@@ -34,6 +34,7 @@ export type CompanionSettings = {
   sendAreaHistory: boolean;
   sendDeaths: boolean;
   minimizeToTray: boolean;
+  soundEnabled: boolean;
 };
 
 export type CompanionCharacter = {

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
+import { playUiSound } from "./ui-sounds";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -35,9 +36,9 @@ const SECTIONS: SectionDef[] = [
   {
     id: "window",
     group: "Aplicativo",
-    label: "Janela & Bandeja",
-    subtitle: "Comportamento ao fechar a janela e execução em segundo plano.",
-    keywords: "janela bandeja system tray minimizar fechar segundo plano background"
+    label: "Janela, Bandeja & Som",
+    subtitle: "Comportamento ao fechar a janela, System Tray e sons sintéticos da interface.",
+    keywords: "janela bandeja system tray minimizar fechar segundo plano background som audio mute silenciar clique efeitos sonoros"
   },
   {
     id: "account",
@@ -133,7 +134,10 @@ function ToggleSwitch({
         role="switch"
         aria-checked={checked}
         className={`stg-switch ${checked ? "on" : ""}`}
-        onClick={() => onChange(!checked)}
+        onClick={() => {
+          playUiSound(!checked ? "toggleOn" : "toggleOff");
+          onChange(!checked);
+        }}
       >
         <span className="stg-switch-knob" />
       </button>
@@ -390,6 +394,42 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     description="Ao clicar no X, o Companion continua monitorando o Client.txt na bandeja do sistema em vez de encerrar."
                     onChange={(v) => void window.luminarch.updateSettings({ minimizeToTray: v })}
                   />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={settings.soundEnabled !== false}
+                    label="Sons sintéticos da interface"
+                    description="Toca micro-cliques táteis sutis ao clicar em botões, trocar abas, colar itens ou simular craft. Desligue para mutar."
+                    onChange={(v) => {
+                      if (v) playUiSound("toggleOn", true);
+                      void window.luminarch.updateSettings({ soundEnabled: v });
+                    }}
+                  />
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                    Testar timbres sintéticos
+                  </div>
+                  <div className="stg-row-desc" style={{ marginBottom: 10 }}>
+                    Sintetizados em tempo real via Web Audio API (sem arquivos externos).
+                  </div>
+                  <div className="row" style={{ gap: 6 }}>
+                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("click", true)}>
+                      Clique
+                    </button>
+                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("tab", true)}>
+                      Aba
+                    </button>
+                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("success", true)}>
+                      Sucesso
+                    </button>
+                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("craft", true)}>
+                      Craft
+                    </button>
+                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("error", true)}>
+                      Alerta
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

@@ -9,6 +9,7 @@ import {
 } from "../shared/craft-sim";
 import type { CompanionCopiedItem } from "../shared/types";
 import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
+import { playUiSound } from "./ui-sounds";
 
 function makeInitialItem(category: CraftItemState["category"], itemLevel = 82): CraftItemState {
   const names: Record<CraftItemState["category"], string> = {
@@ -55,6 +56,7 @@ export function CraftPanel({ lastItem }: { lastItem: CompanionCopiedItem | null 
     const { next, message } = applyCraftStep(item, action, omen);
     setItem(next);
     setLogMsg(message);
+    playUiSound(action === "scour" ? "toggleOff" : "craft");
     if (omen !== "none" && (action === "chaos" || action === "exalted")) {
       setOmen("none");
     }

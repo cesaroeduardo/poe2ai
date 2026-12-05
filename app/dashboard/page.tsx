@@ -34,7 +34,6 @@ export default async function DashboardPage() {
         <DashboardClient
           email={user.email ?? ""}
           mockMode={isMockMode()}
-          manualModeEnabled={env.manualModeEnabled()}
           appUrl={env.appUrl()}
           dictionary={dictionary}
         />

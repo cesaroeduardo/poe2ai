@@ -8,6 +8,7 @@ import { InventoryPaperdoll } from "./InventoryPaperdoll";
 import { SessionPanel } from "./SessionPanel";
 import { SettingsDialog } from "./SettingsDialog";
 import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
+import { playUiSound, setSoundsEnabled } from "./ui-sounds";
 
 type SkillEntry = { en: string; pt: string };
 const ALL_SKILLS = (skillsSeed as { skills: SkillEntry[] }).skills ?? [];
@@ -43,6 +44,29 @@ export function App() {
     void window.luminarch.getSnapshot().then(setSnapshot);
     const unsub = window.luminarch.onSnapshot(setSnapshot);
     return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (snapshot) {
+      setSoundsEnabled(snapshot.settings.soundEnabled !== false);
+    }
+  }, [snapshot?.settings.soundEnabled]);
+
+  useEffect(() => {
+    function handlePointerClick(e: MouseEvent) {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest("button");
+      if (!btn || btn.hasAttribute("disabled")) return;
+      if (btn.dataset.sound === "none") return;
+      if (btn.getAttribute("role") === "switch") return;
+      if (btn.classList.contains("tab-btn")) {
+        playUiSound("tab");
+        return;
+      }
+      playUiSound("click");
+    }
+    document.addEventListener("click", handlePointerClick, true);
+    return () => document.removeEventListener("click", handlePointerClick, true);
   }, []);
 
   const selectedClassInfo = useMemo(() => findPoe2Class(charClass) ?? POE2_CLASSES[0], [charClass]);
@@ -169,9 +193,11 @@ export function App() {
   async function handlePasteToSlot(slot: CompanionSlot, rawText?: string) {
     const res = await window.luminarch.pasteItemToSlot(slot, rawText);
     if (!res.ok) {
+      playUiSound("error");
       setNotice({ text: res.error ?? "Não foi possível colar o item no slot.", type: "err" });
       return;
     }
+    playUiSound("success");
     setNotice({ text: `Item salvo no slot ${slot} e enfileirado para o MCP.`, type: "info" });
   }
 
@@ -202,7 +228,13 @@ export function App() {
   } = snapshot;
 
   return (
-    <div className="app-shell">
+    <div className="app-frame">
+      <div className="win-titlebar">
+        <span className="win-titlebar-dot" />
+        <span className="win-titlebar-text">LUMINARCH COMPANION</span>
+        <span className="win-titlebar-ver">v{snapshot.appVersion}</span>
+      </div>
+      <div className="app-shell">
       <header className="header">
         <div>
           <h1 className="brand-title">LUMINARCH COMPANION</h1>
@@ -748,6 +780,7 @@ export function App() {
       <footer className="footer">
         Módulos e catálogo: Guia do Exilado (MIT, zahduk) · Não afiliado à Grinding Gear Games.
       </footer>
+      </div>
     </div>
   );
 }

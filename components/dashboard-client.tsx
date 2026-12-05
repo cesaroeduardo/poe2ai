@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CompanionPanel } from "@/components/companion-panel";
-import { ManualCharacterPanel } from "@/components/manual-character-panel";
 import { McpClientsPanel } from "@/components/mcp-clients-panel";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -26,13 +25,11 @@ type Character = Record<string, unknown>;
 export function DashboardClient({
   email,
   mockMode,
-  manualModeEnabled,
   appUrl,
   dictionary,
 }: {
   email: string;
   mockMode: boolean;
-  manualModeEnabled: boolean;
   appUrl: string;
   dictionary: Dictionary;
 }) {
@@ -200,8 +197,6 @@ export function DashboardClient({
       <CompanionPanel dictionary={dictionary} />
 
       <McpClientsPanel dictionary={dictionary} appUrl={appUrl} />
-
-      {manualModeEnabled && <ManualCharacterPanel dictionary={dictionary} />}
     </div>
   );
 }

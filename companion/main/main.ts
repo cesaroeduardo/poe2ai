@@ -348,6 +348,12 @@ function createWindow() {
     title: "Luminarch Companion",
     backgroundColor: "#050303",
     autoHideMenuBar: true,
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: "#090504",
+      symbolColor: "#b39b8f",
+      height: 36
+    },
     ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

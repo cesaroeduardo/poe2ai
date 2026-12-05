@@ -40,7 +40,8 @@ const DEFAULT_SETTINGS: CompanionSettings = {
   gameLang: "auto",
   sendAreaHistory: true,
   sendDeaths: true,
-  minimizeToTray: true
+  minimizeToTray: true,
+  soundEnabled: true
 };
 
 const SCHEMA_SQL = `
