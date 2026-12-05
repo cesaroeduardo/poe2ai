@@ -1,8 +1,10 @@
 export const POE2_REGEX_LIMIT = 250;
 
+export type RegexCategory = "vendor" | "waystone" | "stash" | "tablet" | "class";
+
 export type RegexPreset = {
   id: string;
-  category: "vendor" | "waystone" | "stash";
+  category: RegexCategory;
   namePt: string;
   descPt: string;
   en: string;
@@ -43,6 +45,14 @@ export const POE2_REGEX_PRESETS: RegexPreset[] = [
     pt: '"vida m.xima"'
   },
   {
+    id: "spirit-gear",
+    category: "vendor",
+    namePt: "Itens com Spirit (Espírito)",
+    descPt: "Peitorais, amuletos e cetros com bônus de Spirit.",
+    en: '"to spirit"',
+    pt: '"de esp.rito"'
+  },
+  {
     id: "attack-weapon",
     category: "vendor",
     namePt: "Arma de Ataque (Dano + ASPD + Skill)",
@@ -75,12 +85,76 @@ export const POE2_REGEX_PRESETS: RegexPreset[] = [
     pt: '"mais raridade|tamanho de grupos|monstros raros"'
   },
   {
+    id: "waystone-t15",
+    category: "waystone",
+    namePt: "Waystones Tier 15+",
+    descPt: "Filtra apenas waystones de endgame T15 ou T16.",
+    en: '"waystone tier: (15|16)"',
+    pt: '"grau da pedra guia: (15|16)"'
+  },
+  {
+    id: "waystone-no-ailment",
+    category: "waystone",
+    namePt: "Waystones sem Ailments / Crítico",
+    descPt: "Evita chance de crítico letal, sangramento, choque e congelamento.",
+    en: '"!critical|bleed|ignite|shock|freeze"',
+    pt: '"!cr.tic|sangramento|incendei|choque|congel"'
+  },
+  {
     id: "stash-currency-socket",
     category: "stash",
-    namePt: "Itens com Engastes / Qualidade",
+    namePt: "Itens com Engastes / Qualidade (Salvage)",
     descPt: "Bom para desmontar no Salvage Bench por Artificer's / Scraps.",
     en: '"sockets:|quality:"',
     pt: '"engastes:|qualidade:"'
+  },
+  {
+    id: "stash-rarity-mf",
+    category: "stash",
+    namePt: "Itens com Raridade (Magic Find)",
+    descPt: "Destaca equipamentos com Increased Rarity of Items Found.",
+    en: '"rarity of items found"',
+    pt: '"raridade de itens encontrados"'
+  },
+  {
+    id: "stash-high-ilvl",
+    category: "stash",
+    namePt: "Bases Endgame (iLvl 81+)",
+    descPt: "Filtra bases com Item Level 81 ou superior para craft.",
+    en: '"item level: (8[1-9]|9\\d|100)"',
+    pt: '"n.vel do item: (8[1-9]|9\\d|100)"'
+  },
+  {
+    id: "tablet-mechanics",
+    category: "tablet",
+    namePt: "Tablets com Breach / Ritual / Delirium",
+    descPt: "Filtra Precursor Tablets de mecânicas lucrativas no Atlas.",
+    en: '"breach|ritual|delirium|expedition"',
+    pt: '"fenda|ritual|del.rio|expedi"'
+  },
+  {
+    id: "relic-sekhema",
+    category: "tablet",
+    namePt: "Relíquias Sekhema (Honra / Resistência)",
+    descPt: "Destaca relíquias com Honour Resistance e Maximum Honour.",
+    en: '"honour resistance|maximum honour|bosses take"',
+    pt: '"resist.ncia de honra|honra m.xima|chefes sofrem"'
+  },
+  {
+    id: "class-minion",
+    category: "class",
+    namePt: "Minions / Invocações (Witch / Spirit)",
+    descPt: "Itens com +nível de minions, dano de minions e Spirit.",
+    en: '"minion|to spirit|allies in your presence"',
+    pt: '"lacaio|de esp.rito|aliados na sua presen"'
+  },
+  {
+    id: "class-crit",
+    category: "class",
+    namePt: "Crítico (Chance + Bônus de Dano)",
+    descPt: "Focado em builds de crítico (Monk, Assassin, Deadeye, Blood Mage).",
+    en: '"critical hit chance|critical damage bonus"',
+    pt: '"chance de acerto cr.tico|b.nus de dano cr.tico"'
   }
 ];
 

@@ -6,6 +6,7 @@ import { ClassCrest } from "./ClassCrest";
 import appIconUrl from "../build/tray-icon.png";
 import { CraftPanel } from "./CraftPanel";
 import { InventoryPaperdoll } from "./InventoryPaperdoll";
+import { PobComparatorPanel } from "./PobComparatorPanel";
 import { SessionPanel } from "./SessionPanel";
 import { SettingsDialog } from "./SettingsDialog";
 import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
@@ -29,8 +30,11 @@ export function App() {
   const [linkCodeInput, setLinkCodeInput] = useState("");
   const [notice, setNotice] = useState<{ text: string; type: "info" | "err" } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "regex" | "craft">("main");
+  const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "regex" | "craft" | "pob2">("main");
   const [showCharModal, setShowCharModal] = useState(false);
+  const [showPobModal, setShowPobModal] = useState(false);
+  const [pobInput, setPobInput] = useState("");
+  const [pobBusy, setPobBusy] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const [editingCharId, setEditingCharId] = useState<string | undefined>(undefined);
@@ -44,7 +48,15 @@ export function App() {
   useEffect(() => {
     void window.luminarch.getSnapshot().then(setSnapshot);
     const unsub = window.luminarch.onSnapshot(setSnapshot);
-    return unsub;
+    const unsubNav = window.luminarch.onNavigate((tab) => {
+      if (tab === "pob2" || tab === "main" || tab === "session" || tab === "economy" || tab === "regex" || tab === "craft") {
+        setActiveTab(tab);
+      }
+    });
+    return () => {
+      unsub();
+      unsubNav();
+    };
   }, []);
 
   useEffect(() => {
@@ -273,6 +285,13 @@ export function App() {
           >
             Craft
           </button>
+          <button
+            type="button"
+            className={`tab-btn ${activeTab === "pob2" ? "active" : ""}`}
+            onClick={() => setActiveTab("pob2")}
+          >
+            PoB2
+          </button>
         </nav>
 
         <div className="row" style={{ gap: 6 }}>
@@ -325,7 +344,20 @@ export function App() {
         </div>
       </header>
 
-      {notice && <div className={`alert ${notice.type}`}>{notice.text}</div>}
+      {notice && (
+        <div className={`alert alert-dismissible ${notice.type}`}>
+          <span>{notice.text}</span>
+          <button
+            type="button"
+            className="alert-close"
+            title="Fechar aviso"
+            aria-label="Fechar aviso"
+            onClick={() => setNotice(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {updateStatus.available && updateStatus.latestVersion && (
         <div className="alert info update-banner" style={{ marginTop: 0 }}>
@@ -413,6 +445,20 @@ export function App() {
 
       {activeTab === "craft" && <CraftPanel lastItem={lastItem} />}
 
+      {activeTab === "pob2" && (
+        <PobComparatorPanel
+          lastItem={lastItem}
+          equippedGear={equippedGear}
+          importedBuild={importedBuild}
+          hasActiveCharacter={Boolean(activeCharacter)}
+          onOpenImportModal={() => {
+            setPobInput("");
+            setShowPobModal(true);
+          }}
+          onNotify={(text, type) => setNotice({ text, type })}
+        />
+      )}
+
       {activeTab === "main" && (
         <div className="home-two-col">
           <div className="home-col">
@@ -463,13 +509,12 @@ export function App() {
                   )}
                   <button
                     className="btn"
-                    onClick={async () => {
-                      const res = await window.luminarch.importDotBuild();
-                      if (res.ok) setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
-                      else if (res.error && res.error !== "Importação cancelada.") setNotice({ text: res.error, type: "err" });
+                    onClick={() => {
+                      setPobInput("");
+                      setShowPobModal(true);
                     }}
                   >
-                    Importar .build
+                    Importar PoB2
                   </button>
                   <button className="btn primary" onClick={openNewCharModal}>
                     + Novo
@@ -717,6 +762,68 @@ export function App() {
 
       {/* DIALOG DE CONFIGURAÇÕES (estilo TrueDiv v1.2) */}
       <SettingsDialog open={showSettings} snapshot={snapshot} onClose={() => setShowSettings(false)} />
+
+      {showPobModal && (
+        <div className="modal-backdrop" onClick={() => setShowPobModal(false)}>
+          <div className="modal-card" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
+            <div className="card-head">
+              <h2 className="card-title">Importar Build PoB2 / .build</h2>
+              <button type="button" className="btn" onClick={() => setShowPobModal(false)}>
+                Fechar
+              </button>
+            </div>
+            <p className="muted" style={{ fontSize: 12, margin: "0 0 10px" }}>
+              Cole um <strong>código de compartilhamento do PoB2</strong>, um link <strong>pobb.in</strong> ou importe um arquivo <code>.build</code> / <code>.xml</code> para comparar upgrades direto no overlay.
+            </p>
+            <textarea
+              className="input mono"
+              rows={4}
+              style={{ width: "100%", resize: "vertical", marginBottom: 10 }}
+              placeholder="Cole aqui o link pobb.in/xxxx ou o código Base64 do Path of Building 2..."
+              value={pobInput}
+              onChange={(e) => setPobInput(e.target.value)}
+            />
+            <div className="row space-between">
+              <button
+                type="button"
+                className="btn"
+                onClick={async () => {
+                  const res = await window.luminarch.importDotBuild();
+                  if (res.ok) {
+                    setShowPobModal(false);
+                    setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
+                  } else if (res.error && res.error !== "Importação cancelada.") {
+                    setNotice({ text: res.error, type: "err" });
+                  }
+                }}
+              >
+                Abrir arquivo (.build / .xml)
+              </button>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={pobBusy || !pobInput.trim()}
+                onClick={async () => {
+                  setPobBusy(true);
+                  const res = await window.luminarch.importPob2(pobInput);
+                  setPobBusy(false);
+                  if (res.ok) {
+                    setShowPobModal(false);
+                    setNotice({
+                      text: `PoB2 "${res.name}" importado (${res.slotCount ?? 0} slots mapeados)!`,
+                      type: "info"
+                    });
+                  } else {
+                    setNotice({ text: res.error ?? "Erro ao importar PoB2.", type: "err" });
+                  }
+                }}
+              >
+                {pobBusy ? "Importando..." : "Importar código / link"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL DE PERSONAGEM */}
       {showCharModal && (

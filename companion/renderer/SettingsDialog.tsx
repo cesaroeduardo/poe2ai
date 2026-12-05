@@ -8,7 +8,7 @@ type SettingsDialogProps = {
   onClose: () => void;
 };
 
-type SectionId = "game" | "sync" | "window" | "account" | "updates";
+type SectionId = "game" | "overlays" | "sync" | "window" | "account" | "updates";
 
 type SectionDef = {
   id: SectionId;
@@ -27,17 +27,24 @@ const SECTIONS: SectionDef[] = [
     keywords: "client txt log pasta arquivo caminho detectar idioma portugues ingles auto jogo poe2"
   },
   {
+    id: "overlays",
+    group: "Jogo",
+    label: "Overlays (GGG-Safe)",
+    subtitle: "HUD de Tempo de Mapa, Quick-Regex (Alt+R) e alertas de Waystone/Item sem automação.",
+    keywords: "overlay hud mapa timer regex alt r popup waystone price check opacidade travar arrastar click through"
+  },
+  {
     id: "sync",
     group: "Dados",
-    label: "Sincronização & Privacidade",
+    label: "Sincronização",
     subtitle: "Controle o que é enviado ao servidor Luminarch e ao MCP.",
-    keywords: "sincronizacao sync privacidade historico areas mapas mortes death outbox fila nuvem mcp"
+    keywords: "sincronizacao sync historico areas mapas mortes death outbox fila nuvem mcp"
   },
   {
     id: "window",
     group: "Aplicativo",
     label: "Janela, Bandeja & Som",
-    subtitle: "Comportamento ao fechar a janela, System Tray e sons sintéticos da interface.",
+    subtitle: "Comportamento ao fechar a janela, System Tray e sons da interface.",
     keywords: "janela bandeja system tray minimizar fechar segundo plano background som audio mute silenciar clique efeitos sonoros"
   },
   {
@@ -75,6 +82,14 @@ function SectionIcon({ id }: { id: SectionId }) {
           <polyline points="14 2 14 8 20 8" />
           <line x1="8" y1="13" x2="16" y2="13" />
           <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+      );
+    case "overlays":
+      return (
+        <svg {...props}>
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <rect x="6" y="7" width="8" height="4" rx="1" />
+          <line x1="8" y1="21" x2="16" y2="21" />
         </svg>
       );
     case "sync":
@@ -346,6 +361,92 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
               </div>
             )}
 
+            {currentSection?.id === "overlays" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <ToggleSwitch
+                    checked={settings.overlayEnabled}
+                    label="Ativar Overlays sobre o jogo (100% GGG-Safe)"
+                    description="Exibe janelas transparentes sobre o PoE2 em Windowed Fullscreen. Zero leitura de memória, zero OCR e zero envio de teclas."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayEnabled: v })}
+                  />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={settings.overlayMapTimer}
+                    label="HUD de Tempo de Mapa & Sessão"
+                    description="Barra compacta click-through com área atual, cronômetro do mapa, média, mapas concluídos e mortes via Client.txt."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayMapTimer: v })}
+                  />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={settings.overlayRegexShortcut}
+                    label="Quick-Picker de Regex (Alt+R)"
+                    description="Abre um popup rápido com suas Regex Favoritas e busca. Clicar copia para o clipboard e fecha — você só aperta Ctrl+V no jogo."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayRegexShortcut: v })}
+                  />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={settings.overlayItemTip}
+                    label="Popup de Waystone, Comparador PoB2 & Registrar Slot (Ctrl+Alt+C)"
+                    description="Ao copiar um item ou Waystone no jogo, exibe alertas letais, comparação de upgrades com seu PoB2 e botão para registrar no slot automático."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayItemTip: v })}
+                  />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={Boolean(settings.overlayCapsLockShortcut)}
+                    label="Atalho CapsLock para abrir/fechar Comparador PoB2"
+                    description="Permite abrir ou fechar rapidamente o overlay de Comparador de Item e Registro de Slot pressionando CapsLock."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayCapsLockShortcut: v })}
+                  />
+                </div>
+
+                <div className="stg-group-card">
+                  <ToggleSwitch
+                    checked={settings.overlayLocked}
+                    label="Travar HUD (modo click-through · Alt+Shift+L)"
+                    description="Quando travado, o HUD ignora cliques do mouse para não atrapalhar o combate. Destrave para arrastar o HUD para onde preferir."
+                    onChange={(v) => void window.luminarch.updateSettings({ overlayLocked: v })}
+                  />
+                  <div className="stg-divider" />
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">
+                        Opacidade dos Overlays ({Math.round((settings.overlayOpacity ?? 0.92) * 100)}%)
+                      </div>
+                      <div className="stg-row-desc">Ajuste a transparência do HUD e popups sobre o jogo.</div>
+                    </div>
+                    <input
+                      type="range"
+                      min={45}
+                      max={100}
+                      value={Math.round((settings.overlayOpacity ?? 0.92) * 100)}
+                      onChange={(e) =>
+                        void window.luminarch.updateSettings({ overlayOpacity: Number(e.target.value) / 100 })
+                      }
+                      style={{ width: 130, accentColor: "var(--gold)" }}
+                    />
+                  </div>
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={!settings.overlayEnabled}
+                      onClick={() => void window.luminarch.toggleRegexOverlay()}
+                    >
+                      Testar Quick-Regex (Alt+R)
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void window.luminarch.updateSettings({ overlayHudPos: null })}
+                    >
+                      Centralizar HUD
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {currentSection?.id === "sync" && (
               <div className="stg-stack">
                 <div className="stg-group-card">
@@ -397,39 +498,13 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                   <div className="stg-divider" />
                   <ToggleSwitch
                     checked={settings.soundEnabled !== false}
-                    label="Sons sintéticos da interface"
+                    label="Sons da interface"
                     description="Toca micro-cliques táteis sutis ao clicar em botões, trocar abas, colar itens ou simular craft. Desligue para mutar."
                     onChange={(v) => {
                       if (v) playUiSound("toggleOn", true);
                       void window.luminarch.updateSettings({ soundEnabled: v });
                     }}
                   />
-                </div>
-
-                <div className="stg-group-card">
-                  <div className="stg-row-title" style={{ marginBottom: 4 }}>
-                    Testar timbres sintéticos
-                  </div>
-                  <div className="stg-row-desc" style={{ marginBottom: 10 }}>
-                    Sintetizados em tempo real via Web Audio API (sem arquivos externos).
-                  </div>
-                  <div className="row" style={{ gap: 6 }}>
-                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("click", true)}>
-                      Clique
-                    </button>
-                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("tab", true)}>
-                      Aba
-                    </button>
-                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("success", true)}>
-                      Sucesso
-                    </button>
-                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("craft", true)}>
-                      Craft
-                    </button>
-                    <button type="button" className="btn" data-sound="none" onClick={() => playUiSound("error", true)}>
-                      Alerta
-                    </button>
-                  </div>
                 </div>
               </div>
             )}

@@ -41,7 +41,15 @@ const DEFAULT_SETTINGS: CompanionSettings = {
   sendAreaHistory: true,
   sendDeaths: true,
   minimizeToTray: true,
-  soundEnabled: true
+  soundEnabled: true,
+  overlayEnabled: true,
+  overlayMapTimer: true,
+  overlayRegexShortcut: true,
+  overlayItemTip: true,
+  overlayCapsLockShortcut: false,
+  overlayOpacity: 0.92,
+  overlayLocked: true,
+  overlayHudPos: null
 };
 
 const SCHEMA_SQL = `

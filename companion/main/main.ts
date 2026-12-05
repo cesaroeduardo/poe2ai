@@ -30,6 +30,8 @@ import { PassiveClipboardWatcher } from "./clipboard-watcher";
 import { CompanionDatabase, type CachedArea } from "./db";
 import { runGggPublicOAuth } from "./ggg-oauth";
 import { DeviceSecretStore } from "./secret-store";
+import { OverlayManager, resolvePreloadAndRendererPaths, type OverlayKind } from "./overlay-manager";
+import { importPob2Source } from "./pob2-importer";
 import { SessionTracker } from "./session-tracker";
 import { SyncEngine } from "./sync-engine";
 import { fetchEconomySnapshot, runPriceCheck } from "./trade-client";
@@ -56,6 +58,7 @@ let db: CompanionDatabase;
 let secrets: DeviceSecretStore;
 let syncEngine: SyncEngine;
 let updater: CompanionUpdater;
+let overlayManager: OverlayManager | null = null;
 let sessionTracker: SessionTracker;
 let sessionTickTimer: NodeJS.Timeout | null = null;
 let logWatcher: InstanceType<typeof LogWatcher>;
@@ -224,8 +227,11 @@ function buildSnapshot(): CompanionSnapshot {
 }
 
 function broadcastSnapshot() {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  mainWindow.webContents.send("companion:snapshot", buildSnapshot());
+  const snapshot = buildSnapshot();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("companion:snapshot", snapshot);
+  }
+  overlayManager?.broadcastSnapshot(snapshot);
 }
 
 function parseLogTimeToIso(rawTime: unknown): string {
@@ -617,8 +623,29 @@ function registerIpc() {
 
   ipcMain.handle("companion:update-settings", (_event, patch: Partial<CompanionSettings>) => {
     const next = db.updateSettings(patch);
+    overlayManager?.applySettings(next);
     broadcastSnapshot();
     return next;
+  });
+
+  ipcMain.handle("companion:hide-overlay", (_event, kind: OverlayKind) => {
+    overlayManager?.hide(kind);
+  });
+
+  ipcMain.handle("companion:toggle-regex-overlay", () => {
+    overlayManager?.toggleRegexOverlay();
+  });
+
+  ipcMain.handle("companion:set-item-tip-pinned", (_event, pinned: boolean) => {
+    overlayManager?.setItemTipPinned(Boolean(pinned));
+  });
+
+  ipcMain.handle("companion:open-pob-comparator", () => {
+    overlayManager?.hide("item-tip");
+    showMainWindow();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("companion:navigate", "pob2");
+    }
   });
 
   ipcMain.handle("companion:check-updates", async () => {
@@ -749,12 +776,32 @@ function registerIpc() {
     try {
       const filePath = result.filePaths[0];
       const raw = fs.readFileSync(filePath, "utf8");
-      const parsed = parseDotBuildText(raw, path.basename(filePath, path.extname(filePath)));
+      const parsed = raw.trim().startsWith("<")
+        ? await importPob2Source(raw)
+        : parseDotBuildText(raw, path.basename(filePath, path.extname(filePath)));
       db.setMeta("imported_build", JSON.stringify(parsed));
       broadcastSnapshot();
       return { ok: true, name: parsed.name };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Não foi possível ler o arquivo .build." };
+    }
+  });
+
+  ipcMain.handle("companion:import-pob2", async (_event, rawInput: string) => {
+    try {
+      const parsed = await importPob2Source(rawInput);
+      db.setMeta("imported_build", JSON.stringify(parsed));
+      broadcastSnapshot();
+      return {
+        ok: true,
+        name: parsed.name,
+        slotCount: Object.keys(parsed.targetSlots).length
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : "Não foi possível importar o código PoB2."
+      };
     }
   });
 
@@ -797,9 +844,27 @@ app.whenReady().then(() => {
       }
       if (ws.isWaystone || parsed) {
         broadcastSnapshot();
+        overlayManager?.showItemTip();
       }
     }
   );
+
+  const { preloadPath, rendererIndexPath } = resolvePreloadAndRendererPaths(__dirname);
+  overlayManager = new OverlayManager(
+    db.getSettings(),
+    preloadPath,
+    rendererIndexPath,
+    (pos) => {
+      db.updateSettings({ overlayHudPos: pos });
+    },
+    () => {
+      const cur = db.getSettings();
+      const next = db.updateSettings({ overlayLocked: !cur.overlayLocked });
+      overlayManager?.applySettings(next);
+      broadcastSnapshot();
+    }
+  );
+  overlayManager.applySettings(db.getSettings());
 
   registerIpc();
   createWindow();
@@ -810,7 +875,9 @@ app.whenReady().then(() => {
   setTimeout(() => void updater.checkNow(), 5_000);
   setInterval(() => void updater.checkNow(), 2 * 60 * 60 * 1000);
   sessionTickTimer = setInterval(() => {
-    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+    const mainVis = Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+    const hudVis = Boolean(overlayManager?.isHudVisible());
+    if (mainVis || hudVis) {
       broadcastSnapshot();
     }
   }, 1_000);
@@ -826,6 +893,8 @@ app.on("before-quit", () => {
   logWatcher?.stop();
   clipWatcher?.stop();
   syncEngine?.stop();
+  overlayManager?.destroy();
+  overlayManager = null;
   tray?.destroy();
   tray = null;
   db?.close();

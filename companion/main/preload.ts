@@ -12,6 +12,8 @@ import type {
 export interface LuminarchBridge {
   getSnapshot(): Promise<CompanionSnapshot>;
   onSnapshot(listener: (snapshot: CompanionSnapshot) => void): () => void;
+  onNavigate(listener: (tab: string) => void): () => void;
+  openPobComparator(): Promise<void>;
   detectClientLog(): Promise<{ found: string | null; candidates: string[] }>;
   pickClientLog(): Promise<{ selected: string | null }>;
   authWithPassword(
@@ -27,6 +29,9 @@ export interface LuminarchBridge {
   pasteItemToSlot(slot: CompanionSlot, rawText?: string): Promise<{ ok: boolean; error?: string }>;
   removeItemFromSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
   updateSettings(patch: Partial<CompanionSettings>): Promise<CompanionSettings>;
+  hideOverlay(kind: "hud" | "regex" | "item-tip"): Promise<void>;
+  toggleRegexOverlay(): Promise<void>;
+  setItemTipPinned(pinned: boolean): Promise<void>;
   checkForUpdates(): Promise<void>;
   downloadUpdate(): Promise<{ ok: boolean; filePath?: string; error?: string }>;
   cancelUpdateDownload(): Promise<void>;
@@ -47,6 +52,7 @@ export interface LuminarchBridge {
   toggleSessionTimer(): Promise<void>;
   resetSession(): Promise<void>;
   importDotBuild(): Promise<{ ok: boolean; name?: string; error?: string }>;
+  importPob2(rawInput: string): Promise<{ ok: boolean; name?: string; slotCount?: number; error?: string }>;
   clearImportedBuild(): Promise<void>;
   openDashboard(): Promise<void>;
 }
@@ -58,6 +64,12 @@ const api: LuminarchBridge = {
     ipcRenderer.on("companion:snapshot", handler);
     return () => ipcRenderer.removeListener("companion:snapshot", handler);
   },
+  onNavigate: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, tab: string) => listener(tab);
+    ipcRenderer.on("companion:navigate", handler);
+    return () => ipcRenderer.removeListener("companion:navigate", handler);
+  },
+  openPobComparator: () => ipcRenderer.invoke("companion:open-pob-comparator"),
   detectClientLog: () => ipcRenderer.invoke("companion:detect-log"),
   pickClientLog: () => ipcRenderer.invoke("companion:pick-log"),
   authWithPassword: (input) => ipcRenderer.invoke("companion:auth-password", input),
@@ -71,6 +83,9 @@ const api: LuminarchBridge = {
   pasteItemToSlot: (slot, rawText) => ipcRenderer.invoke("companion:paste-item-slot", slot, rawText),
   removeItemFromSlot: (slot) => ipcRenderer.invoke("companion:remove-item-slot", slot),
   updateSettings: (patch) => ipcRenderer.invoke("companion:update-settings", patch),
+  hideOverlay: (kind) => ipcRenderer.invoke("companion:hide-overlay", kind),
+  toggleRegexOverlay: () => ipcRenderer.invoke("companion:toggle-regex-overlay"),
+  setItemTipPinned: (pinned) => ipcRenderer.invoke("companion:set-item-tip-pinned", pinned),
   checkForUpdates: () => ipcRenderer.invoke("companion:check-updates"),
   downloadUpdate: () => ipcRenderer.invoke("companion:download-update"),
   cancelUpdateDownload: () => ipcRenderer.invoke("companion:cancel-update-download"),
@@ -83,6 +98,7 @@ const api: LuminarchBridge = {
   toggleSessionTimer: () => ipcRenderer.invoke("companion:toggle-session-timer"),
   resetSession: () => ipcRenderer.invoke("companion:reset-session"),
   importDotBuild: () => ipcRenderer.invoke("companion:import-dotbuild"),
+  importPob2: (rawInput) => ipcRenderer.invoke("companion:import-pob2", rawInput),
   clearImportedBuild: () => ipcRenderer.invoke("companion:clear-dotbuild"),
   openDashboard: () => ipcRenderer.invoke("companion:open-dashboard")
 };

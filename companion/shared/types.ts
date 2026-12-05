@@ -35,6 +35,14 @@ export type CompanionSettings = {
   sendDeaths: boolean;
   minimizeToTray: boolean;
   soundEnabled: boolean;
+  overlayEnabled: boolean;
+  overlayMapTimer: boolean;
+  overlayRegexShortcut: boolean;
+  overlayItemTip: boolean;
+  overlayCapsLockShortcut: boolean;
+  overlayOpacity: number;
+  overlayLocked: boolean;
+  overlayHudPos: { x: number; y: number } | null;
 };
 
 export type CompanionCharacter = {
