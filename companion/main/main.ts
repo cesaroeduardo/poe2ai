@@ -15,6 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import areasSeed from "../vendor/guia/areas-seed.json";
 import { parseCompanionItem } from "../shared/item-adapter";
+import { parseDotBuildText, type ImportedDotBuild } from "../shared/dotbuild";
 import { checkWaystoneText, type WaystoneCheckResult } from "../shared/poe2-tools";
 import type {
   CompanionAuthInput,
@@ -29,6 +30,7 @@ import { PassiveClipboardWatcher } from "./clipboard-watcher";
 import { CompanionDatabase, type CachedArea } from "./db";
 import { runGggPublicOAuth } from "./ggg-oauth";
 import { DeviceSecretStore } from "./secret-store";
+import { SessionTracker } from "./session-tracker";
 import { SyncEngine } from "./sync-engine";
 import { fetchEconomySnapshot, runPriceCheck } from "./trade-client";
 import { CompanionUpdater } from "./updater";
@@ -54,6 +56,8 @@ let db: CompanionDatabase;
 let secrets: DeviceSecretStore;
 let syncEngine: SyncEngine;
 let updater: CompanionUpdater;
+let sessionTracker: SessionTracker;
+let sessionTickTimer: NodeJS.Timeout | null = null;
 let logWatcher: InstanceType<typeof LogWatcher>;
 let clipWatcher: PassiveClipboardWatcher;
 
@@ -154,6 +158,16 @@ function buildSnapshot(): CompanionSnapshot {
     }
   }
 
+  let importedBuild: ImportedDotBuild | null = null;
+  const rawBuild = db.getMeta("imported_build");
+  if (rawBuild) {
+    try {
+      importedBuild = JSON.parse(rawBuild) as ImportedDotBuild;
+    } catch {
+      importedBuild = null;
+    }
+  }
+
   return {
     appVersion: app.getVersion(),
     logStatus: { ...logStatus },
@@ -183,6 +197,8 @@ function buildSnapshot(): CompanionSnapshot {
     lastArea: db.getLastArea(),
     lastItem,
     lastWaystoneCheck,
+    importedBuild,
+    sessionStats: sessionTracker.getSnapshot(),
     conflicts: syncState.conflicts,
     updateStatus: updater
       ? updater.getStatus()
@@ -232,6 +248,15 @@ function handleLogEvent(ev: Record<string, unknown>) {
   if (type === "area" && typeof ev.areaId === "string") {
     const areaLevel = typeof ev.areaLevel === "number" ? ev.areaLevel : null;
     logStatus.hasObservedArea = true;
+    const cachedArea = db.getCachedArea(ev.areaId);
+    sessionTracker.onAreaEntered({
+      areaId: ev.areaId,
+      nameEn: cachedArea?.nameEn ?? ev.areaId,
+      namePt: cachedArea?.namePt ?? cachedArea?.nameEn ?? ev.areaId,
+      act: cachedArea?.act ?? null,
+      areaLevel,
+      town: cachedArea?.town
+    });
     if (settings.sendAreaHistory) {
       db.recordAreaEvent({
         areaId: ev.areaId,
@@ -280,6 +305,7 @@ function handleLogEvent(ev: Record<string, unknown>) {
   }
 
   if (type === "death" && !ev.initial) {
+    sessionTracker.onDeath();
     if (settings.sendDeaths) {
       db.recordAreaEvent({
         areaId: db.getLastArea()?.areaId ?? "",
@@ -664,6 +690,45 @@ function registerIpc() {
     }
   });
 
+  ipcMain.handle("companion:toggle-session-timer", () => {
+    sessionTracker.toggleRunning();
+    broadcastSnapshot();
+  });
+
+  ipcMain.handle("companion:reset-session", () => {
+    sessionTracker.reset();
+    broadcastSnapshot();
+  });
+
+  ipcMain.handle("companion:import-dotbuild", async () => {
+    const result = await dialog.showOpenDialog({
+      title: "Importar arquivo .build do Path of Exile 2",
+      filters: [
+        { name: "PoE2 Build Files", extensions: ["build", "json", "txt", "xml"] },
+        { name: "All Files", extensions: ["*"] }
+      ],
+      properties: ["openFile"]
+    });
+    if (result.canceled || !result.filePaths[0]) {
+      return { ok: false, error: "Importação cancelada." };
+    }
+    try {
+      const filePath = result.filePaths[0];
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = parseDotBuildText(raw, path.basename(filePath, path.extname(filePath)));
+      db.setMeta("imported_build", JSON.stringify(parsed));
+      broadcastSnapshot();
+      return { ok: true, name: parsed.name };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Não foi possível ler o arquivo .build." };
+    }
+  });
+
+  ipcMain.handle("companion:clear-dotbuild", () => {
+    db.setMeta("imported_build", null);
+    broadcastSnapshot();
+  });
+
   ipcMain.handle("companion:open-dashboard", async () => {
     const base = db.getSettings().apiBaseUrl.replace(/\/+$/, "");
     await shell.openExternal(`${base}/dashboard`);
@@ -679,6 +744,7 @@ app.whenReady().then(() => {
   secrets = new DeviceSecretStore(db, safeStorage);
   syncEngine = new SyncEngine(db, secrets, app.getVersion(), broadcastSnapshot);
   updater = new CompanionUpdater(app.getVersion(), broadcastSnapshot);
+  sessionTracker = new SessionTracker();
   logWatcher = new LogWatcher(handleLogEvent);
 
   const activeChar = db.getActiveCharacter();
@@ -708,6 +774,11 @@ app.whenReady().then(() => {
   void clipWatcher.start();
   syncEngine.start();
   setTimeout(() => void updater.checkNow(), 5_000);
+  sessionTickTimer = setInterval(() => {
+    if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
+      broadcastSnapshot();
+    }
+  }, 1_000);
 
   app.on("activate", () => {
     showMainWindow();
@@ -716,6 +787,7 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   isQuitting = true;
+  if (sessionTickTimer) clearInterval(sessionTickTimer);
   logWatcher?.stop();
   clipWatcher?.stop();
   syncEngine?.stop();

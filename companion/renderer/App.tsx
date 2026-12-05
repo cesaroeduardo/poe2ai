@@ -3,7 +3,9 @@ import skillsSeed from "../vendor/guia/skills-seed.json";
 import { findPoe2Class, POE2_CLASSES } from "../shared/poe2-classes";
 import { type CompanionSlot, type CompanionSnapshot } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
+import { CraftPanel } from "./CraftPanel";
 import { InventoryPaperdoll } from "./InventoryPaperdoll";
+import { SessionPanel } from "./SessionPanel";
 import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
 
 type SkillEntry = { en: string; pt: string };
@@ -24,7 +26,7 @@ export function App() {
   const [linkCodeInput, setLinkCodeInput] = useState("");
   const [notice, setNotice] = useState<{ text: string; type: "info" | "err" } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<"main" | "economy" | "regex">("main");
+  const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "regex" | "craft">("main");
   const [showCharModal, setShowCharModal] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -192,6 +194,8 @@ export function App() {
     lastArea,
     lastItem,
     lastWaystoneCheck,
+    importedBuild,
+    sessionStats,
     updateStatus,
     settings
   } = snapshot;
@@ -225,14 +229,21 @@ export function App() {
           className={`tab-btn ${activeTab === "main" ? "active" : ""}`}
           onClick={() => setActiveTab("main")}
         >
-          Geral & Inventário
+          Geral
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "session" ? "active" : ""}`}
+          onClick={() => setActiveTab("session")}
+        >
+          Sessão
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === "economy" ? "active" : ""}`}
           onClick={() => setActiveTab("economy")}
         >
-          Price Check & Economia
+          Trade
         </button>
         <button
           type="button"
@@ -240,6 +251,13 @@ export function App() {
           onClick={() => setActiveTab("regex")}
         >
           Regex
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "craft" ? "active" : ""}`}
+          onClick={() => setActiveTab("craft")}
+        >
+          Craft
         </button>
       </nav>
 
@@ -262,6 +280,8 @@ export function App() {
         </div>
       )}
 
+      {activeTab === "session" && <SessionPanel session={sessionStats} />}
+
       {activeTab === "economy" && (
         <EconomyAndPricePanel lastItem={lastItem} onNotify={(text, type) => setNotice({ text, type })} />
       )}
@@ -269,6 +289,8 @@ export function App() {
       {activeTab === "regex" && (
         <RegexGeneratorPanel defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />
       )}
+
+      {activeTab === "craft" && <CraftPanel lastItem={lastItem} />}
 
       {activeTab === "main" && (
         <>
@@ -431,6 +453,16 @@ export function App() {
                 Editar
               </button>
             )}
+            <button
+              className="btn"
+              onClick={async () => {
+                const res = await window.luminarch.importDotBuild();
+                if (res.ok) setNotice({ text: `Build "${res.name}" importada!`, type: "info" });
+                else if (res.error && res.error !== "Importação cancelada.") setNotice({ text: res.error, type: "err" });
+              }}
+            >
+              Importar .build
+            </button>
             <button className="btn primary" onClick={openNewCharModal}>
               + Novo
             </button>
@@ -473,6 +505,26 @@ export function App() {
           <p className="muted" style={{ margin: 0 }}>
             Nenhum personagem ativo cadastrado. Clique em <strong>+ Novo</strong> para escolher classe e skill.
           </p>
+        )}
+
+        {importedBuild && (
+          <div className="pd-inspector" style={{ marginTop: 10 }}>
+            <div className="row space-between">
+              <div>
+                <div className="status-label">Build alvo (.build)</div>
+                <strong>{importedBuild.name}</strong>
+                <div className="muted" style={{ fontSize: 11.5 }}>
+                  {importedBuild.className ?? "Classe?"}
+                  {importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""}
+                  {importedBuild.mainSkill ? ` · ${importedBuild.mainSkill}` : ""} ·{" "}
+                  {Object.keys(importedBuild.targetSlots).length} slot(s) mapeados
+                </div>
+              </div>
+              <button type="button" className="btn" onClick={() => void window.luminarch.clearImportedBuild()}>
+                Remover
+              </button>
+            </div>
+          </div>
         )}
       </section>
 

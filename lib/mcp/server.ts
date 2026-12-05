@@ -17,6 +17,8 @@ import {
   NINJA_ECONOMY_TYPES,
   priceCheckPoe2Item
 } from "@/lib/poe2/economy";
+import { parseDotBuildContent } from "@/lib/poe2/dotbuild";
+import { calculateCraftOdds, getModPoolForCategory } from "@/lib/poe2/craft-sim";
 import { buildPoe2Regex, POE2_REGEX_PRESETS } from "@/lib/poe2/regex";
 import { checkWaystoneText } from "@/lib/poe2/waystone";
 
@@ -716,6 +718,109 @@ export function createLuminarchMcpServer(options: {
       if ("error" in auth) return auth.error;
       const result = checkWaystoneText(rawText);
       return textResult(result.summaryPt, result as unknown as Record<string, unknown>);
+    }
+  );
+
+  server.registerTool(
+    "parse_poe2_build_file",
+    {
+      title: "Parse a Path of Exile 2 .build file",
+      description:
+        "Use this when the player pastes or shares the contents of a PoE2 .build file (JSON, text, or base64-encoded build). Extracts class, ascendancy, skills, and target gear slots so you can compare against their equipped Paperdoll gear.",
+      inputSchema: {
+        content: z.string().min(1).max(200_000).describe("Raw contents of the .build file."),
+        name: z.string().trim().max(120).optional().describe("Optional fallback build name.")
+      },
+      outputSchema: {
+        name: z.string(),
+        className: z.string().nullable(),
+        ascendancy: z.string().nullable(),
+        level: z.number().nullable(),
+        mainSkill: z.string().nullable(),
+        skills: z.array(z.string()),
+        targetSlots: z.record(z.string(), z.any()),
+        notes: z.array(z.string()),
+        sourceFormat: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ content, name }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const parsed = parseDotBuildContent(content, name);
+      const slotCount = Object.keys(parsed.targetSlots).length;
+      return textResult(
+        `Parsed .build "${parsed.name}" (${parsed.className ?? "unknown class"}, ${slotCount} target gear slot(s)).`,
+        parsed as unknown as Record<string, unknown>
+      );
+    }
+  );
+
+  server.registerTool(
+    "get_craft_mod_pool",
+    {
+      title: "Get PoE2 craft modifier pool and tiers by item category and iLvl",
+      description:
+        "Use this when planning a Path of Exile 2 craft (Craft of Exile style) to inspect available prefixes, suffixes, weights, and tier breakpoints for a given item category and item level.",
+      inputSchema: {
+        category: z.enum(["weapon", "armour", "jewellery", "boots"]),
+        itemLevel: z.number().int().min(1).max(100).default(82)
+      },
+      outputSchema: {
+        category: z.string(),
+        itemLevel: z.number(),
+        mods: z.array(z.any())
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ category, itemLevel }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const mods = getModPoolForCategory(category, itemLevel);
+      return textResult(
+        `Loaded ${mods.length} craftable mod group(s) for ${category} at iLvl ${itemLevel}.`,
+        { category, itemLevel, mods } as unknown as Record<string, unknown>
+      );
+    }
+  );
+
+  server.registerTool(
+    "simulate_craft_odds",
+    {
+      title: "Calculate PoE2 crafting probability and expected Exalted cost",
+      description:
+        "Use this when advising whether to craft or buy an item in Path of Exile 2. Computes probability per try, average attempts, and expected Exalted Orb cost for hitting a target modifier and minimum tier.",
+      inputSchema: {
+        category: z.enum(["weapon", "armour", "jewellery", "boots"]),
+        itemLevel: z.number().int().min(1).max(100).default(82),
+        targetModId: z.string().trim().min(1).max(60).describe("Mod id from get_craft_mod_pool (e.g. max_life, move_speed, inc_phys, fire_res, plus_skills)."),
+        minTier: z.number().int().min(1).max(5).optional().describe("Minimum desired tier (1 = best)."),
+        currency: z.enum(["exalted", "chaos"]).optional().describe("Currency used per roll (default exalted).")
+      },
+      outputSchema: {
+        found: z.boolean(),
+        modLabel: z.string().optional(),
+        affix: z.string().optional(),
+        probabilityPerTry: z.number(),
+        avgAttempts: z.number().nullable(),
+        estimatedCostExalted: z.number().nullable(),
+        note: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async (args, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const result = calculateCraftOdds(args);
+      return textResult(
+        result.found
+          ? `${result.modLabel}: ${result.probabilityPerTry}% per try (~${result.avgAttempts} tries, ~${result.estimatedCostExalted} Ex).`
+          : result.note,
+        result as unknown as Record<string, unknown>
+      );
     }
   );
 

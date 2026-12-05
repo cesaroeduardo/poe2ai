@@ -1,4 +1,8 @@
 import type { WaystoneCheckResult } from "./poe2-tools";
+import type { ImportedDotBuild } from "./dotbuild";
+import type { SessionStatsSnapshot } from "../main/session-tracker";
+
+export type { ImportedDotBuild, SessionStatsSnapshot };
 
 export const COMPANION_SLOTS = [
   "Weapon",
@@ -175,6 +179,8 @@ export type CompanionSnapshot = {
   lastArea: CompanionAreaInfo | null;
   lastItem: CompanionCopiedItem | null;
   lastWaystoneCheck: WaystoneCheckResult | null;
+  importedBuild: ImportedDotBuild | null;
+  sessionStats: SessionStatsSnapshot;
   conflicts: ConflictNotice[];
   updateStatus: {
     checking: boolean;

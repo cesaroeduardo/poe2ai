@@ -116,7 +116,10 @@ describe("mcp tools", () => {
       "get_league_economy",
       "price_check_item",
       "build_poe2_regex",
-      "check_waystone_mods"
+      "check_waystone_mods",
+      "parse_poe2_build_file",
+      "get_craft_mod_pool",
+      "simulate_craft_odds"
     ]);
     for (const tool of tools) {
       expect(tool.annotations.readOnlyHint).toBe(true);

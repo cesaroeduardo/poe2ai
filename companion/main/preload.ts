@@ -41,6 +41,10 @@ export interface LuminarchBridge {
   getEconomy(league?: string, type?: string): Promise<{ ok: boolean; data?: EconomySnapshot; error?: string }>;
   copyText(text: string): Promise<void>;
   openExternalUrl(url: string): Promise<void>;
+  toggleSessionTimer(): Promise<void>;
+  resetSession(): Promise<void>;
+  importDotBuild(): Promise<{ ok: boolean; name?: string; error?: string }>;
+  clearImportedBuild(): Promise<void>;
   openDashboard(): Promise<void>;
 }
 
@@ -70,6 +74,10 @@ const api: LuminarchBridge = {
   getEconomy: (league, type) => ipcRenderer.invoke("companion:get-economy", league, type),
   copyText: (text) => ipcRenderer.invoke("companion:copy-text", text),
   openExternalUrl: (url) => ipcRenderer.invoke("companion:open-url", url),
+  toggleSessionTimer: () => ipcRenderer.invoke("companion:toggle-session-timer"),
+  resetSession: () => ipcRenderer.invoke("companion:reset-session"),
+  importDotBuild: () => ipcRenderer.invoke("companion:import-dotbuild"),
+  clearImportedBuild: () => ipcRenderer.invoke("companion:clear-dotbuild"),
   openDashboard: () => ipcRenderer.invoke("companion:open-dashboard")
 };
 
