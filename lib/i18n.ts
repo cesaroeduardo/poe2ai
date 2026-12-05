@@ -19,7 +19,8 @@ export const dictionaries = {
   en: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Open in ChatGPT",
+      openInChatGPT: "Copy prompt",
+      promptCopied: "Prompt copied!",
       dashboard: "Dashboard",
       signIn: "Sign in",
       signOut: "Sign out",
@@ -227,7 +228,8 @@ export const dictionaries = {
   pt: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Abrir no ChatGPT",
+      openInChatGPT: "Copiar prompt",
+      promptCopied: "Prompt copiado!",
       dashboard: "Dashboard",
       signIn: "Entrar",
       signOut: "Sair",
@@ -435,7 +437,8 @@ export const dictionaries = {
   es: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Abrir en ChatGPT",
+      openInChatGPT: "Copiar prompt",
+      promptCopied: "¡Prompt copiado!",
       dashboard: "Panel",
       signIn: "Iniciar sesion",
       signOut: "Cerrar sesion",
@@ -643,7 +646,8 @@ export const dictionaries = {
   fr: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Ouvrir dans ChatGPT",
+      openInChatGPT: "Copier le prompt",
+      promptCopied: "Prompt copié !",
       dashboard: "Tableau de bord",
       signIn: "Se connecter",
       signOut: "Se deconnecter",
