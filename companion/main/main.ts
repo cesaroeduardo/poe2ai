@@ -1,11 +1,25 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeImage,
+  safeStorage,
+  shell,
+  Tray
+} from "electron";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import areasSeed from "../vendor/guia/areas-seed.json";
 import { parseCompanionItem } from "../shared/item-adapter";
+import { checkWaystoneText, type WaystoneCheckResult } from "../shared/poe2-tools";
 import type {
   CompanionAuthInput,
   CompanionCopiedItem,
+  CompanionEquippedGear,
   CompanionSettings,
   CompanionSlot,
   CompanionSnapshot,
@@ -16,6 +30,8 @@ import { CompanionDatabase, type CachedArea } from "./db";
 import { runGggPublicOAuth } from "./ggg-oauth";
 import { DeviceSecretStore } from "./secret-store";
 import { SyncEngine } from "./sync-engine";
+import { fetchEconomySnapshot, runPriceCheck } from "./trade-client";
+import { CompanionUpdater } from "./updater";
 
 // Reused MIT-credited modules from zahduk/guia-do-exilado (see companion/vendor/guia/LICENSE & NOTICE.md)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -32,11 +48,71 @@ const { findClientLogs } = require("../../vendor/guia/poe-paths.cjs") as {
 };
 
 let mainWindow: BrowserWindow | null = null;
+let tray: Tray | null = null;
+let isQuitting = false;
 let db: CompanionDatabase;
 let secrets: DeviceSecretStore;
 let syncEngine: SyncEngine;
+let updater: CompanionUpdater;
 let logWatcher: InstanceType<typeof LogWatcher>;
 let clipWatcher: PassiveClipboardWatcher;
+
+function resolveAssetPath(filename: string): string | null {
+  const candidates = [
+    path.join(__dirname, "../../build", filename),
+    path.join(app.getAppPath(), "build", filename)
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+function createTray() {
+  if (tray) return;
+  const iconPath = resolveAssetPath("tray-icon.png") ?? resolveAssetPath("icon.png");
+  const image = iconPath ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 }) : nativeImage.createEmpty();
+  tray = new Tray(image);
+  tray.setToolTip(`Luminarch Companion v${app.getVersion()}`);
+
+  const menu = Menu.buildFromTemplate([
+    { label: "Abrir Luminarch Companion", click: () => showMainWindow() },
+    { label: "Sincronizar agora", click: () => void syncEngine?.syncNow() },
+    { label: "Verificar atualizações", click: () => void updater?.checkNow() },
+    { type: "separator" },
+    {
+      label: "Sair",
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+
+  tray.setContextMenu(menu);
+  tray.on("click", () => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindow();
+      return;
+    }
+    if (mainWindow.isVisible()) {
+      mainWindow.hide();
+    } else {
+      showMainWindow();
+    }
+  });
+  tray.on("double-click", () => showMainWindow());
+}
 
 let logStatus = {
   file: null as string | null,
@@ -45,6 +121,7 @@ let logStatus = {
   hasObservedArea: false
 };
 let lastItem: CompanionCopiedItem | null = null;
+let lastWaystoneCheck: WaystoneCheckResult | null = null;
 
 function buildSnapshot(): CompanionSnapshot {
   const settings = db.getSettings();
@@ -53,6 +130,29 @@ function buildSnapshot(): CompanionSnapshot {
   const userId = db.getMeta("user_id");
   const userEmail = db.getMeta("user_email");
   const hasToken = Boolean(secrets.loadDeviceToken());
+
+  const activeCharacter = db.getActiveCharacter();
+  const equippedGear: Partial<Record<CompanionSlot, CompanionEquippedGear>> = {};
+  if (activeCharacter) {
+    for (const row of db.listGearForCharacter(activeCharacter.id)) {
+      const parsed = parseCompanionItem(row.rawText);
+      equippedGear[row.slot] = {
+        id: row.id,
+        characterId: row.characterId,
+        slot: row.slot,
+        rawText: row.rawText,
+        gameLang: parsed?.gameLang ?? row.gameLang,
+        name: parsed?.name || parsed?.base || row.slot,
+        base: parsed?.base ?? "",
+        itemClass: parsed?.itemClass ?? "",
+        rarity: parsed?.rarity ?? "Normal",
+        itemLevel: parsed?.itemLevel,
+        corrupted: parsed?.corrupted ?? false,
+        modDetails: parsed?.modDetails ?? [],
+        updatedAt: row.updatedAt
+      };
+    }
+  }
 
   return {
     appVersion: app.getVersion(),
@@ -77,11 +177,24 @@ function buildSnapshot(): CompanionSnapshot {
       nextRetryAt: syncState.nextRetryAt,
       catalogVersion: db.getMeta("catalog_version")
     },
-    activeCharacter: db.getActiveCharacter(),
+    activeCharacter,
     characters: db.listCharacters(),
+    equippedGear,
     lastArea: db.getLastArea(),
     lastItem,
+    lastWaystoneCheck,
     conflicts: syncState.conflicts,
+    updateStatus: updater
+      ? updater.getStatus()
+      : {
+          checking: false,
+          available: false,
+          latestVersion: null,
+          downloadUrl: null,
+          releaseUrl: null,
+          checkedAt: null,
+          error: null
+        },
     settings
   };
 }
@@ -196,19 +309,32 @@ function startWatchingLog(customPath?: string | null) {
 }
 
 function createWindow() {
+  const iconPath =
+    process.platform === "win32"
+      ? resolveAssetPath("icon.ico") ?? resolveAssetPath("icon.png")
+      : resolveAssetPath("icon.png");
+
   mainWindow = new BrowserWindow({
-    width: 520,
-    height: 780,
-    minWidth: 440,
-    minHeight: 600,
+    width: 560,
+    height: 820,
+    minWidth: 500,
+    minHeight: 640,
     title: "Luminarch Companion",
     backgroundColor: "#050303",
     autoHideMenuBar: true,
+    ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
+    }
+  });
+
+  mainWindow.on("close", (event) => {
+    if (!isQuitting && db?.getSettings().minimizeToTray) {
+      event.preventDefault();
+      mainWindow?.hide();
     }
   });
 
@@ -413,10 +539,129 @@ function registerIpc() {
     return { ok: true };
   });
 
+  ipcMain.handle("companion:paste-item-slot", async (_event, slot: CompanionSlot, rawText?: string) => {
+    const active = db.getActiveCharacter();
+    if (!active) {
+      return { ok: false, error: "Crie ou selecione um personagem ativo antes de colar itens no inventário." };
+    }
+    const text = typeof rawText === "string" && rawText.trim() ? rawText : await clipboard.readText();
+    const parsed = parseCompanionItem(text);
+    if (!parsed) {
+      return {
+        ok: false,
+        error: "Nenhum item válido do PoE2 encontrado na área de transferência. Copie um item com Ctrl+Alt+C no jogo."
+      };
+    }
+    const assigned: CompanionCopiedItem = {
+      ...parsed,
+      assignedSlot: slot,
+      gggItem: { ...parsed.gggItem, inventoryId: slot }
+    };
+    lastItem = assigned;
+    db.saveGearSlot({ characterId: active.id, slot, item: assigned });
+    syncEngine.scheduleAfterEvent();
+    broadcastSnapshot();
+    return { ok: true };
+  });
+
+  ipcMain.handle("companion:remove-item-slot", (_event, slot: CompanionSlot) => {
+    const active = db.getActiveCharacter();
+    if (!active) {
+      return { ok: false, error: "Nenhum personagem ativo selecionado." };
+    }
+    db.deleteGearSlot({ characterId: active.id, slot });
+    syncEngine.scheduleAfterEvent();
+    broadcastSnapshot();
+    return { ok: true };
+  });
+
   ipcMain.handle("companion:update-settings", (_event, patch: Partial<CompanionSettings>) => {
     const next = db.updateSettings(patch);
     broadcastSnapshot();
     return next;
+  });
+
+  ipcMain.handle("companion:check-updates", async () => {
+    await updater.checkNow();
+  });
+
+  ipcMain.handle("companion:open-update", async () => {
+    const status = updater.getStatus();
+    const url = status.downloadUrl || status.releaseUrl || "https://github.com/cesaroeduardo/poe2ai/releases";
+    await shell.openExternal(url);
+  });
+
+  ipcMain.handle(
+    "companion:price-check",
+    async (
+      _event,
+      input?: {
+        rawText?: string;
+        name?: string;
+        baseType?: string;
+        rarity?: string;
+        itemLevel?: number;
+        corrupted?: boolean;
+        league?: string;
+      }
+    ) => {
+      try {
+        let name = input?.name;
+        let baseType = input?.baseType;
+        let rarity = input?.rarity;
+        let itemLevel = input?.itemLevel;
+        let corrupted = input?.corrupted;
+
+        if (!name && !baseType) {
+          const text = input?.rawText || (await clipboard.readText());
+          const parsed = parseCompanionItem(text);
+          if (!parsed) {
+            return {
+              ok: false,
+              error: "Copie um item no PoE2 (Ctrl+Alt+C) antes de fazer o price check."
+            };
+          }
+          name = parsed.name || undefined;
+          baseType = parsed.base || undefined;
+          rarity = parsed.rarity;
+          itemLevel = parsed.itemLevel;
+          corrupted = parsed.corrupted;
+        }
+
+        return await runPriceCheck(app.getVersion(), {
+          name,
+          baseType,
+          rarity,
+          itemLevel,
+          corrupted,
+          league: input?.league
+        });
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : "Erro ao consultar o Trade oficial."
+        };
+      }
+    }
+  );
+
+  ipcMain.handle("companion:get-economy", async (_event, league?: string, type?: string) => {
+    try {
+      const data = await fetchEconomySnapshot(app.getVersion(), league, type || "Currency");
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Erro ao carregar poe.ninja." };
+    }
+  });
+
+  ipcMain.handle("companion:copy-text", (_event, text: string) => {
+    clipboard.writeText(text);
+  });
+
+  ipcMain.handle("companion:open-url", async (_event, url: string) => {
+    if (/^https?:\/\//i.test(url)) {
+      await shell.openExternal(url);
+    }
   });
 
   ipcMain.handle("companion:open-dashboard", async () => {
@@ -433,6 +678,7 @@ app.whenReady().then(() => {
 
   secrets = new DeviceSecretStore(db, safeStorage);
   syncEngine = new SyncEngine(db, secrets, app.getVersion(), broadcastSnapshot);
+  updater = new CompanionUpdater(app.getVersion(), broadcastSnapshot);
   logWatcher = new LogWatcher(handleLogEvent);
 
   const activeChar = db.getActiveCharacter();
@@ -441,9 +687,15 @@ app.whenReady().then(() => {
   clipWatcher = new PassiveClipboardWatcher(
     { readText: () => clipboard.readText() },
     (rawText) => {
+      const ws = checkWaystoneText(rawText);
+      if (ws.isWaystone) {
+        lastWaystoneCheck = ws;
+      }
       const parsed = parseCompanionItem(rawText);
       if (parsed) {
         lastItem = parsed;
+      }
+      if (ws.isWaystone || parsed) {
         broadcastSnapshot();
       }
     }
@@ -451,22 +703,29 @@ app.whenReady().then(() => {
 
   registerIpc();
   createWindow();
+  createTray();
   startWatchingLog();
   void clipWatcher.start();
   syncEngine.start();
+  setTimeout(() => void updater.checkNow(), 5_000);
 
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    showMainWindow();
   });
 });
 
 app.on("before-quit", () => {
+  isQuitting = true;
   logWatcher?.stop();
   clipWatcher?.stop();
   syncEngine?.stop();
+  tray?.destroy();
+  tray = null;
   db?.close();
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") app.quit();
+  if (process.platform !== "darwin" && !db?.getSettings().minimizeToTray) {
+    app.quit();
+  }
 });

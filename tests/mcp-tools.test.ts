@@ -112,7 +112,11 @@ describe("mcp tools", () => {
       "get_catalog_area",
       "parse_item_text",
       "list_companion_characters",
-      "get_companion_gear"
+      "get_companion_gear",
+      "get_league_economy",
+      "price_check_item",
+      "build_poe2_regex",
+      "check_waystone_mods"
     ]);
     for (const tool of tools) {
       expect(tool.annotations.readOnlyHint).toBe(true);

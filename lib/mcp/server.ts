@@ -12,6 +12,13 @@ import { getCatalogAreaDetail } from "@/lib/catalog/store";
 import { parseCopiedItemText } from "@/lib/catalog/item-parser";
 import { COMPANION_SLOTS } from "@/lib/catalog/types";
 import { getCompanionStore, type CompanionStore } from "@/lib/companion/store";
+import {
+  getLeagueEconomy,
+  NINJA_ECONOMY_TYPES,
+  priceCheckPoe2Item
+} from "@/lib/poe2/economy";
+import { buildPoe2Regex, POE2_REGEX_PRESETS } from "@/lib/poe2/regex";
+import { checkWaystoneText } from "@/lib/poe2/waystone";
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -497,6 +504,218 @@ export function createLuminarchMcpServer(options: {
       } catch (error) {
         return toolError(error instanceof Error ? error.message : "Unable to load companion gear.");
       }
+    }
+  );
+
+  server.registerTool(
+    "get_league_economy",
+    {
+      title: "Get PoE2 league economy rates (poe.ninja)",
+      description:
+        "Use this when the player asks about Path of Exile 2 currency ratios (Divine/Exalted/Chaos), essence/omen/fragment prices, or when estimating upgrade budgets in the current league.",
+      inputSchema: {
+        league: z.string().trim().max(80).optional().describe("PoE2 league name. Omit to use the active league."),
+        type: z
+          .enum(NINJA_ECONOMY_TYPES)
+          .optional()
+          .describe("Economy category on poe.ninja (defaults to Currency).")
+      },
+      outputSchema: {
+        league: z.string(),
+        type: z.string(),
+        primary: z.string(),
+        exaltedPerDivine: z.number().nullable(),
+        lines: z.array(z.any()),
+        fetchedAt: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ league, type }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:get_league_economy:${auth.userId}`, 30, 60_000);
+      if (!limited.ok) return toolError("Too many requests. Wait a moment and try again.");
+      try {
+        const snapshot = await getLeagueEconomy(league, type ?? "Currency");
+        const top = snapshot.lines.slice(0, 25);
+        return textResult(
+          `Loaded ${snapshot.league} (${snapshot.type}) economy from poe.ninja. 1 Divine ≈ ${snapshot.exaltedPerDivine ?? "?"} Exalted.`,
+          { ...snapshot, lines: top } as unknown as Record<string, unknown>
+        );
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to fetch PoE2 league economy.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "price_check_item",
+    {
+      title: "Price check a Path of Exile 2 item",
+      description:
+        "Use this when the player asks how much a Path of Exile 2 item is worth or pastes Ctrl+Alt+C item text for pricing. Queries poe.ninja and the official PoE2 trade site, returning median/min prices and a direct trade search link.",
+      inputSchema: {
+        rawText: z
+          .string()
+          .min(1)
+          .max(20_000)
+          .optional()
+          .describe("Optional raw Ctrl+C / Ctrl+Alt+C item text to parse automatically."),
+        name: z.string().trim().max(120).optional().describe("Unique or item name if not passing rawText."),
+        baseType: z.string().trim().max(120).optional().describe("Item base type (e.g. Heavy Belt, Dualstring Bow)."),
+        rarity: z.string().trim().max(40).optional().describe("Item rarity (Unique, Rare, Magic, Normal, Currency)."),
+        itemLevel: z.number().int().min(1).max(100).optional(),
+        corrupted: z.boolean().optional(),
+        league: z.string().trim().max(80).optional()
+      },
+      outputSchema: {
+        league: z.string(),
+        queryLabel: z.string(),
+        totalListings: z.number(),
+        tradeUrl: z.string().nullable(),
+        medianPrice: z.any().nullable(),
+        minPrice: z.any().nullable(),
+        listings: z.array(z.any()),
+        ninjaMatch: z.any().nullable(),
+        exaltedPerDivine: z.number().nullable(),
+        note: z.string().optional()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async (args, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const limited = await limit(`mcp:price_check_item:${auth.userId}`, 15, 60_000);
+      if (!limited.ok) return toolError("Too many price-check requests. Wait a moment and try again.");
+      try {
+        let name = args.name;
+        let baseType = args.baseType;
+        let rarity = args.rarity;
+        let itemLevel = args.itemLevel;
+        let corrupted = args.corrupted;
+
+        if (args.rawText) {
+          const parsed = parseCopiedItemText(args.rawText);
+          if (!parsed.ok) return toolError(parsed.error);
+          const rawParsed = parsed.parsed as Record<string, unknown>;
+          name = name ?? (parsed.gggItem.name || undefined);
+          baseType = baseType ?? (parsed.gggItem.baseType || parsed.gggItem.typeLine || undefined);
+          rarity = rarity ?? (typeof rawParsed.rarity === "string" ? rawParsed.rarity : undefined);
+          itemLevel =
+            itemLevel ??
+            (typeof rawParsed.itemLevel === "number" ? rawParsed.itemLevel : undefined);
+          corrupted = corrupted ?? parsed.gggItem.corrupted;
+        }
+
+        const result = await priceCheckPoe2Item({
+          league: args.league,
+          name,
+          baseType,
+          rarity,
+          itemLevel,
+          corrupted
+        });
+
+        const priceText = result.medianPrice
+          ? `median ~${result.medianPrice.amount} ${result.medianPrice.currency}`
+          : "no listings found";
+
+        return textResult(
+          `Price check for ${result.queryLabel} (${result.league}): ${priceText} (${result.totalListings} total listing(s)).`,
+          result as unknown as Record<string, unknown>
+        );
+      } catch (error) {
+        return toolError(error instanceof Error ? error.message : "Unable to run price check.");
+      }
+    }
+  );
+
+  server.registerTool(
+    "build_poe2_regex",
+    {
+      title: "Build a Path of Exile 2 vendor/stash/waystone search regex",
+      description:
+        "Use this when the player asks for a PoE2 vendor, stash, or waystone search string (regex) tailored to their build, or wants one of the built-in presets. Returns a ready-to-paste string within the 250-char PoE2 limit.",
+      inputSchema: {
+        presetId: z
+          .string()
+          .trim()
+          .max(60)
+          .optional()
+          .describe(`Optional preset id: ${POE2_REGEX_PRESETS.map((p) => p.id).join(", ")}.`),
+        include: z
+          .array(z.string().trim().min(1).max(80))
+          .max(12)
+          .optional()
+          .describe("Terms or regex snippets to match (OR by default, or AND if matchAllIncludes=true)."),
+        exclude: z
+          .array(z.string().trim().min(1).max(80))
+          .max(12)
+          .optional()
+          .describe("Terms or regex snippets to exclude with ! (e.g. rippy waystone mods)."),
+        matchAllIncludes: z.boolean().optional().describe("If true, each include term is required (AND)."),
+        lang: z.enum(["en", "pt"]).optional().describe("Game client language (en or pt).")
+      },
+      outputSchema: {
+        regex: z.string(),
+        length: z.number(),
+        withinLimit: z.boolean(),
+        limit: z.number(),
+        presetUsed: z.string().nullable(),
+        availablePresets: z.array(z.any())
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async (args, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const built = buildPoe2Regex(args);
+      return textResult(
+        built.regex
+          ? `PoE2 regex (${built.length}/${built.limit} chars): ${built.regex}`
+          : "No regex terms provided; returning available presets.",
+        {
+          ...built,
+          availablePresets: POE2_REGEX_PRESETS.map((p) => ({
+            id: p.id,
+            category: p.category,
+            namePt: p.namePt,
+            nameEn: p.nameEn
+          }))
+        } as unknown as Record<string, unknown>
+      );
+    }
+  );
+
+  server.registerTool(
+    "check_waystone_mods",
+    {
+      title: "Check Path of Exile 2 Waystone modifiers for danger",
+      description:
+        "Use this when the player pastes a PoE2 Waystone (Ctrl+Alt+C) to check for dangerous/rippy modifiers (minus max res, elemental penetration, less recovery, crit, curses) and positive farming modifiers.",
+      inputSchema: {
+        rawText: z.string().min(1).max(20_000).describe("Raw Waystone text copied from Path of Exile 2.")
+      },
+      outputSchema: {
+        isWaystone: z.boolean(),
+        tier: z.number().nullable(),
+        riskLevel: z.enum(["safe", "caution", "danger"]),
+        dangerMods: z.array(z.any()),
+        cautionMods: z.array(z.any()),
+        goodMods: z.array(z.any()),
+        summaryPt: z.string()
+      },
+      annotations: READ_ONLY,
+      _meta: { securitySchemes }
+    },
+    async ({ rawText }, extra) => {
+      const auth = requireUser(extra, appUrl);
+      if ("error" in auth) return auth.error;
+      const result = checkWaystoneText(rawText);
+      return textResult(result.summaryPt, result as unknown as Record<string, unknown>);
     }
   );
 

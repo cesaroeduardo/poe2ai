@@ -4,7 +4,9 @@ import type {
   CompanionSettings,
   CompanionSlot,
   CompanionSnapshot,
-  CreateOrUpdateCharacterInput
+  CreateOrUpdateCharacterInput,
+  EconomySnapshot,
+  PriceCheckResponse
 } from "../shared/types";
 
 export interface LuminarchBridge {
@@ -22,7 +24,23 @@ export interface LuminarchBridge {
   saveCharacter(input: CreateOrUpdateCharacterInput): Promise<{ ok: boolean; error?: string }>;
   selectActiveCharacter(characterId: string): Promise<{ ok: boolean }>;
   assignLastItemSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
+  pasteItemToSlot(slot: CompanionSlot, rawText?: string): Promise<{ ok: boolean; error?: string }>;
+  removeItemFromSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
   updateSettings(patch: Partial<CompanionSettings>): Promise<CompanionSettings>;
+  checkForUpdates(): Promise<void>;
+  openUpdateDownload(): Promise<void>;
+  priceCheck(input?: {
+    rawText?: string;
+    name?: string;
+    baseType?: string;
+    rarity?: string;
+    itemLevel?: number;
+    corrupted?: boolean;
+    league?: string;
+  }): Promise<PriceCheckResponse>;
+  getEconomy(league?: string, type?: string): Promise<{ ok: boolean; data?: EconomySnapshot; error?: string }>;
+  copyText(text: string): Promise<void>;
+  openExternalUrl(url: string): Promise<void>;
   openDashboard(): Promise<void>;
 }
 
@@ -43,7 +61,15 @@ const api: LuminarchBridge = {
   saveCharacter: (input) => ipcRenderer.invoke("companion:save-character", input),
   selectActiveCharacter: (characterId) => ipcRenderer.invoke("companion:select-character", characterId),
   assignLastItemSlot: (slot) => ipcRenderer.invoke("companion:assign-item-slot", slot),
+  pasteItemToSlot: (slot, rawText) => ipcRenderer.invoke("companion:paste-item-slot", slot, rawText),
+  removeItemFromSlot: (slot) => ipcRenderer.invoke("companion:remove-item-slot", slot),
   updateSettings: (patch) => ipcRenderer.invoke("companion:update-settings", patch),
+  checkForUpdates: () => ipcRenderer.invoke("companion:check-updates"),
+  openUpdateDownload: () => ipcRenderer.invoke("companion:open-update"),
+  priceCheck: (input) => ipcRenderer.invoke("companion:price-check", input),
+  getEconomy: (league, type) => ipcRenderer.invoke("companion:get-economy", league, type),
+  copyText: (text) => ipcRenderer.invoke("companion:copy-text", text),
+  openExternalUrl: (url) => ipcRenderer.invoke("companion:open-url", url),
   openDashboard: () => ipcRenderer.invoke("companion:open-dashboard")
 };
 

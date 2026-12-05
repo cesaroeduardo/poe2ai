@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import skillsSeed from "../vendor/guia/skills-seed.json";
 import { findPoe2Class, POE2_CLASSES } from "../shared/poe2-classes";
-import { COMPANION_SLOTS, type CompanionSlot, type CompanionSnapshot } from "../shared/types";
+import { type CompanionSlot, type CompanionSnapshot } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
+import { InventoryPaperdoll } from "./InventoryPaperdoll";
+import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
 
 type SkillEntry = { en: string; pt: string };
 const ALL_SKILLS = (skillsSeed as { skills: SkillEntry[] }).skills ?? [];
@@ -22,6 +24,7 @@ export function App() {
   const [linkCodeInput, setLinkCodeInput] = useState("");
   const [notice, setNotice] = useState<{ text: string; type: "info" | "err" } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [activeTab, setActiveTab] = useState<"main" | "economy" | "regex">("main");
   const [showCharModal, setShowCharModal] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -160,18 +163,38 @@ export function App() {
     setShowCharModal(false);
   }
 
-  async function handleAssignSlot(slot: string) {
-    if (!slot) return;
-    const res = await window.luminarch.assignLastItemSlot(slot as CompanionSlot);
+  async function handlePasteToSlot(slot: CompanionSlot, rawText?: string) {
+    const res = await window.luminarch.pasteItemToSlot(slot, rawText);
     if (!res.ok) {
-      setNotice({ text: res.error ?? "Não foi possível salvar o slot.", type: "err" });
+      setNotice({ text: res.error ?? "Não foi possível colar o item no slot.", type: "err" });
       return;
     }
-    setNotice({ text: `Item salvo no slot ${slot}.`, type: "info" });
+    setNotice({ text: `Item salvo no slot ${slot} e enfileirado para o MCP.`, type: "info" });
   }
 
-  const { logStatus, linkStatus, gggStatus, syncStatus, activeCharacter, characters, lastArea, lastItem, settings } =
-    snapshot;
+  async function handleRemoveFromSlot(slot: CompanionSlot) {
+    const res = await window.luminarch.removeItemFromSlot(slot);
+    if (!res.ok) {
+      setNotice({ text: res.error ?? "Não foi possível remover o item do slot.", type: "err" });
+      return;
+    }
+    setNotice({ text: `Item removido do slot ${slot}.`, type: "info" });
+  }
+
+  const {
+    logStatus,
+    linkStatus,
+    gggStatus,
+    syncStatus,
+    activeCharacter,
+    characters,
+    equippedGear,
+    lastArea,
+    lastItem,
+    lastWaystoneCheck,
+    updateStatus,
+    settings
+  } = snapshot;
 
   return (
     <div className="app-shell">
@@ -196,9 +219,62 @@ export function App() {
 
       <div className="divider" />
 
+      <nav className="tab-bar">
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "main" ? "active" : ""}`}
+          onClick={() => setActiveTab("main")}
+        >
+          Geral & Inventário
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "economy" ? "active" : ""}`}
+          onClick={() => setActiveTab("economy")}
+        >
+          Price Check & Economia
+        </button>
+        <button
+          type="button"
+          className={`tab-btn ${activeTab === "regex" ? "active" : ""}`}
+          onClick={() => setActiveTab("regex")}
+        >
+          Regex
+        </button>
+      </nav>
+
       {notice && <div className={`alert ${notice.type}`}>{notice.text}</div>}
 
-      {/* 1. STATUS */}
+      {updateStatus.available && updateStatus.latestVersion && (
+        <div className="alert info" style={{ marginTop: 0 }}>
+          <div className="row space-between">
+            <span>
+              Nova versão disponível: <strong>v{updateStatus.latestVersion}</strong>
+            </span>
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => void window.luminarch.openUpdateDownload()}
+            >
+              Baixar atualização
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "economy" && (
+        <EconomyAndPricePanel lastItem={lastItem} onNotify={(text, type) => setNotice({ text, type })} />
+      )}
+
+      {activeTab === "regex" && (
+        <RegexGeneratorPanel defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />
+      )}
+
+      {activeTab === "main" && (
+        <>
+          {lastWaystoneCheck?.isWaystone && <WaystoneAlertCard check={lastWaystoneCheck} />}
+
+          {/* 1. STATUS */}
       <section className="card">
         <div className="card-head">
           <h2 className="card-title">Status</h2>
@@ -435,78 +511,18 @@ export function App() {
 
       <div className="divider" />
 
-      {/* 4. ÚLTIMO ITEM COPIADO */}
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Último item copiado (Ctrl+Alt+C)</h2>
-          {lastItem && (
-            <span className={`badge ${lastItem.advanced ? "ok" : "warn"}`}>
-              {lastItem.advanced ? "Ctrl+Alt+C" : "Ctrl+C básico"}
-            </span>
-          )}
-        </div>
-
-        {lastItem ? (
-          <div>
-            <div className="row space-between">
-              <div>
-                <strong>{lastItem.name || lastItem.base}</strong>
-                {lastItem.base && lastItem.base !== lastItem.name && (
-                  <div className="muted">{lastItem.base}</div>
-                )}
-              </div>
-              <span className="badge">
-                {lastItem.rarity}
-                {lastItem.itemLevel ? ` · iLvl ${lastItem.itemLevel}` : ""}
-              </span>
-            </div>
-
-            <div className="row" style={{ marginTop: 10 }}>
-              <label className="muted" htmlFor="slot-select">
-                Slot:
-              </label>
-              <select
-                id="slot-select"
-                className="select"
-                value={lastItem.assignedSlot ?? ""}
-                onChange={(e) => void handleAssignSlot(e.target.value)}
-              >
-                <option value="">Marcar slot...</option>
-                {COMPANION_SLOTS.map((slot) => (
-                  <option key={slot} value={slot}>
-                    {slot}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {lastItem.modDetails.length > 0 && (
-              <ul className="mod-list">
-                {lastItem.modDetails.map((mod, idx) => (
-                  <li className="mod-item" key={`${mod.kind}-${idx}`}>
-                    <span>{mod.text}</span>
-                    <span className="mod-meta">
-                      {mod.tier !== undefined ? `T${mod.tier}` : mod.kind}
-                      {mod.roll !== undefined ? ` · ${Math.round(mod.roll * 100)}%` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {lastItem.untranslatedLines.length > 0 && (
-              <div className="alert info">
-                Linhas mantidas em português (confira se necessário): {lastItem.untranslatedLines.join("; ")}
-              </div>
-            )}
-          </div>
-        ) : (
-          <p className="muted" style={{ margin: 0 }}>
-            Pressione <span className="mono">Ctrl+Alt+C</span> sobre um item no jogo. O app apenas lê a área de
-            transferência quando você copia.
-          </p>
-        )}
-      </section>
+      {/* 4. INVENTÁRIO VISUAL (PAPERDOLL) */}
+      <InventoryPaperdoll
+        equippedGear={equippedGear}
+        hasActiveCharacter={Boolean(activeCharacter)}
+        gggAuthenticated={gggStatus.authenticated}
+        lastItem={lastItem}
+        onPasteToSlot={handlePasteToSlot}
+        onRemoveFromSlot={handleRemoveFromSlot}
+        onCreateCharacter={openNewCharModal}
+      />
+        </>
+      )}
 
       {snapshot.conflicts.length > 0 && (
         <section className="card">
@@ -544,6 +560,33 @@ export function App() {
               />
               Enviar eventos de morte do Client.txt
             </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={settings.minimizeToTray}
+                onChange={(e) => void window.luminarch.updateSettings({ minimizeToTray: e.target.checked })}
+              />
+              Minimizar para a bandeja (System Tray) ao fechar a janela
+            </label>
+            <div className="row space-between">
+              <span className="muted">
+                {updateStatus.checking
+                  ? "Verificando atualizações..."
+                  : updateStatus.available && updateStatus.latestVersion
+                    ? `Nova versão v${updateStatus.latestVersion} disponível`
+                    : updateStatus.error
+                      ? `Erro ao checar: ${updateStatus.error}`
+                      : `Versão atual: v${snapshot.appVersion}`}
+              </span>
+              <button
+                type="button"
+                className="btn"
+                disabled={updateStatus.checking}
+                onClick={() => void window.luminarch.checkForUpdates()}
+              >
+                {updateStatus.checking ? "Verificando..." : "Verificar atualizações"}
+              </button>
+            </div>
             <div className="row">
               <span className="muted">Idioma do jogo:</span>
               <select

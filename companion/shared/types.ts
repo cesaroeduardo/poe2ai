@@ -1,3 +1,5 @@
+import type { WaystoneCheckResult } from "./poe2-tools";
+
 export const COMPANION_SLOTS = [
   "Weapon",
   "Offhand",
@@ -24,6 +26,7 @@ export type CompanionSettings = {
   gameLang: "auto" | "pt" | "en";
   sendAreaHistory: boolean;
   sendDeaths: boolean;
+  minimizeToTray: boolean;
 };
 
 export type CompanionCharacter = {
@@ -78,6 +81,58 @@ export type CompanionCopiedItem = {
   capturedAt: string;
 };
 
+export type CompanionEquippedGear = {
+  id: string;
+  characterId: string;
+  slot: CompanionSlot;
+  rawText: string;
+  gameLang: "en" | "pt";
+  name: string;
+  base: string;
+  itemClass: string;
+  rarity: string;
+  itemLevel?: number;
+  corrupted: boolean;
+  modDetails: CompanionModDetail[];
+  updatedAt: string;
+};
+
+export type EconomyLine = {
+  id: string;
+  name: string;
+  divineValue: number;
+  exaltedValue: number | null;
+  change7d: number | null;
+};
+
+export type EconomySnapshot = {
+  league: string;
+  type: string;
+  exaltedPerDivine: number | null;
+  lines: EconomyLine[];
+  fetchedAt: string;
+};
+
+export type PriceCheckResponse = {
+  ok: boolean;
+  error?: string;
+  league?: string;
+  queryLabel?: string;
+  totalListings?: number;
+  tradeUrl?: string | null;
+  minPrice?: { amount: number; currency: string } | null;
+  medianPrice?: { amount: number; currency: string } | null;
+  listings?: Array<{
+    priceAmount: number;
+    priceCurrency: string;
+    accountName: string | null;
+    itemName: string;
+    itemLevel: number | null;
+  }>;
+  exaltedPerDivine?: number | null;
+  note?: string;
+};
+
 export type ConflictNotice = {
   id: string;
   entity: "character" | "gear";
@@ -116,9 +171,20 @@ export type CompanionSnapshot = {
   };
   activeCharacter: CompanionCharacter | null;
   characters: CompanionCharacter[];
+  equippedGear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
   lastArea: CompanionAreaInfo | null;
   lastItem: CompanionCopiedItem | null;
+  lastWaystoneCheck: WaystoneCheckResult | null;
   conflicts: ConflictNotice[];
+  updateStatus: {
+    checking: boolean;
+    available: boolean;
+    latestVersion: string | null;
+    downloadUrl: string | null;
+    releaseUrl: string | null;
+    checkedAt: string | null;
+    error: string | null;
+  };
   settings: CompanionSettings;
 };
 

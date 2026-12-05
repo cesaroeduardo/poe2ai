@@ -39,7 +39,8 @@ const DEFAULT_SETTINGS: CompanionSettings = {
   clientLogPath: null,
   gameLang: "auto",
   sendAreaHistory: true,
-  sendDeaths: true
+  sendDeaths: true,
+  minimizeToTray: true
 };
 
 const SCHEMA_SQL = `
@@ -556,6 +557,70 @@ export class CompanionDatabase {
         );
 
       return { gearId };
+    });
+  }
+
+  listGearForCharacter(characterId: string): Array<{
+    id: string;
+    characterId: string;
+    slot: CompanionSlot;
+    rawText: string;
+    gameLang: "en" | "pt";
+    updatedAt: string;
+  }> {
+    const rows = this.db
+      .prepare(
+        `select id, character_id, slot, raw_text, game_lang, updated_at
+         from gear
+         where character_id = ? and deleted_at is null`
+      )
+      .all(characterId) as Array<Record<string, unknown>>;
+
+    return rows.map((row) => ({
+      id: String(row.id),
+      characterId: String(row.character_id),
+      slot: String(row.slot) as CompanionSlot,
+      rawText: String(row.raw_text ?? ""),
+      gameLang: row.game_lang === "pt" ? "pt" : "en",
+      updatedAt: String(row.updated_at ?? "")
+    }));
+  }
+
+  deleteGearSlot(input: { characterId: string; slot: CompanionSlot }): { deleted: boolean } {
+    const now = new Date().toISOString();
+    return this.runInTransaction(() => {
+      const existing = this.db
+        .prepare("select id, revision from gear where character_id = ? and slot = ? and deleted_at is null")
+        .get(input.characterId, input.slot) as { id: string; revision: number } | undefined;
+
+      if (!existing) return { deleted: false };
+
+      const baseRevision = Number(existing.revision ?? 1);
+      const nextRevision = baseRevision + 1;
+
+      this.db
+        .prepare("update gear set deleted_at = ?, revision = ?, updated_at = ? where id = ?")
+        .run(now, nextRevision, now, existing.id);
+
+      this.db
+        .prepare(
+          `insert into outbox (op_id, entity, entity_id, op, payload, base_revision, created_at)
+           values (?, 'gear', ?, 'delete', ?, ?, ?)`
+        )
+        .run(
+          randomUUID(),
+          existing.id,
+          JSON.stringify({
+            id: existing.id,
+            characterId: input.characterId,
+            slot: input.slot,
+            updatedAt: now
+          }),
+          baseRevision,
+          now
+        );
+
+      return { deleted: true };
     });
   }
 
