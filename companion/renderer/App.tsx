@@ -3,6 +3,7 @@ import skillsSeed from "../vendor/guia/skills-seed.json";
 import { findPoe2Class, POE2_CLASSES } from "../shared/poe2-classes";
 import { type CompanionSlot, type CompanionSnapshot } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
+import appIconUrl from "../build/tray-icon.png";
 import { CraftPanel } from "./CraftPanel";
 import { InventoryPaperdoll } from "./InventoryPaperdoll";
 import { SessionPanel } from "./SessionPanel";
@@ -230,8 +231,8 @@ export function App() {
   return (
     <div className="app-frame">
       <div className="win-titlebar">
-        <span className="win-titlebar-dot" />
-        <span className="win-titlebar-text">LUMINARCH COMPANION</span>
+        <img className="win-titlebar-icon" src={appIconUrl} alt="" />
+        <span className="win-titlebar-text">Luminarch Companion</span>
         <span className="win-titlebar-ver">v{snapshot.appVersion}</span>
       </div>
       <div className="app-shell">
@@ -327,19 +328,76 @@ export function App() {
       {notice && <div className={`alert ${notice.type}`}>{notice.text}</div>}
 
       {updateStatus.available && updateStatus.latestVersion && (
-        <div className="alert info" style={{ marginTop: 0 }}>
-          <div className="row space-between">
-            <span>
-              Nova versão disponível: <strong>v{updateStatus.latestVersion}</strong>
-            </span>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => void window.luminarch.openUpdateDownload()}
-            >
-              Baixar atualização
-            </button>
+        <div className="alert info update-banner" style={{ marginTop: 0 }}>
+          <div className="row space-between" style={{ gap: 10 }}>
+            <div style={{ minWidth: 0 }}>
+              {updateStatus.installing ? (
+                <span>
+                  Instalando <strong>v{updateStatus.latestVersion}</strong>… o app será reiniciado em instantes.
+                </span>
+              ) : updateStatus.readyToInstall ? (
+                <span>
+                  <strong>v{updateStatus.latestVersion}</strong> baixada e pronta para instalar.
+                </span>
+              ) : updateStatus.downloading ? (
+                <span>
+                  Baixando <strong>v{updateStatus.latestVersion}</strong>…{" "}
+                  <strong className="mono">{updateStatus.downloadProgress}%</strong>
+                  {updateStatus.totalBytes > 0 && (
+                    <span className="muted mono" style={{ marginLeft: 6, fontSize: 11 }}>
+                      ({(updateStatus.downloadedBytes / (1024 * 1024)).toFixed(1)} /{" "}
+                      {(updateStatus.totalBytes / (1024 * 1024)).toFixed(1)} MB)
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span>
+                  Nova versão disponível: <strong>v{updateStatus.latestVersion}</strong>
+                </span>
+              )}
+              {updateStatus.error && (
+                <div className="muted" style={{ fontSize: 11, color: "#fca5a5", marginTop: 2 }}>
+                  {updateStatus.error}
+                </div>
+              )}
+            </div>
+            <div className="row" style={{ gap: 6, flexShrink: 0 }}>
+              {updateStatus.downloading ? (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void window.luminarch.cancelUpdateDownload()}
+                >
+                  Cancelar
+                </button>
+              ) : updateStatus.readyToInstall ? (
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={updateStatus.installing}
+                  onClick={() => void window.luminarch.installUpdate()}
+                >
+                  {updateStatus.installing ? "Instalando..." : "Reiniciar e atualizar"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => void window.luminarch.downloadUpdate()}
+                >
+                  Atualizar agora
+                </button>
+              )}
+            </div>
           </div>
+          {updateStatus.downloading && (
+            <div className="update-progress-track">
+              <div
+                className="update-progress-fill"
+                style={{ width: `${Math.max(4, updateStatus.downloadProgress)}%` }}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -390,6 +448,8 @@ export function App() {
                 </div>
               )}
             </section>
+
+            <div className="divider" />
 
             {/* 2. PERSONAGEM ATUAL */}
             <section className="card">
@@ -479,6 +539,8 @@ export function App() {
                 </div>
               )}
             </section>
+
+            <div className="divider" />
 
             {/* 3. STATUS */}
             <section className="card">
@@ -624,12 +686,9 @@ export function App() {
                 </div>
               )}
             </section>
-
-      <div className="divider" />
-
-      {/* 4. INVENTÁRIO VISUAL (PAPERDOLL) */}
           </div>
           <div className="home-col">
+            {/* 4. INVENTÁRIO */}
             <InventoryPaperdoll
               equippedGear={equippedGear}
               hasActiveCharacter={Boolean(activeCharacter)}

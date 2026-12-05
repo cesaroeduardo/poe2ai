@@ -190,9 +190,17 @@ export type CompanionSnapshot = {
     checking: boolean;
     available: boolean;
     latestVersion: string | null;
+    assetName: string | null;
     downloadUrl: string | null;
     releaseUrl: string | null;
     checkedAt: string | null;
+    downloading: boolean;
+    downloadProgress: number;
+    downloadedBytes: number;
+    totalBytes: number;
+    downloadedFilePath: string | null;
+    readyToInstall: boolean;
+    installing: boolean;
     error: string | null;
   };
   settings: CompanionSettings;

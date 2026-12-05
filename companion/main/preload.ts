@@ -28,6 +28,9 @@ export interface LuminarchBridge {
   removeItemFromSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
   updateSettings(patch: Partial<CompanionSettings>): Promise<CompanionSettings>;
   checkForUpdates(): Promise<void>;
+  downloadUpdate(): Promise<{ ok: boolean; filePath?: string; error?: string }>;
+  cancelUpdateDownload(): Promise<void>;
+  installUpdate(): Promise<{ ok: boolean; error?: string }>;
   openUpdateDownload(): Promise<void>;
   priceCheck(input?: {
     rawText?: string;
@@ -69,6 +72,9 @@ const api: LuminarchBridge = {
   removeItemFromSlot: (slot) => ipcRenderer.invoke("companion:remove-item-slot", slot),
   updateSettings: (patch) => ipcRenderer.invoke("companion:update-settings", patch),
   checkForUpdates: () => ipcRenderer.invoke("companion:check-updates"),
+  downloadUpdate: () => ipcRenderer.invoke("companion:download-update"),
+  cancelUpdateDownload: () => ipcRenderer.invoke("companion:cancel-update-download"),
+  installUpdate: () => ipcRenderer.invoke("companion:install-update"),
   openUpdateDownload: () => ipcRenderer.invoke("companion:open-update"),
   priceCheck: (input) => ipcRenderer.invoke("companion:price-check", input),
   getEconomy: (league, type) => ipcRenderer.invoke("companion:get-economy", league, type),

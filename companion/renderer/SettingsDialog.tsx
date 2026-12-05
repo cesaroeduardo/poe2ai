@@ -504,34 +504,84 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       <div className="stg-row-title">Luminarch Companion v{snapshot.appVersion}</div>
                       <div className="stg-row-desc">
                         {updateStatus.checking
-                          ? "Verificando novas releases no GitHub..."
-                          : updateStatus.available && updateStatus.latestVersion
-                            ? `Nova versão v${updateStatus.latestVersion} disponível para download.`
-                            : updateStatus.error
-                              ? `Não foi possível verificar: ${updateStatus.error}`
-                              : "Você está na versão mais recente."}
+                          ? "Verificando novas releases..."
+                          : updateStatus.installing
+                            ? `Instalando v${updateStatus.latestVersion}...`
+                            : updateStatus.downloading
+                              ? `Baixando v${updateStatus.latestVersion} (${updateStatus.downloadProgress}%${
+                                  updateStatus.totalBytes > 0
+                                    ? ` · ${(updateStatus.downloadedBytes / (1024 * 1024)).toFixed(1)} / ${(updateStatus.totalBytes / (1024 * 1024)).toFixed(1)} MB`
+                                    : ""
+                                })`
+                              : updateStatus.readyToInstall && updateStatus.latestVersion
+                                ? `v${updateStatus.latestVersion} pronta para instalar e reiniciar.`
+                                : updateStatus.available && updateStatus.latestVersion
+                                  ? `Nova versão v${updateStatus.latestVersion} disponível para instalação automática.`
+                                  : updateStatus.error
+                                    ? `Erro: ${updateStatus.error}`
+                                    : "Você está na versão mais recente."}
                       </div>
                     </div>
-                    <span className={`badge ${updateStatus.available ? "warn" : "ok"}`}>
-                      {updateStatus.available ? `v${updateStatus.latestVersion}` : "Atualizado"}
+                    <span className={`badge ${updateStatus.readyToInstall ? "ok" : updateStatus.available ? "warn" : "ok"}`}>
+                      {updateStatus.readyToInstall
+                        ? "Pronta"
+                        : updateStatus.available
+                          ? `v${updateStatus.latestVersion}`
+                          : "Atualizado"}
                     </span>
                   </div>
+                  {updateStatus.downloading && (
+                    <div className="update-progress-track" style={{ marginTop: 10 }}>
+                      <div
+                        className="update-progress-fill"
+                        style={{ width: `${Math.max(4, updateStatus.downloadProgress)}%` }}
+                      />
+                    </div>
+                  )}
                   <div className="row" style={{ marginTop: 10 }}>
                     <button
                       type="button"
                       className="btn"
-                      disabled={updateStatus.checking}
+                      disabled={updateStatus.checking || updateStatus.downloading || updateStatus.installing}
                       onClick={() => void window.luminarch.checkForUpdates()}
                     >
                       {updateStatus.checking ? "Verificando..." : "Verificar atualizações"}
                     </button>
-                    {updateStatus.available && (
+                    {updateStatus.downloading && (
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => void window.luminarch.cancelUpdateDownload()}
+                      >
+                        Cancelar download
+                      </button>
+                    )}
+                    {!updateStatus.downloading && updateStatus.readyToInstall && (
                       <button
                         type="button"
                         className="btn primary"
+                        disabled={updateStatus.installing}
+                        onClick={() => void window.luminarch.installUpdate()}
+                      >
+                        {updateStatus.installing ? "Instalando..." : "Reiniciar e atualizar"}
+                      </button>
+                    )}
+                    {!updateStatus.downloading && !updateStatus.readyToInstall && updateStatus.available && (
+                      <button
+                        type="button"
+                        className="btn primary"
+                        onClick={() => void window.luminarch.downloadUpdate()}
+                      >
+                        Atualizar para v{updateStatus.latestVersion}
+                      </button>
+                    )}
+                    {updateStatus.releaseUrl && (
+                      <button
+                        type="button"
+                        className="btn"
                         onClick={() => void window.luminarch.openUpdateDownload()}
                       >
-                        Baixar v{updateStatus.latestVersion}
+                        Notas da versão
                       </button>
                     )}
                   </div>

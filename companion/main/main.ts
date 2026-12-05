@@ -206,9 +206,17 @@ function buildSnapshot(): CompanionSnapshot {
           checking: false,
           available: false,
           latestVersion: null,
+          assetName: null,
           downloadUrl: null,
           releaseUrl: null,
           checkedAt: null,
+          downloading: false,
+          downloadProgress: 0,
+          downloadedBytes: 0,
+          totalBytes: 0,
+          downloadedFilePath: null,
+          readyToInstall: false,
+          installing: false,
           error: null
         },
     settings
@@ -352,7 +360,7 @@ function createWindow() {
     titleBarOverlay: {
       color: "#090504",
       symbolColor: "#b39b8f",
-      height: 36
+      height: 35
     },
     ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
@@ -617,9 +625,29 @@ function registerIpc() {
     await updater.checkNow();
   });
 
+  ipcMain.handle("companion:download-update", async () => {
+    return await updater.downloadUpdate();
+  });
+
+  ipcMain.handle("companion:cancel-update-download", () => {
+    updater.cancelDownload();
+  });
+
+  ipcMain.handle("companion:install-update", async () => {
+    return await updater.installUpdate({
+      isPackaged: app.isPackaged,
+      execPath: process.execPath,
+      quitApp: () => {
+        isQuitting = true;
+        app.quit();
+      },
+      openPath: (filePath) => shell.openPath(filePath)
+    });
+  });
+
   ipcMain.handle("companion:open-update", async () => {
     const status = updater.getStatus();
-    const url = status.downloadUrl || status.releaseUrl || "https://github.com/cesaroeduardo/poe2ai/releases";
+    const url = status.releaseUrl || status.downloadUrl || "https://github.com/cesaroeduardo/poe2ai/releases";
     await shell.openExternal(url);
   });
 
@@ -780,6 +808,7 @@ app.whenReady().then(() => {
   void clipWatcher.start();
   syncEngine.start();
   setTimeout(() => void updater.checkNow(), 5_000);
+  setInterval(() => void updater.checkNow(), 2 * 60 * 60 * 1000);
   sessionTickTimer = setInterval(() => {
     if (mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible()) {
       broadcastSnapshot();
