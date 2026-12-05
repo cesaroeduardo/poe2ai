@@ -8,6 +8,7 @@ import {
   type CraftOmen
 } from "../shared/craft-sim";
 import type { CompanionCopiedItem } from "../shared/types";
+import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
 
 function makeInitialItem(category: CraftItemState["category"], itemLevel = 82): CraftItemState {
   const names: Record<CraftItemState["category"], string> = {
@@ -119,7 +120,9 @@ export function CraftPanel({ lastItem }: { lastItem: CompanionCopiedItem | null 
         <div className="card-head">
           <h2 className="card-title">Simulador de Craft (PoE2)</h2>
           <div className="row" style={{ gap: 6 }}>
-            <span className="badge warn">Gasto: ~{item.spentExalted} Ex</span>
+            <span className="badge warn">
+              <CurrencyAmount prefix="Gasto: ~" amount={item.spentExalted} currency="exalted" size={14} />
+            </span>
             {lastItem && (
               <button type="button" className="btn" onClick={loadFromClipboard}>
                 Importar Ctrl+Alt+C
@@ -213,25 +216,25 @@ export function CraftPanel({ lastItem }: { lastItem: CompanionCopiedItem | null 
         {/* Currencies */}
         <div className="row" style={{ gap: 6, marginBottom: 8 }}>
           <button type="button" className="btn" onClick={() => doStep("transmutation")}>
-            Transmutation
+            <CurrencyIcon currency="transmutation" size={16} /> Transmutation
           </button>
           <button type="button" className="btn" onClick={() => doStep("augmentation")}>
-            Augmentation
+            <CurrencyIcon currency="augmentation" size={16} /> Augmentation
           </button>
           <button type="button" className="btn" onClick={() => doStep("regal")}>
-            Regal
+            <CurrencyIcon currency="regal" size={16} /> Regal
           </button>
           <button type="button" className="btn primary" onClick={() => doStep("exalted")}>
-            Exalted
+            <CurrencyIcon currency="exalted" size={16} /> Exalted
           </button>
           <button type="button" className="btn primary" onClick={() => doStep("chaos")}>
-            Chaos
+            <CurrencyIcon currency="chaos" size={16} /> Chaos
           </button>
           <button type="button" className="btn" onClick={() => doStep("annulment")}>
-            Annul
+            <CurrencyIcon currency="annulment" size={16} /> Annul
           </button>
           <button type="button" className="btn danger" onClick={() => doStep("vaal")}>
-            Vaal
+            <CurrencyIcon currency="vaal" size={16} /> Vaal
           </button>
         </div>
 
@@ -279,7 +282,12 @@ export function CraftPanel({ lastItem }: { lastItem: CompanionCopiedItem | null 
             <div className="status-row">
               <div className="status-label">Média de tentativas</div>
               <div className="status-value mono">
-                ~{odds.avgAttempts ?? "?"} ({odds.estimatedCostExalted ?? "?"} Ex)
+                ~{odds.avgAttempts ?? "?"}{" "}
+                {odds.estimatedCostExalted != null ? (
+                  <>
+                    (<CurrencyAmount amount={odds.estimatedCostExalted} currency="exalted" size={14} />)
+                  </>
+                ) : null}
               </div>
             </div>
           </div>

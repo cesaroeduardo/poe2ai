@@ -1,0 +1,506 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
+
+type SettingsDialogProps = {
+  open: boolean;
+  snapshot: CompanionSnapshot;
+  onClose: () => void;
+};
+
+type SectionId = "game" | "sync" | "window" | "account" | "updates";
+
+type SectionDef = {
+  id: SectionId;
+  group: string;
+  label: string;
+  subtitle: string;
+  keywords: string;
+};
+
+const SECTIONS: SectionDef[] = [
+  {
+    id: "game",
+    group: "Jogo",
+    label: "Client.txt & Idioma",
+    subtitle: "Caminho do log do Path of Exile 2 e idioma dos itens copiados.",
+    keywords: "client txt log pasta arquivo caminho detectar idioma portugues ingles auto jogo poe2"
+  },
+  {
+    id: "sync",
+    group: "Dados",
+    label: "Sincronização & Privacidade",
+    subtitle: "Controle o que é enviado ao servidor Luminarch e ao MCP.",
+    keywords: "sincronizacao sync privacidade historico areas mapas mortes death outbox fila nuvem mcp"
+  },
+  {
+    id: "window",
+    group: "Aplicativo",
+    label: "Janela & Bandeja",
+    subtitle: "Comportamento ao fechar a janela e execução em segundo plano.",
+    keywords: "janela bandeja system tray minimizar fechar segundo plano background"
+  },
+  {
+    id: "account",
+    group: "Conexão",
+    label: "Conta & Servidor",
+    subtitle: "Conta vinculada, URL do servidor Luminarch e OAuth da GGG.",
+    keywords: "conta email servidor url api ggg oauth pkce client id dashboard desvincular sair"
+  },
+  {
+    id: "updates",
+    group: "Aplicativo",
+    label: "Atualizações & Sobre",
+    subtitle: "Versão instalada e verificação automática via GitHub Releases.",
+    keywords: "atualizacao update versao github release baixar sobre"
+  }
+];
+
+function SectionIcon({ id }: { id: SectionId }) {
+  const props = {
+    width: 15,
+    height: 15,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const
+  };
+  switch (id) {
+    case "game":
+      return (
+        <svg {...props}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+      );
+    case "sync":
+      return (
+        <svg {...props}>
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+      );
+    case "window":
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="18" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="18" x2="12" y2="21" />
+        </svg>
+      );
+    case "account":
+      return (
+        <svg {...props}>
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      );
+    case "updates":
+      return (
+        <svg {...props}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      );
+  }
+}
+
+function ToggleSwitch({
+  checked,
+  label,
+  description,
+  onChange
+}: {
+  checked: boolean;
+  label: string;
+  description: string;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <div className="stg-row">
+      <div className="stg-row-info">
+        <div className="stg-row-title">{label}</div>
+        <div className="stg-row-desc">{description}</div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        className={`stg-switch ${checked ? "on" : ""}`}
+        onClick={() => onChange(!checked)}
+      >
+        <span className="stg-switch-knob" />
+      </button>
+    </div>
+  );
+}
+
+const LANG_OPTIONS: Array<{ value: CompanionSettings["gameLang"]; title: string; sub: string }> = [
+  { value: "auto", title: "Automático", sub: "Detecta PT ou EN" },
+  { value: "pt", title: "Português", sub: "Cliente PT-BR" },
+  { value: "en", title: "Inglês", sub: "Cliente EN" }
+];
+
+export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps) {
+  const [activeSection, setActiveSection] = useState<SectionId>("game");
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  const normalizedQuery = query
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const filteredSections = useMemo(() => {
+    if (!normalizedQuery) return SECTIONS;
+    return SECTIONS.filter((s) => {
+      const hay = `${s.group} ${s.label} ${s.subtitle} ${s.keywords}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+      return normalizedQuery.split(/\s+/).every((word) => hay.includes(word));
+    });
+  }, [normalizedQuery]);
+
+  useEffect(() => {
+    if (filteredSections.length > 0 && !filteredSections.some((s) => s.id === activeSection)) {
+      setActiveSection(filteredSections[0].id);
+    }
+  }, [filteredSections, activeSection]);
+
+  if (!open) return null;
+
+  const { settings, logStatus, linkStatus, syncStatus, updateStatus } = snapshot;
+  const currentSection = filteredSections.find((s) => s.id === activeSection) ?? filteredSections[0] ?? null;
+
+  const groups = Array.from(new Set(filteredSections.map((s) => s.group)));
+
+  return (
+    <div className="stg-backdrop" onClick={onClose}>
+      <div
+        className="stg-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Configurações"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Sidebar esquerda (estilo macOS / TrueDiv v1.2) */}
+        <aside className="stg-sidebar">
+          <div className="stg-sidebar-head">
+            <h2 className="stg-title">Configurações</h2>
+          </div>
+
+          <div className="stg-search-wrap">
+            <svg
+              className="stg-search-icon"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              ref={searchRef}
+              className="stg-search"
+              placeholder="Buscar ajuste..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="stg-search-clear"
+                aria-label="Limpar busca"
+                onClick={() => {
+                  setQuery("");
+                  searchRef.current?.focus();
+                }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          <nav className="stg-nav">
+            {groups.map((group) => (
+              <div key={group} className="stg-nav-group">
+                <div className="stg-nav-group-label">{group}</div>
+                {filteredSections
+                  .filter((s) => s.group === group)
+                  .map((sec) => (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      className={`stg-nav-item ${currentSection?.id === sec.id ? "active" : ""}`}
+                      onClick={() => setActiveSection(sec.id)}
+                    >
+                      <SectionIcon id={sec.id} />
+                      <span>{sec.label}</span>
+                    </button>
+                  ))}
+              </div>
+            ))}
+            {filteredSections.length === 0 && (
+              <div className="stg-nav-empty">
+                Nenhum ajuste para "{query}".
+              </div>
+            )}
+          </nav>
+        </aside>
+
+        {/* Painel principal direito */}
+        <div className="stg-main">
+          <header className="stg-main-head">
+            <div>
+              <h3 className="stg-section-title">{currentSection ? currentSection.label : "Sem resultados"}</h3>
+              {currentSection && <p className="stg-section-sub">{currentSection.subtitle}</p>}
+            </div>
+            <button type="button" className="stg-close-btn" title="Fechar (Esc)" onClick={onClose}>
+              ×
+            </button>
+          </header>
+
+          <div className="stg-main-body">
+            {!currentSection && (
+              <div className="stg-empty-state">
+                <p className="muted">Nenhuma configuração encontrada para "{query}".</p>
+                <button type="button" className="btn" onClick={() => setQuery("")}>
+                  Limpar busca
+                </button>
+              </div>
+            )}
+
+            {currentSection?.id === "game" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Arquivo Client.txt</div>
+                      <div className="stg-row-desc">
+                        Lido apenas localmente para detectar troca de áreas, nível e mortes.
+                      </div>
+                    </div>
+                    <span className={`badge ${logStatus.ok ? "ok" : "err"}`}>
+                      {logStatus.ok ? "Conectado" : "Não encontrado"}
+                    </span>
+                  </div>
+                  {logStatus.file && <div className="stg-code-box mono">{logStatus.file}</div>}
+                  <div className="row" style={{ marginTop: 8 }}>
+                    <button type="button" className="btn primary" onClick={() => void window.luminarch.detectClientLog()}>
+                      Detectar automaticamente
+                    </button>
+                    <button type="button" className="btn" onClick={() => void window.luminarch.pickClientLog()}>
+                      Escolher arquivo...
+                    </button>
+                  </div>
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                    Idioma do jogo
+                  </div>
+                  <div className="stg-row-desc" style={{ marginBottom: 10 }}>
+                    Usado no parser de itens (`Ctrl+Alt+C`), Waystones e presets de Regex.
+                  </div>
+                  <div className="stg-visual-grid">
+                    {LANG_OPTIONS.map((opt) => {
+                      const active = settings.gameLang === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={`stg-visual-card ${active ? "active" : ""}`}
+                          onClick={() => void window.luminarch.updateSettings({ gameLang: opt.value })}
+                        >
+                          <span className="stg-visual-title">{opt.title}</span>
+                          <span className="stg-visual-sub">{opt.sub}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentSection?.id === "sync" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <ToggleSwitch
+                    checked={settings.sendAreaHistory}
+                    label="Enviar histórico de áreas"
+                    description="Salva a linha do tempo de mapas/zonas visitadas. Se desligado, envia apenas a área atual."
+                    onChange={(v) => void window.luminarch.updateSettings({ sendAreaHistory: v })}
+                  />
+                  <div className="stg-divider" />
+                  <ToggleSwitch
+                    checked={settings.sendDeaths}
+                    label="Enviar eventos de morte"
+                    description="Registra mortes lidas no Client.txt para a IA identificar zonas e mods difíceis."
+                    onChange={(v) => void window.luminarch.updateSettings({ sendDeaths: v })}
+                  />
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Fila offline (Outbox)</div>
+                      <div className="stg-row-desc">
+                        {syncStatus.pendingOps} operação(ões) pendente(s) · catálogo {syncStatus.catalogVersion ?? "local"}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={syncStatus.syncing || !linkStatus.linked}
+                      onClick={() => void window.luminarch.syncNow()}
+                    >
+                      {syncStatus.syncing ? "Sincronizando..." : "Sincronizar agora"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentSection?.id === "window" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <ToggleSwitch
+                    checked={settings.minimizeToTray}
+                    label="Minimizar para a bandeja (System Tray)"
+                    description="Ao clicar no X, o Companion continua monitorando o Client.txt na bandeja do sistema em vez de encerrar."
+                    onChange={(v) => void window.luminarch.updateSettings({ minimizeToTray: v })}
+                  />
+                </div>
+              </div>
+            )}
+
+            {currentSection?.id === "account" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Status do dispositivo</div>
+                      <div className="stg-row-desc">
+                        {linkStatus.linked
+                          ? linkStatus.email
+                            ? `Conectado como ${linkStatus.email}`
+                            : `Dispositivo vinculado (${linkStatus.deviceId?.slice(0, 8)}...)`
+                          : "Este PC ainda não está conectado a uma conta Luminarch."}
+                      </div>
+                    </div>
+                    <span className={`badge ${linkStatus.linked ? "ok" : "warn"}`}>
+                      {linkStatus.linked ? "Vinculado" : "Desconectado"}
+                    </span>
+                  </div>
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <button type="button" className="btn" onClick={() => void window.luminarch.openDashboard()}>
+                      Abrir Dashboard web
+                    </button>
+                    {linkStatus.linked && (
+                      <button
+                        type="button"
+                        className="btn danger"
+                        onClick={() => void window.luminarch.unlinkDevice()}
+                      >
+                        Desvincular este PC
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="stg-group-card" style={{ display: "grid", gap: 10 }}>
+                  <div>
+                    <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                      URL do servidor Luminarch
+                    </div>
+                    <input
+                      className="input mono"
+                      style={{ width: "100%" }}
+                      value={settings.apiBaseUrl}
+                      onChange={(e) => void window.luminarch.updateSettings({ apiBaseUrl: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <div className="stg-row-title" style={{ marginBottom: 4 }}>
+                      GGG Public OAuth Client ID (PKCE, opcional)
+                    </div>
+                    <input
+                      className="input mono"
+                      style={{ width: "100%" }}
+                      placeholder="opcional — só se possuir app público na GGG"
+                      value={settings.gggPublicClientId}
+                      onChange={(e) => void window.luminarch.updateSettings({ gggPublicClientId: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {currentSection?.id === "updates" && (
+              <div className="stg-stack">
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Luminarch Companion v{snapshot.appVersion}</div>
+                      <div className="stg-row-desc">
+                        {updateStatus.checking
+                          ? "Verificando novas releases no GitHub..."
+                          : updateStatus.available && updateStatus.latestVersion
+                            ? `Nova versão v${updateStatus.latestVersion} disponível para download.`
+                            : updateStatus.error
+                              ? `Não foi possível verificar: ${updateStatus.error}`
+                              : "Você está na versão mais recente."}
+                      </div>
+                    </div>
+                    <span className={`badge ${updateStatus.available ? "warn" : "ok"}`}>
+                      {updateStatus.available ? `v${updateStatus.latestVersion}` : "Atualizado"}
+                    </span>
+                  </div>
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={updateStatus.checking}
+                      onClick={() => void window.luminarch.checkForUpdates()}
+                    >
+                      {updateStatus.checking ? "Verificando..." : "Verificar atualizações"}
+                    </button>
+                    {updateStatus.available && (
+                      <button
+                        type="button"
+                        className="btn primary"
+                        onClick={() => void window.luminarch.openUpdateDownload()}
+                      >
+                        Baixar v{updateStatus.latestVersion}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

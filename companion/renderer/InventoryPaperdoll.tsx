@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { resolveItemIconUrl } from "../shared/item-icons";
-import type { CompanionCopiedItem, CompanionEquippedGear, CompanionSlot } from "../shared/types";
+import { CurrencyAmount } from "./CurrencyIcon";
+import type {
+  CompanionCopiedItem,
+  CompanionEquippedGear,
+  CompanionSlot,
+  PriceCheckResponse
+} from "../shared/types";
 
 type InventoryPaperdollProps = {
   equippedGear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
@@ -146,12 +152,39 @@ export function InventoryPaperdoll({
   const [weaponSet, setWeaponSet] = useState<1 | 2>(1);
   const [offhandSet, setOffhandSet] = useState<1 | 2>(1);
   const [pasting, setPasting] = useState(false);
+  const [pricing, setPricing] = useState(false);
+  const [priceRes, setPriceRes] = useState<PriceCheckResponse | null>(null);
+  const [priceErr, setPriceErr] = useState<string | null>(null);
 
   const activeWeaponSlot: CompanionSlot = weaponSet === 1 ? "Weapon" : "Weapon2";
   const activeOffhandSlot: CompanionSlot = offhandSet === 1 ? "Offhand" : "Offhand2";
 
   const equippedCount = Object.keys(equippedGear).length;
   const selectedItem = equippedGear[selectedSlot] ?? null;
+
+  useEffect(() => {
+    setPriceRes(null);
+    setPriceErr(null);
+  }, [selectedSlot, selectedItem?.id]);
+
+  async function runSlotPriceCheck() {
+    if (!selectedItem) return;
+    setPricing(true);
+    setPriceErr(null);
+    const res = await window.luminarch.priceCheck({
+      name: selectedItem.name || undefined,
+      baseType: selectedItem.base || undefined,
+      rarity: selectedItem.rarity,
+      itemLevel: selectedItem.itemLevel,
+      corrupted: selectedItem.corrupted
+    });
+    setPricing(false);
+    if (!res.ok) {
+      setPriceErr(res.error ?? "Não foi possível consultar o Trade.");
+      return;
+    }
+    setPriceRes(res);
+  }
 
   useEffect(() => {
     function handleWindowPaste(event: ClipboardEvent) {
@@ -410,6 +443,16 @@ export function InventoryPaperdoll({
                 {selectedItem && (
                   <button
                     type="button"
+                    className="btn"
+                    disabled={pricing}
+                    onClick={() => void runSlotPriceCheck()}
+                  >
+                    {pricing ? "Consultando..." : "Price check"}
+                  </button>
+                )}
+                {selectedItem && (
+                  <button
+                    type="button"
                     className="btn danger"
                     onClick={() => void onRemoveFromSlot(selectedSlot)}
                   >
@@ -418,6 +461,59 @@ export function InventoryPaperdoll({
                 )}
               </div>
             </div>
+
+            {priceErr && (
+              <div className="alert err" style={{ marginTop: 8 }}>
+                {priceErr}
+              </div>
+            )}
+
+            {priceRes && (
+              <div className="status-row" style={{ marginTop: 10 }}>
+                <div className="row space-between">
+                  <div className="row" style={{ gap: 6 }}>
+                    {priceRes.medianPrice ? (
+                      <span className="badge ok">
+                        <CurrencyAmount
+                          prefix="Mediana:"
+                          amount={priceRes.medianPrice.amount}
+                          currency={priceRes.medianPrice.currency}
+                        />
+                      </span>
+                    ) : (
+                      <span className="badge warn">Sem anúncios</span>
+                    )}
+                    {priceRes.minPrice && (
+                      <span className="badge">
+                        <CurrencyAmount
+                          prefix="Mín:"
+                          amount={priceRes.minPrice.amount}
+                          currency={priceRes.minPrice.currency}
+                        />
+                      </span>
+                    )}
+                    <span className="muted" style={{ fontSize: 11.5 }}>
+                      {priceRes.totalListings ?? 0} anúncio(s) · {priceRes.league}
+                    </span>
+                  </div>
+                  {priceRes.tradeUrl && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ padding: "4px 10px", fontSize: 11.5 }}
+                      onClick={() => void window.luminarch.openExternalUrl(priceRes.tradeUrl!)}
+                    >
+                      Abrir no Trade
+                    </button>
+                  )}
+                </div>
+                {priceRes.note && (
+                  <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>
+                    {priceRes.note}
+                  </div>
+                )}
+              </div>
+            )}
 
             {selectedItem && selectedItem.modDetails.length > 0 && (
               <ul className="mod-list" style={{ marginTop: 10 }}>

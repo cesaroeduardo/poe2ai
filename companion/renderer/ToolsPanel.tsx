@@ -6,6 +6,7 @@ import {
   type WaystoneCheckResult
 } from "../shared/poe2-tools";
 import type { CompanionCopiedItem, EconomySnapshot, PriceCheckResponse } from "../shared/types";
+import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
 
 export function WaystoneAlertCard({ check }: { check: WaystoneCheckResult }) {
   const badgeCls = check.riskLevel === "danger" ? "err" : check.riskLevel === "caution" ? "warn" : "ok";
@@ -123,7 +124,13 @@ export function EconomyAndPricePanel({
                 <strong>{priceRes.queryLabel}</strong>
                 <div className="muted" style={{ fontSize: 11.5 }}>
                   Liga: {priceRes.league} · {priceRes.totalListings ?? 0} anúncio(s)
-                  {priceRes.exaltedPerDivine ? ` · 1 Div ≈ ${priceRes.exaltedPerDivine} Ex` : ""}
+                  {priceRes.exaltedPerDivine ? (
+                    <>
+                      {" · "}
+                      <CurrencyAmount amount={1} currency="divine" size={13} /> ≈{" "}
+                      <CurrencyAmount amount={priceRes.exaltedPerDivine} currency="exalted" size={13} />
+                    </>
+                  ) : null}
                 </div>
               </div>
               {priceRes.tradeUrl && (
@@ -140,11 +147,19 @@ export function EconomyAndPricePanel({
             {priceRes.medianPrice ? (
               <div className="row" style={{ marginTop: 10 }}>
                 <span className="badge ok">
-                  Mediana: {priceRes.medianPrice.amount} {priceRes.medianPrice.currency}
+                  <CurrencyAmount
+                    prefix="Mediana:"
+                    amount={priceRes.medianPrice.amount}
+                    currency={priceRes.medianPrice.currency}
+                  />
                 </span>
                 {priceRes.minPrice && (
                   <span className="badge">
-                    Mínimo: {priceRes.minPrice.amount} {priceRes.minPrice.currency}
+                    <CurrencyAmount
+                      prefix="Mínimo:"
+                      amount={priceRes.minPrice.amount}
+                      currency={priceRes.minPrice.currency}
+                    />
                   </span>
                 )}
               </div>
@@ -163,7 +178,7 @@ export function EconomyAndPricePanel({
                       {l.itemLevel ? ` (iLvl ${l.itemLevel})` : ""}
                     </span>
                     <span className="mod-meta">
-                      {l.priceAmount} {l.priceCurrency}
+                      <CurrencyAmount amount={l.priceAmount} currency={l.priceCurrency} size={14} />
                     </span>
                   </li>
                 ))}
@@ -195,14 +210,27 @@ export function EconomyAndPricePanel({
           <>
             <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
               Liga ativa: <strong>{economy.league}</strong>
-              {economy.exaltedPerDivine ? ` · 1 Divine = ${economy.exaltedPerDivine} Exalted` : ""}
+              {economy.exaltedPerDivine ? (
+                <>
+                  {" · "}
+                  <CurrencyAmount amount={1} currency="divine" size={14} /> ={" "}
+                  <CurrencyAmount amount={economy.exaltedPerDivine} currency="exalted" size={14} />
+                </>
+              ) : null}
             </div>
             <ul className="mod-list">
               {economy.lines.slice(0, 15).map((line) => (
                 <li className="mod-item" key={line.id}>
-                  <span>{line.name}</span>
+                  <span className="currency-inline">
+                    <CurrencyIcon currency={line.name} size={16} />
+                    <span>{line.name}</span>
+                  </span>
                   <span className="mod-meta">
-                    {line.exaltedValue != null ? `${line.exaltedValue} Ex` : `${line.divineValue} Div`}
+                    {line.exaltedValue != null ? (
+                      <CurrencyAmount amount={line.exaltedValue} currency="exalted" size={14} />
+                    ) : (
+                      <CurrencyAmount amount={line.divineValue} currency="divine" size={14} />
+                    )}
                     {line.change7d != null ? ` (${line.change7d >= 0 ? "+" : ""}${line.change7d}%)` : ""}
                   </span>
                 </li>

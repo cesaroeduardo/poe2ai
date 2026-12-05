@@ -6,6 +6,7 @@ import { ClassCrest } from "./ClassCrest";
 import { CraftPanel } from "./CraftPanel";
 import { InventoryPaperdoll } from "./InventoryPaperdoll";
 import { SessionPanel } from "./SessionPanel";
+import { SettingsDialog } from "./SettingsDialog";
 import { EconomyAndPricePanel, RegexGeneratorPanel, WaystoneAlertCard } from "./ToolsPanel";
 
 type SkillEntry = { en: string; pt: string };
@@ -215,8 +216,8 @@ export function App() {
           >
             {syncStatus.syncing ? "Sincronizando..." : "Sincronizar"}
           </button>
-          <button className="btn" onClick={() => setShowSettings((v) => !v)}>
-            {showSettings ? "Fechar" : "Ajustes"}
+          <button className="btn" onClick={() => setShowSettings(true)}>
+            Configurações
           </button>
         </div>
       </header>
@@ -293,10 +294,11 @@ export function App() {
       {activeTab === "craft" && <CraftPanel lastItem={lastItem} />}
 
       {activeTab === "main" && (
-        <>
-          {lastWaystoneCheck?.isWaystone && <WaystoneAlertCard check={lastWaystoneCheck} />}
+        <div className="home-two-col">
+          <div className="home-col">
+            {lastWaystoneCheck?.isWaystone && <WaystoneAlertCard check={lastWaystoneCheck} />}
 
-          {/* 1. STATUS */}
+            {/* 1. STATUS */}
       <section className="card">
         <div className="card-head">
           <h2 className="card-title">Status</h2>
@@ -472,8 +474,12 @@ export function App() {
         {activeCharacter ? (
           <div className="row space-between">
             <div className="char-summary">
-              <span className="class-crest">
-                <ClassCrest className={activeCharacter.class} size={24} />
+              <span className="class-crest" style={{ width: 42, height: 42, padding: 0, border: "none", background: "transparent" }}>
+                <ClassCrest
+                  className={activeCharacter.class}
+                  ascendancy={activeCharacter.ascendancy}
+                  size={42}
+                />
               </span>
               <div>
                 <strong>{activeCharacter.name}</strong>
@@ -564,16 +570,19 @@ export function App() {
       <div className="divider" />
 
       {/* 4. INVENTÁRIO VISUAL (PAPERDOLL) */}
-      <InventoryPaperdoll
-        equippedGear={equippedGear}
-        hasActiveCharacter={Boolean(activeCharacter)}
-        gggAuthenticated={gggStatus.authenticated}
-        lastItem={lastItem}
-        onPasteToSlot={handlePasteToSlot}
-        onRemoveFromSlot={handleRemoveFromSlot}
-        onCreateCharacter={openNewCharModal}
-      />
-        </>
+          </div>
+          <div className="home-col">
+            <InventoryPaperdoll
+              equippedGear={equippedGear}
+              hasActiveCharacter={Boolean(activeCharacter)}
+              gggAuthenticated={gggStatus.authenticated}
+              lastItem={lastItem}
+              onPasteToSlot={handlePasteToSlot}
+              onRemoveFromSlot={handleRemoveFromSlot}
+              onCreateCharacter={openNewCharModal}
+            />
+          </div>
+        </div>
       )}
 
       {snapshot.conflicts.length > 0 && (
@@ -589,99 +598,8 @@ export function App() {
         </section>
       )}
 
-      {/* AJUSTES COMPACTOS */}
-      {showSettings && (
-        <section className="card">
-          <div className="card-head">
-            <h2 className="card-title">Ajustes compactos</h2>
-          </div>
-          <div style={{ display: "grid", gap: 10 }}>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={settings.sendAreaHistory}
-                onChange={(e) => void window.luminarch.updateSettings({ sendAreaHistory: e.target.checked })}
-              />
-              Enviar histórico de áreas (senão envia só a área atual)
-            </label>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={settings.sendDeaths}
-                onChange={(e) => void window.luminarch.updateSettings({ sendDeaths: e.target.checked })}
-              />
-              Enviar eventos de morte do Client.txt
-            </label>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={settings.minimizeToTray}
-                onChange={(e) => void window.luminarch.updateSettings({ minimizeToTray: e.target.checked })}
-              />
-              Minimizar para a bandeja (System Tray) ao fechar a janela
-            </label>
-            <div className="row space-between">
-              <span className="muted">
-                {updateStatus.checking
-                  ? "Verificando atualizações..."
-                  : updateStatus.available && updateStatus.latestVersion
-                    ? `Nova versão v${updateStatus.latestVersion} disponível`
-                    : updateStatus.error
-                      ? `Erro ao checar: ${updateStatus.error}`
-                      : `Versão atual: v${snapshot.appVersion}`}
-              </span>
-              <button
-                type="button"
-                className="btn"
-                disabled={updateStatus.checking}
-                onClick={() => void window.luminarch.checkForUpdates()}
-              >
-                {updateStatus.checking ? "Verificando..." : "Verificar atualizações"}
-              </button>
-            </div>
-            <div className="row">
-              <span className="muted">Idioma do jogo:</span>
-              <select
-                className="select"
-                value={settings.gameLang}
-                onChange={(e) =>
-                  void window.luminarch.updateSettings({
-                    gameLang: e.target.value as "auto" | "pt" | "en"
-                  })
-                }
-              >
-                <option value="auto">Automático</option>
-                <option value="pt">Português</option>
-                <option value="en">Inglês</option>
-              </select>
-            </div>
-            <div style={{ display: "grid", gap: 4 }}>
-              <span className="muted">URL do servidor Luminarch</span>
-              <input
-                className="input mono"
-                value={settings.apiBaseUrl}
-                onChange={(e) => void window.luminarch.updateSettings({ apiBaseUrl: e.target.value })}
-              />
-            </div>
-            <div style={{ display: "grid", gap: 4 }}>
-              <span className="muted">GGG Public OAuth Client ID (PKCE, sem segredo)</span>
-              <input
-                className="input mono"
-                placeholder="opcional"
-                value={settings.gggPublicClientId}
-                onChange={(e) => void window.luminarch.updateSettings({ gggPublicClientId: e.target.value })}
-              />
-            </div>
-            {linkStatus.linked && (
-              <div className="row">
-                <button className="btn danger" onClick={() => void window.luminarch.unlinkDevice()}>
-                  Desvincular este PC
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+      {/* DIALOG DE CONFIGURAÇÕES (estilo TrueDiv v1.2) */}
+      <SettingsDialog open={showSettings} snapshot={snapshot} onClose={() => setShowSettings(false)} />
 
       {/* MODAL DE PERSONAGEM */}
       {showCharModal && (
@@ -736,8 +654,8 @@ export function App() {
                           setCharAscendancy("");
                         }}
                       >
-                        <span className="class-crest" style={{ width: 32, height: 32 }}>
-                          <ClassCrest className={cls.id} size={20} />
+                        <span className="class-crest" style={{ width: 36, height: 36, padding: 0, border: "none", background: "transparent" }}>
+                          <ClassCrest className={cls.id} size={36} />
                         </span>
                         <div>
                           <div className="class-option-name">{cls.nameEn}</div>
@@ -753,18 +671,28 @@ export function App() {
 
               <div style={{ display: "grid", gap: 6 }}>
                 <span className="status-label">Ascendência (opcional)</span>
-                <select
-                  className="select"
-                  value={charAscendancy}
-                  onChange={(e) => setCharAscendancy(e.target.value)}
-                >
-                  <option value="">Sem ascendência</option>
+                <div className="row" style={{ gap: 8 }}>
+                  <button
+                    type="button"
+                    className={`class-option ${charAscendancy === "" ? "selected" : ""}`}
+                    style={{ padding: "6px 10px" }}
+                    onClick={() => setCharAscendancy("")}
+                  >
+                    <span className="class-option-name">Sem ascendência</span>
+                  </button>
                   {selectedClassInfo.ascendancies.map((asc) => (
-                    <option key={asc} value={asc}>
-                      {asc}
-                    </option>
+                    <button
+                      type="button"
+                      key={asc}
+                      className={`class-option ${charAscendancy === asc ? "selected" : ""}`}
+                      style={{ padding: "6px 10px" }}
+                      onClick={() => setCharAscendancy(asc)}
+                    >
+                      <ClassCrest className={selectedClassInfo.id} ascendancy={asc} size={28} />
+                      <span className="class-option-name">{asc}</span>
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
 
               <div style={{ display: "grid", gap: 6 }}>
