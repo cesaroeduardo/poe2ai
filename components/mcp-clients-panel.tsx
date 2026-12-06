@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Copy, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sparkles } from "lucide-react";
 import { Accordion, type AccordionItem } from "@/components/ui/disclosure";
 import { Inset, Panel, Shell, ShellHeader } from "@/components/ui/surface";
-import { CopyPromptButton } from "@/components/CopyPromptButton";
+import { McpCopyControls } from "@/components/mcp-copy-controls";
+import { mcpResourceUrl } from "@/lib/mcp/constants";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
 const MCP_CLIENTS = [
@@ -94,77 +93,25 @@ export function McpClientsPanel({
   appUrl: string;
   locale: Locale;
 }) {
-  const [copiedUrl, setCopiedUrl] = useState(false);
-  const [origin, setOrigin] = useState(() => appUrl.replace(/\/+$/, ""));
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location?.origin) {
-      setOrigin(window.location.origin.replace(/\/+$/, ""));
-    }
-  }, []);
-
-  const mcpUrl = `${origin}/api/mcp`;
-
-  async function copyUrl() {
-    try {
-      await navigator.clipboard.writeText(mcpUrl);
-      setCopiedUrl(true);
-      setTimeout(() => setCopiedUrl(false), 2000);
-    } catch {
-      // Clipboard unavailable.
-    }
-  }
-
-  const copyUrlLabel =
-    locale === "pt"
-      ? "Copiar URL"
-      : locale === "es"
-        ? "Copiar URL"
-        : locale === "fr"
-          ? "Copier l'URL"
-          : "Copy URL";
+  const mcpUrl = mcpResourceUrl(appUrl);
 
   return (
-    <Shell>
+    <Shell id="mcp" className="scroll-mt-6">
       <ShellHeader
         icon={Sparkles}
         title={dictionary.dashboard.mcpTitle}
-        subtitle={dictionary.dashboard.mcpSubtitle}
+        subtitle={dictionary.common.mcpSetupHelp}
       />
 
       <Panel className="space-y-3 p-3.5">
         <Inset className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 basis-full sm:flex-1">
             <p className="text-[11px] font-medium text-poe-rust">
               {dictionary.dashboard.mcpEndpointLabel}
             </p>
             <p className="mt-0.5 break-all font-mono text-xs text-white select-all sm:text-sm">{mcpUrl}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={copyUrl}>
-              <span className="relative inline-flex h-3 w-3 items-center justify-center" aria-hidden="true">
-                <Copy
-                  className={`absolute inset-0 h-3 w-3 transition-all duration-200 ease-out ${
-                    copiedUrl ? "scale-50 opacity-0 blur-[3px]" : "scale-100 opacity-100 blur-0"
-                  }`}
-                />
-                <Check
-                  className={`absolute inset-0 h-3 w-3 transition-all duration-200 ease-out ${
-                    copiedUrl ? "scale-100 opacity-100 blur-0" : "scale-50 opacity-0 blur-[3px]"
-                  }`}
-                />
-              </span>
-              {copiedUrl ? dictionary.dashboard.copied : copyUrlLabel}
-            </Button>
-            <CopyPromptButton
-              label={dictionary.common.openInChatGPT}
-              copiedLabel={dictionary.common.promptCopied}
-              locale={locale}
-              appUrl={origin}
-              variant="primary"
-              size="sm"
-            />
-          </div>
+          <McpCopyControls appUrl={appUrl} common={dictionary.common} locale={locale} />
         </Inset>
 
         <Accordion

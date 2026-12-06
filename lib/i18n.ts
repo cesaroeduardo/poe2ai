@@ -19,7 +19,11 @@ export const dictionaries = {
   en: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Copy prompt",
+      copyPrompt: "Copy prompt",
+      copyMcpUrl: "Copy MCP URL",
+      mcpUrlCopied: "MCP URL copied",
+      copyFailed: "Could not copy",
+      mcpSetupHelp: "Add the URL in your AI client and sign in via OAuth. Then paste the prompt into the model’s instructions.",
       promptCopied: "Prompt copied!",
       downloadCompanion: "Download Companion",
       dashboard: "Dashboard",
@@ -229,7 +233,11 @@ export const dictionaries = {
   pt: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Copiar prompt",
+      copyPrompt: "Copiar prompt",
+      copyMcpUrl: "Copiar URL do MCP",
+      mcpUrlCopied: "URL do MCP copiada",
+      copyFailed: "Não foi possível copiar",
+      mcpSetupHelp: "Adicione a URL no seu cliente de IA e autorize via OAuth. Depois, cole o prompt nas instruções do modelo.",
       promptCopied: "Prompt copiado!",
       downloadCompanion: "Baixar Companion",
       dashboard: "Dashboard",
@@ -439,7 +447,11 @@ export const dictionaries = {
   es: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Copiar prompt",
+      copyPrompt: "Copiar prompt",
+      copyMcpUrl: "Copiar URL del MCP",
+      mcpUrlCopied: "URL del MCP copiada",
+      copyFailed: "No se pudo copiar",
+      mcpSetupHelp: "Añade la URL en tu cliente de IA y autoriza el acceso con OAuth. Luego pega el prompt en las instrucciones del modelo.",
       promptCopied: "¡Prompt copiado!",
       downloadCompanion: "Descargar Companion",
       dashboard: "Panel",
@@ -649,7 +661,11 @@ export const dictionaries = {
   fr: {
     common: {
       appName: "Luminarch Companion",
-      openInChatGPT: "Copier le prompt",
+      copyPrompt: "Copier le prompt",
+      copyMcpUrl: "Copier l’URL du MCP",
+      mcpUrlCopied: "URL du MCP copiée",
+      copyFailed: "Impossible de copier",
+      mcpSetupHelp: "Ajoutez l’URL dans votre client IA et autorisez l’accès via OAuth. Puis collez le prompt dans les instructions du modèle.",
       promptCopied: "Prompt copié !",
       downloadCompanion: "Télécharger Companion",
       dashboard: "Tableau de bord",

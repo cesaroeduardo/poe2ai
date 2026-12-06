@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Inset, Panel, Shell, ShellHeader } from "@/components/ui/surface";
 import { NumberPopIn, Tooltip } from "@/components/ui/transitions";
-import { CopyPromptButton } from "@/components/CopyPromptButton";
+import { McpCopyControls } from "@/components/mcp-copy-controls";
 import type { Dictionary, Locale } from "@/lib/i18n";
 
 const DISMISSED_KEY = "luminarch.onboarding.dismissed";
@@ -23,7 +23,6 @@ type Copy = {
     characterTitle: string;
     characterBody: string;
     aiTitle: string;
-    aiBody: string;
   };
 };
 
@@ -40,7 +39,6 @@ function getCopy(locale: Locale): Copy {
         characterTitle: "Sincronizar um personagem",
         characterBody: "Conecte sua conta GGG ou cadastre seu personagem pelo Companion.",
         aiTitle: "Conectar sua IA via MCP",
-        aiBody: "Copie o prompt guiado e cole no ChatGPT, Claude, Gemini ou Grok.",
       },
     };
   }
@@ -56,7 +54,6 @@ function getCopy(locale: Locale): Copy {
         characterTitle: "Sincronizar un personaje",
         characterBody: "Conecta tu cuenta GGG o agrega tu personaje desde Companion.",
         aiTitle: "Conectar tu IA via MCP",
-        aiBody: "Copia el prompt guiado y pegalo en ChatGPT, Claude, Gemini o Grok.",
       },
     };
   }
@@ -72,7 +69,6 @@ function getCopy(locale: Locale): Copy {
         characterTitle: "Synchroniser un personnage",
         characterBody: "Connectez votre compte GGG ou ajoutez un personnage via Companion.",
         aiTitle: "Connecter votre IA via MCP",
-        aiBody: "Copiez le prompt guide et collez-le dans ChatGPT, Claude, Gemini ou Grok.",
       },
     };
   }
@@ -87,7 +83,6 @@ function getCopy(locale: Locale): Copy {
       characterTitle: "Sync a character",
       characterBody: "Connect your GGG account or add a character in the Companion app.",
       aiTitle: "Connect your AI via MCP",
-      aiBody: "Copy the guided setup prompt and paste it into ChatGPT, Claude, Gemini, or Grok.",
     },
   };
 }
@@ -179,19 +174,15 @@ export function OnboardingChecklist({
     {
       num: "03",
       title: copy.steps.aiTitle,
-      body: copy.steps.aiBody,
+      body: dictionary.common.mcpSetupHelp,
       done: mcpDone,
       action: (
-        <span onClick={markMcpDone} className="inline-flex">
-          <CopyPromptButton
-            label={dictionary.common.openInChatGPT}
-            copiedLabel={dictionary.common.promptCopied}
-            locale={locale}
-            appUrl={appUrl}
-            variant={mcpDone ? "ghost" : "primary"}
-            size="sm"
-          />
-        </span>
+        <McpCopyControls
+          appUrl={appUrl}
+          common={dictionary.common}
+          locale={locale}
+          onPromptCopied={markMcpDone}
+        />
       ),
     },
   ];

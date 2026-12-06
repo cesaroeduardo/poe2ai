@@ -6,6 +6,8 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { HeroCoin3DClient } from "@/components/HeroCoin3DClient";
 import { VoiceSessionDemoSection } from "@/components/VoiceSessionDemoSection";
 import { SiteLogo } from "@/components/site-logo";
+import { McpCopyControls } from "@/components/mcp-copy-controls";
+import { env } from "@/lib/env";
 import { QuestionCard } from "@/components/QuestionCard";
 import { SoundToggle } from "@/components/UiSoundProvider";
 import { Badge } from "@/components/ui/badge";
@@ -135,7 +137,7 @@ export default async function HomePage() {
         <div className="h-px bg-gradient-to-r from-transparent via-poe-border to-transparent" />
       </div>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 md:py-16">
+      <section id="mcp" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-10 sm:px-6 sm:py-14 md:py-16">
         <Shell>
           <Panel className="p-3 sm:p-3.5">
             <div className="grid gap-3 md:grid-cols-3">
@@ -150,8 +152,11 @@ export default async function HomePage() {
                     <h3 className="mb-1.5 text-base font-bold tracking-tight text-white">
                       {step.title}
                     </h3>
-                    <p className="text-sm leading-6 text-poe-muted">{step.body}</p>
+                    <p className="text-sm leading-6 text-poe-muted">
+                      {step.number === "02" ? common.mcpSetupHelp : step.body}
+                    </p>
                   </div>
+                  {step.number === "02" && <McpCopyControls appUrl={env.appUrl()} common={common} locale={locale} />}
                 </Inset>
               ))}
             </div>

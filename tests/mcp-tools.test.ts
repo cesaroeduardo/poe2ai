@@ -6,6 +6,8 @@ import { createMemoryOauthStore } from "@/lib/mcp/oauth/store";
 import { issueTokenSet } from "@/lib/mcp/oauth/tokens";
 import { createMemoryCompanionStore, type CompanionStore } from "@/lib/companion/store";
 import type { PoeService } from "@/lib/poe/service";
+import { getPublicSystemPrompt } from "@/lib/mcp/public-system-prompt";
+import { locales } from "@/lib/i18n";
 
 const issuer = "http://localhost:3000";
 const resource = `${issuer}/api/mcp`;
@@ -151,6 +153,20 @@ describe("mcp tools", () => {
       expect(tool.annotations.destructiveHint).toBe(false);
       expect(tool.annotations.openWorldHint).toBe(false);
       expect(tool.inputSchema.properties?.userId).toBeUndefined();
+    }
+  });
+
+  it("documents every discoverable tool in the copied system prompt", async () => {
+    const response = await post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, runtime());
+    expect(response.status).toBe(200);
+    const { result } = await response.json();
+    const names = result.tools.map((tool: { name: string }) => tool.name).sort();
+    for (const locale of locales) {
+      const prompt = getPublicSystemPrompt(locale);
+      const referencedTools = [...new Set(prompt.match(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g))].sort();
+      expect(referencedTools).toEqual(names);
+      expect(prompt).toContain(GGG_THIRD_PARTY_NOTICE);
+      expect(prompt).toContain("manualContext");
     }
   });
 
