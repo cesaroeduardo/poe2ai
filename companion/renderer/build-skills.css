@@ -1,0 +1,97 @@
+.gem-gallery-dialog { width: min(1120px, calc(100vw - 32px)); height: min(860px, calc(100dvh - var(--app-titlebar-height) - 32px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--border-subtle); border-radius: 22px; background: var(--surface); color: var(--text-primary); }
+.gem-gallery-dialog::backdrop { background: #000b; backdrop-filter: blur(6px); }
+.gem-gallery { --gem-border: var(--border-subtle); --gem-ink: var(--text-primary); --gem-muted: var(--text-muted); display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; padding: 6px; box-sizing: border-box; }
+.gem-gallery-header {
+  display: grid;
+  grid-template-columns: 1fr minmax(120px, 255px) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px 12px;
+}
+.gem-gallery-header h2 { margin: 0; color: var(--gem-ink); font: 700 17px/1.2 var(--font-sans); letter-spacing: -.015em; }
+.gem-gallery-header p { margin: 2px 0 0; color: var(--gem-muted); font-size: 12px; }
+.gem-gallery-header .tuff-field { min-width: 0; }
+.gem-gallery-body { display: grid; grid-template-columns: minmax(142px, 210px) minmax(0, 1fr); gap: 8px; min-height: 0; }
+.gem-gallery-sidebar { display: flex; flex-direction: column; min-height: 0; padding: 9px; border-radius: 16px; gap: 8px; }
+.gem-gallery-categories { display: grid; gap: 4px; align-content: start; overflow: auto; flex: 1; }
+.gem-gallery-modes { display: grid; gap: 5px; padding-bottom: 8px; border-bottom: 1px solid var(--gem-border); }
+.gem-gallery-sidebar button { display: flex; gap: 8px; align-items: center; min-height: 34px; text-align: left; font: 600 12px/1.35 var(--font-sans); color: var(--text-secondary); background: transparent; border: 0; border-radius: 8px; cursor: pointer; padding: 5px 10px; }
+.gem-gallery-sidebar button > span { font-size: 15px; color: var(--gem-muted); width: 20px; text-align: center; }
+.gem-gallery-sidebar button:hover { background: rgb(255 255 255 / .065); color: var(--text-primary); }
+.gem-gallery-sidebar button[aria-pressed="true"] { color: var(--text-primary); background: rgb(255 255 255 / .13); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.gem-gallery .tuff-field { min-width: 0; color: var(--text-primary); }
+.gem-gallery-main { position: relative; min-height: 0; min-width: 0; padding: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.gem-gallery-caption { display: flex; min-height: 40px; justify-content: space-between; align-items: center; padding: 7px 14px; gap: 8px; color: var(--gem-ink); border-bottom: 1px solid var(--gem-border); }
+.gem-gallery-caption strong { font: 650 13px var(--font-sans); }
+.gem-gallery-caption span { color: var(--gem-muted); white-space: nowrap; font-size: 11px; }
+.gem-gallery-scroll { padding: 10px; min-width: 0; overflow: auto; scrollbar-color: #444 #181818; }
+.gem-gallery-band { position: relative; margin: 0 0 8px; padding: 9px 9px 9px 42px; border-radius: 12px; background: rgb(255 255 255 / .028); }
+.gem-gallery-tier { position: absolute; top: 10px; left: 8px; min-width: 26px; margin: 0; padding: 4px; border-radius: 7px; color: var(--text-secondary); text-align: center; font: 650 10px var(--font-sans); background: var(--surface-raised); }
+.gem-gallery-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: stretch; }
+.gem-gallery-card { position: relative; isolation: isolate; flex: 0 0 min(164px, calc((100% - 18px) / 4)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 8px 6px; min-width: 0; min-height: 99px; border: 1px solid var(--border-subtle); border-radius: 10px; background: rgb(255 255 255 / .045); color: var(--gem-ink); text-align: center; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.gem-gallery-card:hover, .gem-gallery-card[aria-pressed="true"] { border-color: rgb(255 255 255 / .18); background: rgb(255 255 255 / .085); }
+.gem-gallery-card strong { min-width: 0; max-width: 100%; overflow-wrap: anywhere; font: 650 13px/1.2 var(--font-sans); }
+.gem-gallery-card > small { font-size: 11px; color: var(--text-muted); }
+.gem-gallery-card[data-muted], .gem-gallery-supports [data-muted] { color: var(--text-muted); }
+.gem-gallery-card[data-muted] .gem-gallery-icon, .gem-gallery-supports [data-muted] .gem-gallery-icon { filter: grayscale(1); opacity: .74; }
+.gem-gallery-card-badge {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  color: var(--positive);
+  text-shadow: 0 1px #000;
+  font-size: 12px;
+}
+.gem-gallery-card-badge.is-disabled { color: var(--text-muted); }
+.gem-gallery-card-sockets { display: flex; justify-content: center; align-items: center; gap: 3px; min-height: 9px; }
+.gem-gallery-card-sockets > span {
+  width: 7px; height: 7px; border: 1px solid var(--gem-accent, #a8966d);
+  background: color-mix(in srgb, var(--gem-accent, #a8966d) 25%, #171410);
+  transform: rotate(45deg);
+}
+.gem-gallery-card-sockets [data-muted] { opacity: .45; }
+.gem-gallery-card-sockets small { font-size: 9px; color: var(--text-muted); }
+.gem-gallery-icon { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 2px; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--bg-base); }
+.gem-gallery-icon.is-small { width: 25px; height: 25px; }
+.gem-gallery-sprite { width: 100%; height: 100%; border-radius: 6px; background-repeat: no-repeat; }
+.gem-gallery-fallback { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 6px; font-size: 20px; color: var(--text-secondary); background: var(--surface); }
+.gem-gallery-icon.is-small .gem-gallery-fallback { font-size: 14px; }
+.gem-gallery-more { display: block; margin: 10px auto; }
+.gem-gallery-detail { z-index: 2; position: absolute; right: 9px; bottom: 9px; width: min(320px, calc(100% - 18px)); max-height: 60%; overflow: auto; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); box-shadow: 0 10px 24px #0007; }
+.gem-gallery-detail > .stg-close-btn { position: absolute; top: 6px; right: 6px; }
+.gem-gallery-detail-title { display: flex; gap: 9px; align-items: center; padding-right: 21px; }
+.gem-gallery-detail-title strong { display: block; color: var(--gem-ink); font: 650 15px var(--font-sans); }
+.gem-gallery-detail-title small { display: block; color: var(--gem-muted); margin-top: 2px; }
+.gem-gallery-detail p { margin: 6px 0 0; color: var(--gem-muted); font-size: 12px; }
+.gem-gallery-supports { display: grid; gap: 5px; list-style: none; padding: 8px 0 0; margin: 8px 0 0; border-top: 1px solid var(--gem-border); }
+.gem-gallery-supports li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; font-size: 12px; }
+.gem-gallery-supports small { font-size: 10px; color: var(--gem-muted); }
+.gem-gallery [data-affinity="Spear"], .gem-gallery [data-affinity="Bow"] { --gem-accent: #9aba80; }
+.gem-gallery [data-affinity="Quarterstaff"], .gem-gallery [data-affinity="Dagger"], .gem-gallery [data-affinity="Elemental"] { --gem-accent: #93c6d2; }
+.gem-gallery [data-affinity="Occult"], .gem-gallery [data-affinity="Primal"], .gem-gallery [data-affinity="Flail"] { --gem-accent: #c3a4d1; }
+.gem-gallery [data-affinity="Mace"], .gem-gallery [data-affinity="Axe"] { --gem-accent: #ce8580; }
+.gem-gallery [data-affinity="Spirit"] { --gem-accent: #ccb570; }
+.gem-gallery [data-affinity="Support"] { --gem-accent: #8cb4ad; }
+.gem-gallery button:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 1px; }
+@media (max-width: 670px) {
+  .gem-gallery-dialog { width: calc(100vw - 12px); height: calc(100dvh - var(--app-titlebar-height) - 12px); }
+  .gem-gallery-body { grid-template-columns: minmax(106px, 26vw) minmax(0, 1fr); gap: 4px; }
+  .gem-gallery-sidebar { padding: 4px; }
+  .gem-gallery-sidebar button { font-size: 12px; padding-inline: 4px; gap: 3px; }
+  .gem-gallery-card { flex-basis: calc((100% - 6px) / 2); }
+  .gem-gallery-band { padding-left: 27px; }
+  .gem-gallery-tier { left: 3px; min-width: 20px; padding-inline: 2px; font-size: 9px; }
+}
+
+.gem-gallery-sidebar button > .gem-gallery-nav-art { display: inline-grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; filter: grayscale(1); }
+.gem-gallery-nav-art img { display: block; width: 22px; height: 22px; object-fit: contain; }
+.gem-gallery-nav-art .gem-gallery-icon { width: 21px; height: 21px; padding: 0; border: 0; border-radius: 4px; box-shadow: none; }
+.gem-gallery-nav-art .gem-gallery-sprite { border-radius: 4px; }
+
+.gem-gallery-requirements { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--gem-border); }
+.gem-gallery-requirements h3 { margin: 0; font-size: 12px; font-weight: 650; }
+.gem-gallery-requirements dl { display: grid; gap: 4px 10px; grid-template-columns: auto 1fr; margin: 6px 0 0; font-size: 12px; }
+.gem-gallery-requirements dt { color: var(--gem-muted); }
+.gem-gallery-requirements dd { margin: 0; min-width: 0; }
+
+.gem-gallery-support-art { width: 85%; height: 85%; object-fit: contain; }

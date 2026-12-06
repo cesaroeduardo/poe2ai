@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { EmptyState } from "./EmptyState";
+import { TuffCheckbox, TuffNumberField, TuffSearchField } from "./FormControls";
 import { createPortal } from "react-dom";
+import { StatusPill } from "./StatusPill";
+import { CraftBasePicker } from "./CraftBasePicker";
+import type { CraftBase } from "../shared/craft-bases";
 import {
   applyCraftStep,
   calculateCraftOdds,
@@ -231,16 +236,10 @@ const OMENS: Array<{ id: Exclude<CraftOmen, "none">; label: string; iconKey: str
   }
 ];
 
-function makeInitialItem(category: CraftItemState["category"], itemLevel = 82): CraftItemState {
-  const names: Record<CraftItemState["category"], string> = {
-    weapon: "Dualstring Bow",
-    armour: "Expert Hexer's Robe",
-    jewellery: "Breach Ring",
-    boots: "Expert Laced Boots"
-  };
+function makeInitialItem(category: CraftItemState["category"], itemLevel = 82, baseType = "Laced Boots"): CraftItemState {
   return {
-    name: names[category],
-    baseType: names[category],
+    name: baseType,
+    baseType,
     category,
     itemLevel,
     rarity: "Normal",
@@ -459,6 +458,7 @@ export function CraftPanel({
     setHistory([]);
     setItem({
       ...initialItem,
+      itemLevel: item.itemLevel,
       mods: initialItem.mods.map((m) => ({ ...m })),
       steps: [...initialItem.steps],
       spentExalted: 0
@@ -468,15 +468,18 @@ export function CraftPanel({
     playUiSound("toggleOff");
   }
 
-  function changeCategory(cat: CraftItemState["category"]) {
-    const fresh = makeInitialItem(cat, item.itemLevel);
+  function changeBase(base: CraftBase) {
+    if (!base.category || base.name === item.baseType) return;
+    const fresh = makeInitialItem(base.category, item.itemLevel, base.name);
     setItem(fresh);
     setInitialItem(fresh);
     setHistory([]);
     setSelectedAction(null);
-    const firstPool = getModPoolForCategory(cat, item.itemLevel)[0];
-    if (firstPool) setTargetModId(firstPool.id);
-    setLogMsg(`Base alterada para ${fresh.baseType}.`);
+    setOmen("none");
+    setPoolQuery("");
+    setPoolSide("all");
+    setTargetModId(getModPoolForCategory(base.category, fresh.itemLevel)[0]?.id ?? "");
+    setLogMsg("Base alterada para " + base.name + ".");
   }
 
   function loadFromClipboard() {
@@ -632,23 +635,14 @@ export function CraftPanel({
         />
         <TuffPanel className="tuff-panel-col">
 
-        <div className="tuff-search-field" style={{ marginBottom: 10 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            type="text"
+        <TuffSearchField
+            style={{ marginBottom: 10 }}
+            aria-label="Buscar materiais"
             placeholder="Buscar orb, essência ou omen..."
             value={matQuery}
             onChange={(e) => setMatQuery(e.target.value)}
+            onClear={() => setMatQuery("")}
           />
-          {matQuery && (
-            <button type="button" className="tuff-search-clear" aria-label="Limpar busca" onClick={() => setMatQuery("")}>
-              ×
-            </button>
-          )}
-        </div>
 
         <div className="craft-mats-scroll" onScroll={() => hoveredTile && setHoveredTile(null)}>
           {/* Orbs */}
@@ -739,14 +733,9 @@ export function CraftPanel({
                     <span>Presságios (Omens)</span>
                   </span>
                 </button>
-                <label className="craft-keep-omen" title="Manter Omen ativo após aplicar">
-                  <input
-                    type="checkbox"
-                    checked={keepOmen}
-                    onChange={(e) => setKeepOmen(e.target.checked)}
-                  />
-                  Manter
-                </label>
+                <TuffCheckbox className="craft-keep-omen" title="Manter Omen ativo após aplicar" label="Manter"
+                  aria-label="Manter Omen ativo após aplicar" checked={keepOmen} onChange={(e) => setKeepOmen(e.target.checked)}
+                />
               </div>
               {!collapsed.omens && (
                 <div className="craft-omen-list">
@@ -798,29 +787,16 @@ export function CraftPanel({
 
         {/* Setup bar */}
         <div className="craft-setup-bar">
-          <select
-            className="select craft-cat-select"
-            style={{ flex: 1 }}
-            value={item.category}
-            onChange={(e) => changeCategory(e.target.value as CraftItemState["category"])}
-          >
-            <option value="boots">Botas</option>
-            <option value="weapon">Arma</option>
-            <option value="armour">Armadura / Elmo / Luvas</option>
-            <option value="jewellery">Anel / Amuleto / Cinto</option>
-          </select>
-          <label className="tuff-inline-number">
-            <span className="tuff-inline-label">iLvl</span>
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={item.itemLevel}
-              onChange={(e) =>
-                setItem({ ...item, itemLevel: Math.max(1, Math.min(100, Number(e.target.value) || 82)) })
-              }
-            />
-          </label>
+          <CraftBasePicker value={item.baseType} onSelect={changeBase} />
+          <TuffNumberField
+            label="iLvl"
+            min={1}
+            max={100}
+            value={item.itemLevel}
+            onChange={(e) =>
+              setItem({ ...item, itemLevel: Math.max(1, Math.min(100, Number(e.target.value) || 82)) })
+            }
+          />
           {lastItem && (
             <button type="button" className="btn" onClick={loadFromClipboard} title="Importar último item Ctrl+Alt+C">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -967,17 +943,15 @@ export function CraftPanel({
 
         {/* Repeat & Quick Actions */}
         <div className="craft-actions-bar">
-          <label className="tuff-inline-number tuff-inline-number-sm">
-            <span className="tuff-inline-label">Repetir</span>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              value={repeatCount}
-              onChange={(e) => setRepeatCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-            />
-            <span className="tuff-inline-label">×</span>
-          </label>
+          <TuffNumberField
+            label="Repetir"
+            compact
+            suffix="×"
+            min={1}
+            max={50}
+            value={repeatCount}
+            onChange={(e) => setRepeatCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
+          />
           <div className="row" style={{ gap: 6 }}>
             <button type="button" className="btn" disabled={!history.length} onClick={undo} title="Atalho: Ctrl+Z">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1037,49 +1011,40 @@ export function CraftPanel({
             </svg>
           }
           title="Pool de Mods"
-          subtitle="Pesos, tiers e chances reais"
+          subtitle="Pesos, tiers e chances estimadas por categoria"
           aside={
             <span className="badge mono">{filteredPool.length} mods</span>
           }
         />
         <TuffPanel className="tuff-panel-col">
 
-        <div className="tuff-search-field" style={{ marginBottom: 8 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input
-            type="text"
+        <TuffSearchField
+            style={{ marginBottom: 8 }}
+            aria-label="Filtrar modificadores"
             placeholder="Filtrar prefixos ou sufixos..."
             value={poolQuery}
             onChange={(e) => setPoolQuery(e.target.value)}
+            onClear={() => setPoolQuery("")}
           />
-          {poolQuery && (
-            <button type="button" className="tuff-search-clear" aria-label="Limpar filtro" onClick={() => setPoolQuery("")}>
-              ×
-            </button>
-          )}
-        </div>
 
-        <div className="craft-pool-seg">
+        <div className="craft-pool-seg" role="group" aria-label="Tipo de modificador">
           <button
             type="button"
-            className={poolSide === "all" ? "active" : ""}
+            aria-pressed={poolSide === "all"}
             onClick={() => setPoolSide("all")}
           >
             Todos
           </button>
           <button
             type="button"
-            className={poolSide === "prefix" ? "active" : ""}
+            aria-pressed={poolSide === "prefix"}
             onClick={() => setPoolSide("prefix")}
           >
             Prefixos
           </button>
           <button
             type="button"
-            className={poolSide === "suffix" ? "active" : ""}
+            aria-pressed={poolSide === "suffix"}
             onClick={() => setPoolSide("suffix")}
           >
             Sufixos
@@ -1097,14 +1062,18 @@ export function CraftPanel({
               <button
                 key={m.id}
                 type="button"
-                className={`craft-pool-row ${isTarget ? "target" : ""} ${isRolled ? "rolled" : ""}`}
+                className="craft-pool-row"
+                aria-current={isTarget ? true : undefined}
                 onClick={() => {
                   setTargetModId(m.id);
                   playUiSound("click");
                 }}
               >
                 <div className="row space-between" style={{ width: "100%", gap: 6 }}>
-                  <span className="craft-pool-name">{m.labelPt}</span>
+                  <span className="craft-pool-name">
+                    {isTarget && <svg className="craft-pool-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}
+                    {m.labelPt}
+                  </span>
                   <span className="row" style={{ gap: 4, flexShrink: 0 }}>
                     <span className={`craft-side-pill ${m.affix}`}>
                       {m.affix === "prefix" ? "P" : "S"}
@@ -1114,17 +1083,16 @@ export function CraftPanel({
                 </div>
                 <div className="row space-between" style={{ width: "100%", marginTop: 2 }}>
                   <span className="muted craft-pool-tpl">{m.template}</span>
-                  <span className="mono muted" style={{ fontSize: 10, opacity: 0.7 }}>
-                    w:{totalWeight}
+                  <span className="craft-pool-meta">
+                    {isRolled && <StatusPill tone="positive" size="sm">No item</StatusPill>}
+                    <span className="mono muted">w:{totalWeight}</span>
                   </span>
                 </div>
               </button>
             );
           })}
           {filteredPool.length === 0 && (
-            <div className="muted" style={{ padding: 14, fontSize: 12 }}>
-              Nenhum mod compatível com o filtro.
-            </div>
+            <EmptyState compact icon="search" title="Nenhum mod encontrado" description="Tente outro termo ou mude o filtro."/>
           )}
         </div>
 

@@ -1,13 +1,28 @@
 import type { CompanionSlot } from "./types";
 
+export type PobTargetModKind = "implicit" | "explicit" | "other";
+
 export type TargetSlotSpec = {
   slot: CompanionSlot;
   name: string;
   base?: string;
   keyStats: string[];
+  /** Parallel to keyStats when an imported item exposes its original mod sections. */
+  modKinds?: Array<PobTargetModKind | null>;
+};
+
+export type PobPassiveSpec = { title: string; version: string | null; ascendancyId?: string; nodes: number[] };
+export type PobSkillSet = {
+  id: string;
+  title: string;
+  groups: Array<{ label: string; enabled: boolean; gems: Array<{ name: string; level?: number; quality?: number; enabled: boolean }> }>;
 };
 
 export type ImportedDotBuild = {
+  passiveSpecs?: PobPassiveSpec[];
+  activePassiveSpec?: number;
+  skillSets?: PobSkillSet[];
+  activeSkillSet?: string;
   name: string;
   className: string | null;
   ascendancy: string | null;

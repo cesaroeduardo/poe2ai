@@ -1,4 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
+import { EmptyState } from "./EmptyState";
+import { TuffCheckbox, TuffSearchField, TuffSelect, TuffTextField } from "./FormControls";
 import {
   buildCustomRegex,
   POE2_REGEX_LIMIT,
@@ -7,10 +10,13 @@ import {
   type WaystoneCheckResult
 } from "../shared/poe2-tools";
 import type { CompanionCopiedItem, EconomySnapshot, PriceCheckResponse } from "../shared/types";
-import { CurrencyAmount, CurrencyIcon } from "./CurrencyIcon";
+import { CurrencyAmount } from "./CurrencyIcon";
+import { LeagueEconomyTable } from "./LeagueEconomyTable";
 import { KeyCombo } from "./KeyHint";
 import { TuffInset, TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import { playUiSound } from "./ui-sounds";
+import { StatusPill } from "./StatusPill";
+import "./regex-library.css";
 
 export function WaystoneAlertCard({ check }: { check: WaystoneCheckResult }) {
   const badgeCls = check.riskLevel === "danger" ? "err" : check.riskLevel === "caution" ? "warn" : "ok";
@@ -33,17 +39,17 @@ export function WaystoneAlertCard({ check }: { check: WaystoneCheckResult }) {
       />
       <TuffPanel>
         {check.dangerMods.map((m) => (
-          <div key={m.id} className="alert err" style={{ marginTop: 6 }}>
+          <SurfaceNotice key={m.id} tone="error" compact className="surface-notice-spaced">
             <strong>{m.labelPt}</strong> — {m.reasonPt}
             <div className="mono" style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>
               {m.matchedLine}
             </div>
-          </div>
+          </SurfaceNotice>
         ))}
         {check.cautionMods.map((m) => (
-          <div key={m.id} className="alert info" style={{ marginTop: 6 }}>
+          <SurfaceNotice key={m.id} tone="warning" compact className="surface-notice-spaced">
             <strong>{m.labelPt}</strong> — {m.reasonPt}
-          </div>
+          </SurfaceNotice>
         ))}
         {check.goodMods.length > 0 && (
           <div className="row" style={{ marginTop: 8, gap: 6 }}>
@@ -64,7 +70,7 @@ export function EconomyAndPricePanel({
   onNotify
 }: {
   lastItem: CompanionCopiedItem | null;
-  onNotify: (text: string, type: "info" | "err") => void;
+  onNotify: (text: string, type: NoticeTone) => void;
 }) {
   const [priceRes, setPriceRes] = useState<PriceCheckResponse | null>(null);
   const [checking, setChecking] = useState(false);
@@ -72,19 +78,30 @@ export function EconomyAndPricePanel({
   const [econType, setEconType] = useState("Currency");
   const [loadingEcon, setLoadingEcon] = useState(false);
 
-  async function loadEconomy(type = econType) {
+  const economyRequest = useRef(0);
+  const visibleEconomy = economy?.type === econType ? economy : null;
+
+  async function loadEconomy(type: string) {
+    const request = ++economyRequest.current;
     setLoadingEcon(true);
-    const res = await window.luminarch.getEconomy(undefined, type);
-    setLoadingEcon(false);
-    if (!res.ok || !res.data) {
-      onNotify(res.error ?? "Erro ao carregar cotações do poe.ninja.", "err");
-      return;
+    try {
+      const res = await window.luminarch.getEconomy(undefined, type);
+      if (request !== economyRequest.current) return;
+      if (!res.ok || !res.data) {
+        onNotify(res.error ?? "Erro ao carregar cotações do poe.ninja.", "error");
+        return;
+      }
+      setEconomy(res.data);
+    } catch {
+      if (request === economyRequest.current) onNotify("Erro ao carregar cotações do poe.ninja.", "error");
+    } finally {
+      if (request === economyRequest.current) setLoadingEcon(false);
     }
-    setEconomy(res.data);
   }
 
   useEffect(() => {
     void loadEconomy(econType);
+    return () => { economyRequest.current++; };
   }, [econType]);
 
   async function runCheckFromClipboard() {
@@ -102,7 +119,7 @@ export function EconomyAndPricePanel({
     );
     setChecking(false);
     if (!res.ok) {
-      onNotify(res.error ?? "Falha no price check.", "err");
+      onNotify(res.error ?? "Falha no price check.", "error");
       return;
     }
     setPriceRes(res);
@@ -137,19 +154,8 @@ export function EconomyAndPricePanel({
           }
         />
         <TuffPanel>
-          <p className="muted" style={{ margin: 0, fontSize: 12, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
-            {lastItem ? (
-              <span>
-                Pronto para consultar: <strong style={{ color: "#ffffff" }}>{lastItem.name || lastItem.base}</strong> ({lastItem.rarity})
-              </span>
-            ) : (
-              <>
-                <span>Copie um item no PoE2 com</span>
-                <KeyCombo keys="Ctrl+Alt+C" size="xs" />
-                <span>e clique em Checar item.</span>
-              </>
-            )}
-          </p>
+          {lastItem ? <p className="muted" style={{ margin: 0, fontSize: 12 }}>Pronto para consultar: <strong>{lastItem.name || lastItem.base}</strong> ({lastItem.rarity})</p> :
+            <EmptyState compact title="Nenhum item para consultar" description={<>Copie um item no jogo com <KeyCombo keys="Ctrl+Alt+C" size="xs" /> e clique em Checar item.</>}/>}
 
           {priceRes && (
             <TuffInset className="tuff-build-inset">
@@ -232,17 +238,17 @@ export function EconomyAndPricePanel({
             </svg>
           }
           title="Economia da Liga"
-          subtitle={economy ? `Liga ativa: ${economy.league} · poe.ninja` : "Cotações em tempo real via poe.ninja"}
+          subtitle={visibleEconomy ? `Liga ativa: ${visibleEconomy.league} · poe.ninja` : "Cotações em tempo real via poe.ninja"}
           aside={
             <>
-              <select className="select" value={econType} onChange={(e) => setEconType(e.target.value)}>
+              <TuffSelect aria-label="Categoria de economia" value={econType} onChange={(e) => setEconType(e.target.value)}>
                 <option value="Currency">Currency</option>
                 <option value="Essences">Essences</option>
                 <option value="Fragments">Fragments</option>
                 <option value="SoulCores">Soul Cores</option>
                 <option value="Runes">Runes</option>
                 <option value="Ritual">Ritual / Omens</option>
-              </select>
+              </TuffSelect>
               <button type="button" className="btn" disabled={loadingEcon} onClick={() => void loadEconomy(econType)}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -255,38 +261,13 @@ export function EconomyAndPricePanel({
             </>
           }
         />
-        <TuffPanel>
-          {economy ? (
-            <>
-              {economy.exaltedPerDivine ? (
-                <div className="muted" style={{ fontSize: 12, marginBottom: 10 }}>
-                  <CurrencyAmount amount={1} currency="divine" size={14} /> ={" "}
-                  <CurrencyAmount amount={economy.exaltedPerDivine} currency="exalted" size={14} />
-                </div>
-              ) : null}
-              <ul className="mod-list">
-                {economy.lines.slice(0, 15).map((line) => (
-                  <li className="mod-item" key={line.id}>
-                    <span className="currency-inline">
-                      <CurrencyIcon currency={line.name} size={16} />
-                      <span>{line.name}</span>
-                    </span>
-                    <span className="mod-meta">
-                      {line.exaltedValue != null ? (
-                        <CurrencyAmount amount={line.exaltedValue} currency="exalted" size={14} />
-                      ) : (
-                        <CurrencyAmount amount={line.divineValue} currency="divine" size={14} />
-                      )}
-                      {line.change7d != null ? ` (${line.change7d >= 0 ? "+" : ""}${line.change7d}%)` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
+        <TuffPanel className="league-economy-panel">
+          {visibleEconomy?.lines.length ? (
+            <LeagueEconomyTable key={econType} economy={visibleEconomy} />
+          ) : loadingEcon ? (
+            <p className="muted league-economy-loading" role="status">Carregando cotações…</p>
           ) : (
-            <p className="muted" style={{ margin: 0 }}>
-              {loadingEcon ? "Carregando cotações do poe.ninja..." : "Clique em Atualizar para carregar cotações."}
-            </p>
+            <EmptyState compact title="Sem cotações" description="Nenhum preço disponível nesta categoria. Clique em Atualizar para tentar de novo."/>
           )}
         </TuffPanel>
       </TuffShell>
@@ -338,12 +319,37 @@ const CATEGORY_BADGE_LABEL: Record<RegexCategory | "custom", string> = {
   custom: "Salva"
 };
 
+function RegexFavoriteButton({ favorite, onToggle }: { favorite: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className={`regex-star-btn${favorite ? " on" : ""}`} aria-pressed={favorite}
+      aria-label={favorite ? "Remover dos favoritos" : "Favoritar"} title={favorite ? "Remover dos favoritos" : "Favoritar"}
+      data-sound="none"
+      onClick={event => { event.stopPropagation(); onToggle(); }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor"
+        fill={favorite ? "currentColor" : "none"} strokeWidth="1.7" strokeLinejoin="round">
+        <path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 3Z"/>
+      </svg>
+    </button>
+  );
+}
+
+function RegexNavEnd({ count, selected }: { count?: number; selected: boolean }) {
+  return (
+    <span className="regex-nav-end">
+      {count !== undefined && <span className="regex-nav-count mono">{count}</span>}
+      <span className="regex-nav-check" aria-hidden="true">
+        {selected && <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg>}
+      </span>
+    </span>
+  );
+}
+
 export function RegexGeneratorPanel({
   defaultLang,
   onNotify
 }: {
   defaultLang: "auto" | "pt" | "en";
-  onNotify: (text: string, type: "info" | "err") => void;
+  onNotify: (text: string, type: NoticeTone) => void;
 }) {
   const [lang, setLang] = useState<"en" | "pt">(defaultLang === "pt" ? "pt" : "en");
   const [activeNav, setActiveNav] = useState<RegexNavId>("all");
@@ -411,7 +417,7 @@ export function RegexGeneratorPanel({
     toggleFav(entry.id);
     setCustomName("");
     playUiSound("success");
-    onNotify(`Regex "${entry.namePt}" salva em Favoritas!`, "info");
+    onNotify(`Regex "${entry.namePt}" salva em Favoritas!`, "success");
   }
 
   function deleteCustomPreset(id: string) {
@@ -497,7 +503,7 @@ export function RegexGeneratorPanel({
     if (!text) return;
     await window.luminarch.copyText(text);
     playUiSound("success");
-    onNotify(`Regex copiada (${label}): cole direto na busca do PoE2!`, "info");
+    onNotify(`Regex copiada (${label}): cole direto na busca do PoE2!`, "success");
   }
 
   return (
@@ -522,19 +528,17 @@ export function RegexGeneratorPanel({
       {/* Left Sidebar: Categories */}
       <aside className="regex-sidebar">
         <div className="regex-side-group">Biblioteca</div>
-        <nav className="regex-nav">
+        <nav className="regex-nav" aria-label="Bibliotecas de regex">
           {REGEX_CATEGORY_META.filter((c) => c.group === "library").map((cat) => (
             <button
               key={cat.id}
               type="button"
-              className={`regex-nav-btn ${activeNav === cat.id ? "active" : ""}`}
+              className="regex-nav-btn"
+              aria-current={activeNav === cat.id ? "true" : undefined}
               onClick={() => setActiveNav(cat.id)}
             >
-              <span>
-                {cat.id === "favs" ? "★ " : ""}
-                {cat.label}
-              </span>
-              <span className="regex-nav-count mono">{counts[cat.id]}</span>
+              <span className="regex-nav-label">{cat.label}</span>
+              <RegexNavEnd count={counts[cat.id]} selected={activeNav === cat.id} />
             </button>
           ))}
         </nav>
@@ -542,16 +546,17 @@ export function RegexGeneratorPanel({
         <div className="regex-side-group" style={{ marginTop: 12 }}>
           Ferramentas
         </div>
-        <nav className="regex-nav">
+        <nav className="regex-nav" aria-label="Ferramentas de regex">
           {REGEX_CATEGORY_META.filter((c) => c.group === "tools").map((cat) => (
             <button
               key={cat.id}
               type="button"
-              className={`regex-nav-btn ${activeNav === cat.id ? "active" : ""}`}
+              className="regex-nav-btn"
+              aria-current={activeNav === cat.id ? "true" : undefined}
               onClick={() => setActiveNav(cat.id)}
             >
-              <span>{cat.label}</span>
-              {counts[cat.id] > 0 && <span className="regex-nav-count mono">{counts[cat.id]}</span>}
+              <span className="regex-nav-label">{cat.label}</span>
+              <RegexNavEnd count={counts[cat.id] || undefined} selected={activeNav === cat.id} />
             </button>
           ))}
         </nav>
@@ -627,28 +632,27 @@ export function RegexGeneratorPanel({
             </div>
 
             <div style={{ display: "grid", gap: 8 }}>
-              <input
-                className="input"
+              <TuffTextField
+                aria-label="Nome da regex (opcional)"
                 placeholder="Nome para salvar nos favoritos (opcional)"
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
               />
-              <input
-                className="input"
+              <TuffTextField
+                aria-label="Termos para incluir"
                 placeholder="Incluir termos separados por vírgula (ex: movement speed, fire res)"
                 value={includeInput}
                 onChange={(e) => setIncludeInput(e.target.value)}
               />
-              <input
-                className="input"
+              <TuffTextField
+                aria-label="Termos para excluir"
                 placeholder="Excluir termos com ! (ex: less recovery, temporal chains)"
                 value={excludeInput}
                 onChange={(e) => setExcludeInput(e.target.value)}
               />
-              <label className="checkbox-row">
-                <input type="checkbox" checked={matchAll} onChange={(e) => setMatchAll(e.target.checked)} />
-                Exigir todos os termos de inclusão (AND em vez de OR)
-              </label>
+              <TuffCheckbox className="checkbox-row" checked={matchAll} onChange={(e) => setMatchAll(e.target.checked)}
+                label="Exigir todos os termos de inclusão (AND em vez de OR)"
+              />
             </div>
 
             <div className="regex-preview-box">
@@ -693,34 +697,14 @@ export function RegexGeneratorPanel({
         ) : (
           <>
             <div className="regex-topbar">
-              <div className="regex-search-wrap">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-                <input
-                  className="regex-search-input"
-                  type="search"
-                  placeholder="Buscar regex por nome, descrição ou padrão..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                {query && (
-                  <button type="button" className="regex-search-clear" onClick={() => setQuery("")}>
-                    ×
-                  </button>
-                )}
-              </div>
+              <TuffSearchField
+                style={{ flex: 1 }}
+                aria-label="Buscar regex"
+                placeholder="Buscar regex por nome, descrição ou padrão..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onClear={() => setQuery("")}
+              />
               <span className="muted mono" style={{ fontSize: 11.5, flexShrink: 0 }}>
                 {filteredEntries.length} regex(es)
               </span>
@@ -729,9 +713,7 @@ export function RegexGeneratorPanel({
             <div className="regex-split">
               <div className="regex-list">
                 {filteredEntries.length === 0 ? (
-                  <div className="muted" style={{ padding: 18, fontSize: 12.5 }}>
-                    Nenhuma regex encontrada para "{query}".
-                  </div>
+                  <EmptyState compact icon="search" title="Nenhuma regex encontrada" description="Tente outro termo ou filtro."/>
                 ) : (
                   filteredEntries.map((entry) => {
                     const isFav = favIds.includes(entry.id);
@@ -742,26 +724,15 @@ export function RegexGeneratorPanel({
                         className={`regex-row ${isSel ? "selected" : ""}`}
                         onClick={() => setSelectedId(entry.id)}
                       >
-                        <button
-                          type="button"
-                          className={`regex-star-btn ${isFav ? "on" : ""}`}
-                          title={isFav ? "Remover dos favoritos" : "Favoritar"}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFav(entry.id);
-                          }}
-                        >
-                          {isFav ? "★" : "☆"}
-                        </button>
-                        <div className="regex-row-body">
-                          <div className="regex-row-title">
+                        <RegexFavoriteButton favorite={isFav} onToggle={() => toggleFav(entry.id)} />
+                        <button type="button" className="regex-row-body"
+                          aria-current={isSel ? "true" : undefined}>
+                          <span className="regex-row-title">
                             <span>{entry.namePt}</span>
-                            <span className="badge" style={{ fontSize: 10, padding: "1px 6px" }}>
-                              {CATEGORY_BADGE_LABEL[entry.category]}
-                            </span>
-                          </div>
-                          <div className="muted regex-row-desc">{entry.descPt}</div>
-                        </div>
+                            <StatusPill size="sm" className="regex-cat-pill">{CATEGORY_BADGE_LABEL[entry.category]}</StatusPill>
+                          </span>
+                          <span className="muted regex-row-desc">{entry.descPt}</span>
+                        </button>
                         <button
                           type="button"
                           className="btn primary"
@@ -781,15 +752,16 @@ export function RegexGeneratorPanel({
 
               {selectedEntry && (
                 <div className="regex-detail">
-                  <div className="row space-between" style={{ marginBottom: 6 }}>
-                    <span className="badge">{CATEGORY_BADGE_LABEL[selectedEntry.category]}</span>
+                  <div className="regex-detail-title">
+                    <RegexFavoriteButton favorite={favIds.includes(selectedEntry.id)} onToggle={() => toggleFav(selectedEntry.id)} />
+                    <strong>{selectedEntry.namePt}</strong>
+                  </div>
+                  <div className="regex-detail-meta">
+                    <StatusPill size="sm" className="regex-cat-pill">{CATEGORY_BADGE_LABEL[selectedEntry.category]}</StatusPill>
                     <span className="muted mono" style={{ fontSize: 11 }}>
                       {selectedEntry.value.length}/{POE2_REGEX_LIMIT} chars
                     </span>
                   </div>
-                  <strong style={{ fontSize: 14, display: "block", marginBottom: 4 }}>
-                    {selectedEntry.namePt}
-                  </strong>
                   <p className="muted" style={{ fontSize: 12, margin: "0 0 10px", lineHeight: 1.45 }}>
                     {selectedEntry.descPt}
                   </p>
@@ -802,13 +774,6 @@ export function RegexGeneratorPanel({
                       onClick={() => void copy(selectedEntry.value, selectedEntry.namePt)}
                     >
                       Copiar para o PoE2
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => toggleFav(selectedEntry.id)}
-                    >
-                      {favIds.includes(selectedEntry.id) ? "★ Favorita" : "☆ Favoritar"}
                     </button>
                     {selectedEntry.isCustom && (
                       <button

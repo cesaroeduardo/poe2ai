@@ -21,7 +21,7 @@ export type UpdateStatus = {
   error: string | null;
 };
 
-const RELEASES_API = "https://api.github.com/repos/cesaroeduardo/poe2ai/releases?per_page=15";
+const RELEASES_API = "https://api.github.com/repos/cesaroeduardo/poe2ai/releases?per_page=100";
 
 function parseSemver(v: string): [number, number, number] {
   const clean = v.replace(/^companion-v/i, "").replace(/^v/i, "").split("-")[0];
@@ -132,7 +132,7 @@ export class CompanionUpdater {
   }
 
   async checkNow(): Promise<UpdateStatus> {
-    if (this.status.checking) return this.getStatus();
+    if (this.status.checking || this.status.downloading || this.status.installing) return this.getStatus();
     this.status = { ...this.status, checking: true, error: null };
     this.onStateChange();
 
@@ -148,9 +148,14 @@ export class CompanionUpdater {
         throw new Error(`GitHub API ${res.status}`);
       }
       const releases = (await res.json()) as GhRelease[];
-      const latest = releases.find(
-        (r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && /^companion-v/i.test(r.tag_name)
-      );
+      // GitHub's release order is not semantic version order.
+      const latest = releases.reduce<GhRelease | undefined>((best, release) => {
+        const tag = release.tag_name;
+        if (release.draft || release.prerelease || !tag || !/^companion-v\d+\.\d+\.\d+$/i.test(tag)) {
+          return best;
+        }
+        return !best?.tag_name || isNewerVersion(tag, best.tag_name) ? release : best;
+      }, undefined);
 
       const now = new Date().toISOString();
       if (!latest?.tag_name) {
@@ -173,11 +178,11 @@ export class CompanionUpdater {
       const available = isNewerVersion(latestVersion, this.currentVersion);
       const asset = pickDownloadAsset(latest.assets ?? [], this.platform);
 
-      let downloadedFilePath = this.status.downloadedFilePath;
-      let readyToInstall = this.status.readyToInstall;
-      let downloadProgress = this.status.downloadProgress;
-      let downloadedBytes = this.status.downloadedBytes;
-      let totalBytes = this.status.totalBytes;
+      let downloadedFilePath: string | null = null;
+      let readyToInstall = false;
+      let downloadProgress = 0;
+      let downloadedBytes = 0;
+      let totalBytes = 0;
 
       if (available && asset && !this.status.downloading) {
         const candidatePath = this.getTargetFilePath(asset.name);
@@ -190,12 +195,6 @@ export class CompanionUpdater {
             downloadedBytes = stat.size;
             totalBytes = stat.size;
           }
-        } else if (downloadedFilePath !== candidatePath) {
-          downloadedFilePath = null;
-          readyToInstall = false;
-          downloadProgress = 0;
-          downloadedBytes = 0;
-          totalBytes = 0;
         }
       }
 

@@ -1,0 +1,46 @@
+.char-switch-trigger.icon-btn { width: 30px; height: 30px; opacity: 0; pointer-events: none; transition: opacity 140ms ease; }
+.home-character-shell:is(:hover, :focus-within) .char-switch-trigger,
+.char-switch-trigger:is(:focus-visible, [aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
+@media (hover: none), (any-pointer: coarse) {
+  .char-switch-trigger.icon-btn { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .char-switch-trigger.icon-btn { transition: none; }
+}
+.char-switch-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(280px, calc(100vw - 16px));
+  padding: 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255,255,255,.055);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+}
+.char-switch-heading { padding: 4px 7px 8px; color: var(--text-muted); font-size: 11.5px; font-weight: 600; }
+.char-switch-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 7px;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  cursor: pointer;
+}
+.char-switch-card + .char-switch-card { margin-top: 4px; }
+.char-switch-card:hover:not(:disabled), .char-switch-card:focus-visible { background: var(--surface-raised); }
+.char-switch-card:focus-visible { outline: 1px solid var(--text-muted); outline-offset: -1px; }
+.char-switch-card:disabled { cursor: wait; }
+.char-switch-card strong, .char-switch-card small { display: block; overflow-wrap: anywhere; }
+.char-switch-card strong { line-height: 1.2; font-size: 12px; }
+.char-switch-card small { color: var(--text-muted); font-size: 11px; }

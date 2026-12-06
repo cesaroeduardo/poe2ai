@@ -1,0 +1,99 @@
+.build-match, .build-match-empty { margin-top: 12px; }
+.build-match, .build-match-trigger {
+  --match-present: #9ad9ba;
+  --match-different: #777782;
+  --match-missing: #3c3c46;
+}
+.build-match {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+.build-match-body { display: flex; align-items: center; gap: 14px; }
+.build-match-donut { width: 84px; flex: 0 0 84px; display: grid; place-items: center; }
+.build-match-donut svg, .build-match-donut > strong { grid-area: 1 / 1; }
+.build-match-donut svg { width: 100%; transform: rotate(-90deg); }
+.build-match-donut circle { fill: none; stroke: var(--match-color); stroke-width: 8; }
+.build-match-donut > strong { font-size: 16px; }
+.build-match-matched { --match-color: var(--match-present); }
+.build-match-different { --match-color: var(--match-different); }
+.build-match-missing { --match-color: var(--match-missing); }
+.build-match-details { flex: 1; min-width: 0; }
+.build-match-heading { font-size: 12px; font-weight: 700; }
+.build-match-scope { color: var(--text-muted); font-size: 11px; }
+.build-match-legend { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: 11px; }
+.build-match-legend li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.build-match-legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--match-color); }
+
+.build-match-trigger {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.build-match-trigger:hover { background: rgba(255, 255, 255, .06); }
+.build-match-trigger:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.build-match-trigger .build-match-donut { width: 52px; }
+.build-match-trigger strong { font-size: 12px; }
+
+.build-gear-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(205px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+.build-gear-layout > .pd-board { width: min(100%, 510px); }
+.build-gear-slot-match {
+  position: absolute;
+  z-index: 1;
+  right: clamp(2px, .7cqi, 4px);
+  bottom: clamp(2px, .7cqi, 4px);
+  padding: 1px clamp(2px, .85cqi, 5px);
+  border-radius: 5px;
+  font-size: clamp(8px, 2.15cqi, 12px);
+  line-height: 1.25;
+  color: #d7d7dc;
+  background: #1b1e24;
+}
+.build-gear-slot-match[data-tone="positive"] { color: #abe1c0; background: #172b24; }
+.build-gear-slot-match[data-tone="warning"] { color: #ecd29a; background: #34291b; }
+.build-gear-layout .build-gear-inspector {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  font-size: 12px;
+}
+.build-gear-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.build-gear-inspector-head > span:first-child,
+.build-gear-target > span { font-size: 11px; }
+.build-gear-target { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.build-gear-target > strong { font-size: 14px; }
+.build-gear-equipped { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.build-gear-equipped .muted { font-size: 11px; }
+.build-gear-equipped > strong { font-weight: 550; }
+.build-gear-inspector-note { margin: 0; }
+.build-gear-attributes { padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .065); }
+.build-gear-attributes ul { display: grid; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+.build-gear-attributes li { display: grid; grid-template-columns: 15px minmax(0, 1fr); gap: 5px; overflow-wrap: anywhere; }
+.build-gear-attribute-icon { color: var(--text-muted); }
+.build-gear-attributes li[data-matched="true"] .build-gear-attribute-icon { color: var(--match-present); }
+.build-gear-sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+@media (max-width: 670px) {
+  .build-gear-layout { grid-template-columns: minmax(0, 1fr); }
+  .build-gear-layout > .pd-board { width: min(100%, 400px); }
+}
+
+.build-gear-attribute-group { margin-top: 8px; }
+.build-gear-attribute-group + .build-gear-attribute-group { border-top: 1px solid var(--border-subtle); padding-top: 7px; }
+.build-gear-attribute-group h4 { margin: 0; font-size: 11px; font-weight: 650; color: var(--text-muted); }
+.build-gear-attribute-group ul { margin-top: 4px; }

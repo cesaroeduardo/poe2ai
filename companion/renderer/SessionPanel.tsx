@@ -1,4 +1,5 @@
 import React from "react";
+import { EmptyState } from "./EmptyState";
 import type { SessionStatsSnapshot } from "../shared/types";
 import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 
@@ -109,7 +110,6 @@ export function SessionPanel({ session }: { session: SessionStatsSnapshot }) {
           }
           title="Tracker de Mapas"
           subtitle="Leitura local via Client.txt"
-          aside={<span className="badge ok">100% seguro · sem OCR</span>}
         />
         <TuffPanel>
           <div className="status-grid" style={{ marginBottom: 12 }}>
@@ -144,10 +144,7 @@ export function SessionPanel({ session }: { session: SessionStatsSnapshot }) {
               ))}
             </ul>
           ) : (
-            <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-              Entre em um mapa de endgame (Nv 65+) no jogo. Reentradas pelo Hideout no mesmo mapa são agrupadas
-              automaticamente sem duplicar a contagem.
-            </p>
+            <EmptyState compact icon="area" title="Nenhum mapa registrado" description="Entre em um mapa do Atlas para começar a acompanhar."/>
           )}
         </TuffPanel>
       </TuffShell>

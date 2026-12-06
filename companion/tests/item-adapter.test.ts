@@ -59,6 +59,35 @@ Nível do Item: 45
     expect(parsed?.modDetails[0].tier).toBe(2);
     expect(parsed?.modDetails[0].text).toBe("+65 to maximum Life");
     expect(parsed?.modDetails[1].text).toBe("+31% to Fire Resistance");
+    expect(parsed?.modDetails[1].displayLines?.[0]).toContainEqual({ text: "+31", range: { min: 30, max: 35 } });
+  });
+
+  it("preserves each confirmed roll range for display without changing item or trade text", () => {
+    const raw = `Item Class: Belts
+Rarity: Rare
+Storm Strap
+Double Belt
+--------
+Item Level: 68
+--------
+{ Implicit Modifier — Charm }
+29(20-30)% increased Charm Charges gained
+{ Prefix Modifier "Spiked" (Tier: 2) — Physical }
+71(64-97) to 134(98-145) Physical Thorns Damage
+{ Suffix Modifier "of the Drake" (Tier: 3) — Resistance }
++32% to Lightning Resistance`;
+
+    const item = parseCompanionItem(raw);
+    expect(item?.modDetails[0].displayLines?.[0]).toContainEqual({ text: "29", range: { min: 20, max: 30 } });
+    expect(item?.modDetails[1].displayLines?.[0]).toEqual([
+      { text: "71", range: { min: 64, max: 97 } },
+      { text: " to " },
+      { text: "134", range: { min: 98, max: 145 } },
+      { text: " Physical Thorns Damage" }
+    ]);
+    expect(item?.modDetails[1].text).toBe("71 to 134 Physical Thorns Damage");
+    expect(item?.gggItem.explicitMods).toContain("71 to 134 Physical Thorns Damage");
+    expect(item?.modDetails[2].displayLines).toBeUndefined();
   });
 
   it("marks basic Ctrl+C items as advanced: false", () => {

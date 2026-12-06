@@ -275,10 +275,10 @@ export function compareItemForUpgrade(
   } else if (pobTarget) {
     if (pobTarget.matchPercent >= 65) {
       verdict = "upgrade";
-      verdictLabel = `Combina ${pobTarget.matchPercent}% com PoB2`;
+      verdictLabel = `Combina ${pobTarget.matchPercent}% com a build`;
     } else {
       verdict = "sidegrade";
-      verdictLabel = `Match ${pobTarget.matchPercent}% com PoB2`;
+      verdictLabel = `Match ${pobTarget.matchPercent}% com a build`;
     }
   }
 

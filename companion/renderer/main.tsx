@@ -4,6 +4,7 @@ import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { App } from "./App";
 import { OverlayRoot, type OverlayMode } from "./OverlayRoot";
 import "./styles.css";
+import "./inventory-board.css";
 
 function installBrowserPreviewShim() {
   if (typeof window === "undefined" || window.luminarch) return;
@@ -13,6 +14,7 @@ function installBrowserPreviewShim() {
     gggPublicClientId: "",
     clientLogPath: "C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt",
     gameLang: "pt",
+    homeChartsMode: "auto",
     sendAreaHistory: true,
     sendDeaths: true,
     minimizeToTray: true,
@@ -30,7 +32,7 @@ function installBrowserPreviewShim() {
   };
 
   let snapshot: CompanionSnapshot = {
-    appVersion: "0.1.13-preview",
+    appVersion: "0.1.14-preview",
     logStatus: {
       file: settings.clientLogPath,
       ok: true,
@@ -95,6 +97,7 @@ function installBrowserPreviewShim() {
     lastItem: null,
     lastWaystoneCheck: null,
     importedBuild: null,
+    hasUnassignedBuild: false,
     sessionStats: {
       running: true,
       startedAt: new Date().toISOString(),
@@ -103,13 +106,15 @@ function installBrowserPreviewShim() {
       currentAct: 1,
       currentZoneSec: 142,
       inMap: false,
+      hasVisitedEndgame: false,
       actSplits: [{ act: 1, durationSec: 1240, deaths: 0 }],
       totalDeaths: 0,
-      mapsCompleted: 4,
-      avgMapSec: 185,
-      mapsPerHour: 19.4,
-      timeInMapsSec: 740,
-      timeInHideoutSec: 500,
+      mapsCompleted: 0,
+      avgMapSec: null,
+      mapsPerHour: null,
+      timeInMapsSec: 0,
+      timeInHideoutSec: 0,
+      timeInEndgameHubSec: 0,
       recentMaps: []
     },
     conflicts: [],
@@ -184,7 +189,8 @@ function installBrowserPreviewShim() {
     resetSession: async () => {},
     importDotBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
     importPob2: async () => ({ ok: false, error: "Disponível no app Electron" }),
-    clearImportedBuild: async () => {},
+    clearImportedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    assignUnassignedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
     openDashboard: async () => {
       window.open(settings.apiBaseUrl, "_blank", "noopener,noreferrer");
     }

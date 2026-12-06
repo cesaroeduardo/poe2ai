@@ -140,6 +140,13 @@ export function toGggItem(
     if (typeof mod.roll === "number" && Number.isFinite(mod.roll)) {
       detail.roll = Math.round(mod.roll * 100) / 100;
     }
+    // Keep bounds for the popover without changing trade or comparator text.
+    if (mod.lines.some(line => line.some(part => part.min !== undefined && part.max !== undefined))) {
+      detail.displayLines = mod.lines.map(line => line.map(part => ({
+        text: part.text ?? part.shown ?? (part.value !== undefined ? String(part.value) : ""),
+        ...(part.min !== undefined && part.max !== undefined ? { range: { min: part.min, max: part.max } } : {})
+      })));
+    }
     modDetails.push(detail);
   }
 

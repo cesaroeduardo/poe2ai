@@ -13,9 +13,10 @@ import {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import companionPackage from "../package.json";
 import areasSeed from "../vendor/guia/areas-seed.json";
 import { parseCompanionItem } from "../shared/item-adapter";
-import { parseDotBuildText, type ImportedDotBuild } from "../shared/dotbuild";
+import { parseDotBuildText } from "../shared/dotbuild";
 import { checkWaystoneText, type WaystoneCheckResult } from "../shared/poe2-tools";
 import type {
   CompanionAuthInput,
@@ -50,6 +51,9 @@ const { LogWatcher } = require("../../vendor/guia/log-watcher.cjs") as {
 const { findClientLogs } = require("../../vendor/guia/poe-paths.cjs") as {
   findClientLogs(): Array<{ file: string; mtime: number; size: number }>;
 };
+
+// In development a standalone launcher can inherit Electron’s own package metadata.
+const APP_VERSION = app.isPackaged ? app.getVersion() : companionPackage.version;
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -90,7 +94,7 @@ function createTray() {
   const iconPath = resolveAssetPath("tray-icon.png") ?? resolveAssetPath("icon.png");
   const image = iconPath ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 }) : nativeImage.createEmpty();
   tray = new Tray(image);
-  tray.setToolTip(`Luminarch Companion v${app.getVersion()}`);
+  tray.setToolTip(`Luminarch Companion v${APP_VERSION}`);
 
   const menu = Menu.buildFromTemplate([
     { label: "Abrir Luminarch Companion", click: () => showMainWindow() },
@@ -161,18 +165,8 @@ function buildSnapshot(): CompanionSnapshot {
     }
   }
 
-  let importedBuild: ImportedDotBuild | null = null;
-  const rawBuild = db.getMeta("imported_build");
-  if (rawBuild) {
-    try {
-      importedBuild = JSON.parse(rawBuild) as ImportedDotBuild;
-    } catch {
-      importedBuild = null;
-    }
-  }
-
   return {
-    appVersion: app.getVersion(),
+    appVersion: APP_VERSION,
     logStatus: { ...logStatus },
     linkStatus: {
       linked: Boolean(deviceId && hasToken && !syncState.revoked),
@@ -200,7 +194,8 @@ function buildSnapshot(): CompanionSnapshot {
     lastArea: db.getLastArea(),
     lastItem,
     lastWaystoneCheck,
-    importedBuild,
+    importedBuild: activeCharacter ? db.getCharacterBuild(activeCharacter.id) : null,
+    hasUnassignedBuild: db.hasUnassignedBuild(),
     sessionStats: sessionTracker.getSnapshot(),
     conflicts: syncState.conflicts,
     updateStatus: updater
@@ -263,6 +258,7 @@ function handleLogEvent(ev: Record<string, unknown>) {
     const areaLevel = typeof ev.areaLevel === "number" ? ev.areaLevel : null;
     logStatus.hasObservedArea = true;
     const cachedArea = db.getCachedArea(ev.areaId);
+    const previouslyVisitedEndgame = sessionTracker.hasVisitedEndgame;
     sessionTracker.onAreaEntered({
       areaId: ev.areaId,
       nameEn: cachedArea?.nameEn ?? ev.areaId,
@@ -271,6 +267,7 @@ function handleLogEvent(ev: Record<string, unknown>) {
       areaLevel,
       town: cachedArea?.town
     });
+    if (!previouslyVisitedEndgame && sessionTracker.hasVisitedEndgame) db.markEndgameVisited();
     if (settings.sendAreaHistory) {
       db.recordAreaEvent({
         areaId: ev.areaId,
@@ -364,9 +361,9 @@ function createWindow() {
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
     titleBarOverlay: {
-      color: "#101010",
+      color: "#0c0c0c",
       symbolColor: "#a1a1aa",
-      height: 35
+      height: 36
     },
     ...(iconPath ? { icon: iconPath } : {}),
     webPreferences: {
@@ -434,7 +431,7 @@ function registerIpc() {
           email: input.email.trim(),
           password: input.password,
           deviceName: os.hostname(),
-          appVersion: app.getVersion()
+          appVersion: APP_VERSION
         })
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -478,7 +475,7 @@ function registerIpc() {
         body: JSON.stringify({
           code,
           deviceName: os.hostname(),
-          appVersion: app.getVersion()
+          appVersion: APP_VERSION
         })
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -507,7 +504,7 @@ function registerIpc() {
       publicClientId: settings.gggPublicClientId,
       apiBaseUrl: settings.apiBaseUrl,
       deviceName: os.hostname(),
-      appVersion: app.getVersion(),
+      appVersion: APP_VERSION,
       openExternal: (url) => shell.openExternal(url)
     });
 
@@ -723,7 +720,7 @@ function registerIpc() {
           corrupted = parsed.corrupted;
         }
 
-        return await runPriceCheck(app.getVersion(), {
+        return await runPriceCheck(APP_VERSION, {
           name,
           baseType,
           rarity,
@@ -742,7 +739,7 @@ function registerIpc() {
 
   ipcMain.handle("companion:get-economy", async (_event, league?: string, type?: string) => {
     try {
-      const data = await fetchEconomySnapshot(app.getVersion(), league, type || "Currency");
+      const data = await fetchEconomySnapshot(APP_VERSION, league, type || "Currency");
       return { ok: true, data };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Erro ao carregar poe.ninja." };
@@ -769,11 +766,16 @@ function registerIpc() {
     broadcastSnapshot();
   });
 
-  ipcMain.handle("companion:import-dotbuild", async () => {
+  const buildCharacterError = (characterId: string) => typeof characterId !== "string" || db.getActiveCharacter()?.id !== characterId
+    ? "O personagem ativo mudou. Abra a build novamente." : null;
+
+  ipcMain.handle("companion:import-dotbuild", async (_event, characterId: string) => {
+    const error = buildCharacterError(characterId);
+    if (error) return { ok: false, error };
     const result = await dialog.showOpenDialog({
       title: "Importar arquivo .build do Path of Exile 2",
       filters: [
-        { name: "PoE2 Build Files", extensions: ["build", "json", "txt", "xml"] },
+        { name: "Arquivos de build", extensions: ["build", "json", "txt", "xml"] },
         { name: "All Files", extensions: ["*"] }
       ],
       properties: ["openFile"]
@@ -787,7 +789,9 @@ function registerIpc() {
       const parsed = raw.trim().startsWith("<")
         ? await importPob2Source(raw)
         : parseDotBuildText(raw, path.basename(filePath, path.extname(filePath)));
-      db.setMeta("imported_build", JSON.stringify(parsed));
+      if (buildCharacterError(characterId) || !db.setCharacterBuild(characterId, parsed)) {
+        return { ok: false, error: "O personagem ativo mudou. Abra a build novamente." };
+      }
       broadcastSnapshot();
       return { ok: true, name: parsed.name };
     } catch (err) {
@@ -795,10 +799,14 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle("companion:import-pob2", async (_event, rawInput: string) => {
+  ipcMain.handle("companion:import-pob2", async (_event, rawInput: string, characterId: string) => {
+    const error = buildCharacterError(characterId);
+    if (error) return { ok: false, error };
     try {
       const parsed = await importPob2Source(rawInput);
-      db.setMeta("imported_build", JSON.stringify(parsed));
+      if (buildCharacterError(characterId) || !db.setCharacterBuild(characterId, parsed)) {
+        return { ok: false, error: "O personagem ativo mudou. Abra a build novamente." };
+      }
       broadcastSnapshot();
       return {
         ok: true,
@@ -808,14 +816,25 @@ function registerIpc() {
     } catch (err) {
       return {
         ok: false,
-        error: err instanceof Error ? err.message : "Não foi possível importar o código PoB2."
+        error: err instanceof Error ? err.message : "Não foi possível importar o código da build."
       };
     }
   });
 
-  ipcMain.handle("companion:clear-dotbuild", () => {
-    db.setMeta("imported_build", null);
-    broadcastSnapshot();
+  ipcMain.handle("companion:clear-dotbuild", (_event, characterId: string) => {
+    const error = buildCharacterError(characterId);
+    if (error) return { ok: false, error };
+    const ok = db.setCharacterBuild(characterId, null);
+    if (ok) broadcastSnapshot();
+    return { ok };
+  });
+
+  ipcMain.handle("companion:assign-unassigned-build", (_event, characterId: string) => {
+    const error = buildCharacterError(characterId);
+    if (error) return { ok: false, error };
+    const ok = db.assignUnassignedBuild(characterId);
+    if (ok) broadcastSnapshot();
+    return { ok, error: ok ? undefined : "Não foi possível vincular a build anterior." };
   });
 
   ipcMain.handle("companion:open-dashboard", async () => {
@@ -831,9 +850,9 @@ app.whenReady().then(() => {
   db.seedAreasIfEmpty(seed.catalogVersion, seed.areas);
 
   secrets = new DeviceSecretStore(db, safeStorage);
-  syncEngine = new SyncEngine(db, secrets, app.getVersion(), broadcastSnapshot);
-  updater = new CompanionUpdater(app.getVersion(), broadcastSnapshot);
-  sessionTracker = new SessionTracker();
+  syncEngine = new SyncEngine(db, secrets, APP_VERSION, broadcastSnapshot);
+  updater = new CompanionUpdater(APP_VERSION, broadcastSnapshot);
+  sessionTracker = new SessionTracker(db.hasVisitedEndgame());
   logWatcher = new LogWatcher(handleLogEvent);
 
   const activeChar = db.getActiveCharacter();
@@ -862,8 +881,8 @@ app.whenReady().then(() => {
     db.getSettings(),
     preloadPath,
     rendererIndexPath,
-    (pos) => {
-      db.updateSettings({ overlayHudPos: pos, overlayHudAnchor: "custom" });
+    (position) => {
+      db.updateSettings(position);
       broadcastSnapshot();
     },
     () => {
@@ -873,7 +892,7 @@ app.whenReady().then(() => {
       broadcastSnapshot();
     }
   );
-  overlayManager.applySettings(db.getSettings());
+  overlayManager.setAccountLinked(buildSnapshot().linkStatus.linked);
 
   registerIpc();
   createWindow();

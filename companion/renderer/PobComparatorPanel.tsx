@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { EmptyState } from "./EmptyState";
 import { compareItemForUpgrade, SLOT_LABELS_PT } from "../shared/pob2-compare";
 import type {
   CompanionCopiedItem,
@@ -9,16 +10,14 @@ import type {
 import { KeyCombo } from "./KeyHint";
 import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 
-export function PobComparatorPanel({
+export function BuildComparatorPanel({
   lastItem,
   equippedGear,
-  importedBuild,
-  onOpenImportModal
+  importedBuild
 }: {
   lastItem: CompanionCopiedItem | null;
   equippedGear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
   importedBuild: ImportedDotBuild | null;
-  onOpenImportModal: () => void;
 }) {
   const comparison = useMemo(() => {
     if (!lastItem) return null;
@@ -32,7 +31,7 @@ export function PobComparatorPanel({
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      {/* Build PoB2 Header */}
+      {/* Comparator */}
       <TuffShell>
         <TuffShellHeader
           icon={
@@ -42,41 +41,8 @@ export function PobComparatorPanel({
               <path d="M2 12l10 5 10-5" />
             </svg>
           }
-          title="Comparador PoB2"
-          subtitle={
-            importedBuild
-              ? `${importedBuild.name}${importedBuild.className ? ` · ${importedBuild.className}` : ""}${
-                  importedBuild.ascendancy ? ` (${importedBuild.ascendancy})` : ""
-                }${importedBuild.level ? ` · Nv ${importedBuild.level}` : ""} · ${
-                  Object.keys(importedBuild.targetSlots).length
-                } slot(s)`
-              : "Importe um código do Path of Building 2 ou link pobb.in"
-          }
-          aside={
-            <>
-              <button type="button" className="btn primary" onClick={onOpenImportModal}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>{importedBuild ? "Trocar PoB2" : "Importar PoB2"}</span>
-              </button>
-              {importedBuild && (
-                <button
-                  type="button"
-                  className="btn danger"
-                  onClick={() => void window.luminarch.clearImportedBuild()}
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  </svg>
-                  <span>Remover</span>
-                </button>
-              )}
-            </>
-          }
+          title="Comparador de Build"
+          subtitle={importedBuild ? "Comparação com a build do personagem ativo" : "Importe uma build abaixo para comparar com os itens recomendados"}
         />
         <TuffPanel>
           {lastItem && comparison ? (
@@ -104,7 +70,7 @@ export function PobComparatorPanel({
                 </span>
                 {effectiveSlot && <span className="badge">{SLOT_LABELS_PT[effectiveSlot]}</span>}
                 {comparison.pobTarget && (
-                  <span className="badge ok">PoB2: {comparison.pobTarget.matchPercent}% match</span>
+                  <span className="badge ok">{comparison.pobTarget.matchPercent}% de match com a build</span>
                 )}
                 {comparison.scoreDelta !== 0 && (
                   <span
@@ -118,11 +84,7 @@ export function PobComparatorPanel({
               </div>
             </div>
           ) : (
-            <div className="alert info" style={{ marginTop: 0, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 5 }}>
-              <span>Copie qualquer item no Path of Exile 2 com</span>
-              <KeyCombo keys="Ctrl+Alt+C" size="xs" />
-              <span>(ou clique em <strong>Ver upgrade no PoB2</strong> no overlay) para comparar lado a lado aqui.</span>
-            </div>
+            <EmptyState compact title="Nenhum item para comparar" description={<>Copie um item no jogo com <KeyCombo keys="Ctrl+Alt+C" size="xs" /> ou use <strong>Ver no Comparador de Build</strong> no overlay.</>}/>
           )}
         </TuffPanel>
       </TuffShell>
@@ -215,17 +177,15 @@ export function PobComparatorPanel({
                   </div>
                 </>
               ) : (
-                <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                  Nenhum item registrado neste slot ainda. Registre pelo overlay ou no Inventário.
-                </p>
+                <EmptyState compact title="Nenhum item neste slot" description="Registre pelo overlay ou no Inventário."/>
               )}
             </TuffPanel>
           </TuffShell>
 
-          {/* Col 3: PoB2 Target Slot */}
+          {/* Col 3: Build Target Slot */}
           <TuffShell>
             <TuffShellHeader
-              title="Alvo do PoB2"
+              title="Alvo da Build"
               subtitle={importedBuild ? importedBuild.name : "Sem build alvo"}
               aside={
                 comparison.pobTarget ? (
@@ -253,18 +213,13 @@ export function PobComparatorPanel({
                     </div>
                   ) : (
                     <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-                      Sem mods explícitos listados para este slot no PoB2.
+                      Sem mods explícitos listados para este slot na build.
                     </p>
                   )}
                 </>
               ) : (
-                <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                  {importedBuild
-                    ? `A build "${importedBuild.name}" não possui item alvo definido para ${
-                        effectiveSlot ? SLOT_LABELS_PT[effectiveSlot] : "este slot"
-                      }.`
-                    : "Importe um código PoB2 ou link pobb.in para ver os mods ideais da sua build."}
-                </p>
+                <EmptyState compact title={importedBuild ? "Sem item alvo neste slot" : "Nenhuma build importada"}
+                  description={importedBuild ? "Escolha um slot com item definido na build." : "Importe um código da build ou link pobb.in para comparar."}/>
               )}
             </TuffPanel>
           </TuffShell>

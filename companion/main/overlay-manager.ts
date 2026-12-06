@@ -1,6 +1,7 @@
 import { BrowserWindow, globalShortcut, screen } from "electron";
 import path from "node:path";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
+import { anchoredHudPoint, HUD_ANCHORS, nearestHudTarget } from "../shared/overlay-snap";
 
 export type OverlayKind = "hud" | "regex" | "item-tip";
 
@@ -14,12 +15,21 @@ export class OverlayManager {
   private hudSuppressMoveEvent = false;
   private itemTipPinned = false;
   private settings: CompanionSettings;
+  private accountLinked = false;
+
+  private get overlaysEnabled() { return this.accountLinked && this.settings.overlayEnabled; }
+
+  setAccountLinked(linked: boolean) {
+    if (this.accountLinked === linked) return;
+    this.accountLinked = linked;
+    this.applySettings(this.settings);
+  }
 
   constructor(
     initialSettings: CompanionSettings,
     private preloadPath: string,
     private rendererIndexPath: string,
-    private onHudMoved: (pos: { x: number; y: number }) => void,
+    private onHudMoved: (position: Pick<CompanionSettings, "overlayHudPos" | "overlayHudAnchor">) => void,
     private onToggleLock: () => void
   ) {
     this.settings = initialSettings;
@@ -73,10 +83,9 @@ export class OverlayManager {
   private getAnchoredHudPos(width: number, height: number): { x: number; y: number } {
     const primary = screen.getPrimaryDisplay().workArea;
     const anchor = this.settings.overlayHudAnchor ?? "top-center";
-    const pad = 16;
+    const saved = this.settings.overlayHudPos;
 
-    if (anchor === "custom" && this.settings.overlayHudPos) {
-      const saved = this.settings.overlayHudPos;
+    if (anchor === "custom" && saved) {
       const displays = screen.getAllDisplays();
       const insideAny = displays.some((d) => {
         const b = d.workArea;
@@ -90,44 +99,31 @@ export class OverlayManager {
       if (insideAny) return saved;
     }
 
-    const leftX = primary.x + pad;
-    const centerX = Math.round(primary.x + (primary.width - width) / 2);
-    const rightX = primary.x + primary.width - width - pad;
-    const topY = primary.y + pad;
-    const bottomY = primary.y + primary.height - height - pad;
-
-    switch (anchor) {
-      case "top-left":
-        return { x: leftX, y: topY };
-      case "top-right":
-        return { x: rightX, y: topY };
-      case "bottom-left":
-        return { x: leftX, y: bottomY };
-      case "bottom-center":
-        return { x: centerX, y: bottomY };
-      case "bottom-right":
-        return { x: rightX, y: bottomY };
-      case "top-center":
-      default:
-        return { x: centerX, y: topY };
-    }
+    const isOnConnectedDisplay = saved && screen.getAllDisplays().some(({ workArea }) =>
+      saved.x >= workArea.x && saved.x < workArea.x + workArea.width &&
+      saved.y >= workArea.y && saved.y < workArea.y + workArea.height
+    );
+    const area = saved && isOnConnectedDisplay
+      ? screen.getDisplayNearestPoint(saved).workArea
+      : primary;
+    return anchoredHudPoint(area, { width, height }, anchor === "custom" ? "top-center" : anchor);
   }
 
   applySettings(next: CompanionSettings) {
     this.settings = next;
     this.syncShortcuts();
     this.syncHudWindow();
-    if (!next.overlayEnabled || !next.overlayRegexShortcut) {
+    if (!this.overlaysEnabled || !next.overlayRegexShortcut) {
       this.hide("regex");
     }
-    if (!next.overlayEnabled || !next.overlayItemTip) {
+    if (!this.overlaysEnabled || !next.overlayItemTip) {
       this.hide("item-tip");
     }
   }
 
   private syncShortcuts() {
     globalShortcut.unregisterAll();
-    if (!this.settings.overlayEnabled) return;
+    if (!this.overlaysEnabled) return;
 
     if (this.settings.overlayRegexShortcut) {
       try {
@@ -159,7 +155,7 @@ export class OverlayManager {
   }
 
   private syncHudWindow() {
-    const shouldShow = this.settings.overlayEnabled && this.settings.overlayMapTimer;
+    const shouldShow = this.overlaysEnabled && this.settings.overlayMapTimer;
     if (!shouldShow) {
       if (this.hudWin && !this.hudWin.isDestroyed()) {
         this.hudWin.hide();
@@ -183,11 +179,28 @@ export class OverlayManager {
       });
       win.on("moved", () => {
         if (this.hudSuppressMoveEvent || win.isDestroyed()) return;
-        const [x, y] = win.getPosition();
-        this.onHudMoved({ x, y });
+        const bounds = win.getBounds();
+        const area = screen.getDisplayMatching(bounds).workArea;
+        const targets = HUD_ANCHORS.map((anchor) => ({
+          anchor,
+          point: anchoredHudPoint(area, bounds, anchor)
+        }));
+        const target = nearestHudTarget(bounds, targets, 56);
+        const point = target?.point ?? { x: bounds.x, y: bounds.y };
+        const position = { overlayHudAnchor: target?.anchor ?? ("custom" as const), overlayHudPos: point };
+        if (target && (point.x !== bounds.x || point.y !== bounds.y)) {
+          this.hudSuppressMoveEvent = true;
+          win.setPosition(point.x, point.y);
+          setTimeout(() => { this.hudSuppressMoveEvent = false; }, 80);
+        }
+        if (this.settings.overlayHudAnchor !== position.overlayHudAnchor ||
+            this.settings.overlayHudPos?.x !== point.x || this.settings.overlayHudPos?.y !== point.y) {
+          this.settings = { ...this.settings, ...position };
+          this.onHudMoved(position);
+        }
       });
       win.once("ready-to-show", () => {
-        if (!win.isDestroyed() && this.settings.overlayEnabled && this.settings.overlayMapTimer) {
+        if (!win.isDestroyed() && this.overlaysEnabled && this.settings.overlayMapTimer) {
           this.hudIgnoring = false;
           this.applyHudIgnore(win, this.settings.overlayLocked);
           win.showInactive();
@@ -254,7 +267,7 @@ export class OverlayManager {
   }
 
   toggleRegexOverlay() {
-    if (!this.settings.overlayEnabled) return;
+    if (!this.overlaysEnabled) return;
 
     if (this.regexWin && !this.regexWin.isDestroyed() && this.regexWin.isVisible()) {
       this.regexWin.hide();
@@ -286,7 +299,7 @@ export class OverlayManager {
         if (!win.isDestroyed()) win.hide();
       });
       win.once("ready-to-show", () => {
-        if (!win.isDestroyed()) {
+        if (!win.isDestroyed() && this.overlaysEnabled) {
           win.show();
           win.focus();
         }
@@ -301,7 +314,7 @@ export class OverlayManager {
   }
 
   toggleItemTip() {
-    if (!this.settings.overlayEnabled) return;
+    if (!this.overlaysEnabled) return;
     if (this.itemTipWin && !this.itemTipWin.isDestroyed() && this.itemTipWin.isVisible()) {
       this.itemTipWin.hide();
       return;
@@ -310,7 +323,7 @@ export class OverlayManager {
   }
 
   showItemTip(force = false) {
-    if (!this.settings.overlayEnabled || (!force && !this.settings.overlayItemTip)) return;
+    if (!this.overlaysEnabled || (!force && !this.settings.overlayItemTip)) return;
 
     const width = 415;
     const height = 470;
@@ -339,7 +352,7 @@ export class OverlayManager {
         }
       });
       win.once("ready-to-show", () => {
-        if (!win.isDestroyed()) {
+        if (!win.isDestroyed() && this.overlaysEnabled) {
           win.show();
           win.focus();
         }
@@ -383,6 +396,8 @@ export class OverlayManager {
   }
 
   broadcastSnapshot(snapshot: CompanionSnapshot) {
+    this.setAccountLinked(snapshot.linkStatus.linked);
+    if (!this.accountLinked) return;
     for (const win of [this.hudWin, this.regexWin, this.itemTipWin]) {
       if (win && !win.isDestroyed()) {
         win.webContents.send("companion:snapshot", snapshot);

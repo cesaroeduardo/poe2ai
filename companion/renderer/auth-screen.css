@@ -1,0 +1,51 @@
+.auth-frame { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-base); }
+.auth-screen { display: grid; place-items: center; flex: 1; padding: 28px 16px; }
+.auth-shell { width: min(100%, 420px); }
+.auth-panel, .auth-form { display: grid; gap: 8px; }
+.auth-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+.auth-logo {
+  display: grid;
+  place-items: center;
+  margin: 14px auto 4px;
+}
+
+.auth-logo img { display: block; object-fit: contain; }
+
+.auth-shell > .tuff-header { padding: 8px 14px 16px; text-align: center; }
+.auth-shell .tuff-header-text.no-icon { padding-left: 0; }
+.auth-shell .tuff-title-row { justify-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-logo,
+  .auth-shell > .tuff-header,
+  .auth-form > *,
+  .auth-options,
+  .login-entry > .home-session-overview,
+  .login-entry > .home-two-col {
+    animation: login-content-enter 260ms cubic-bezier(.2, .75, .25, 1) var(--entry-delay, 0ms) backwards;
+  }
+
+  .auth-shell > .tuff-header { --entry-delay: 40ms; }
+  .auth-form > :nth-child(1) { --entry-delay: 75ms; }
+  .auth-form > :nth-child(2) { --entry-delay: 110ms; }
+  .auth-form > :nth-child(3) { --entry-delay: 145ms; }
+  .auth-options { --entry-delay: 180ms; }
+
+  .login-entry > .header { animation: login-chrome-enter 360ms ease-out; }
+  .login-entry > .home-session-overview { --entry-delay: 40ms; }
+  .login-entry > .home-two-col { --entry-delay: 85ms; }
+
+  .auth-form > :focus-visible,
+  .auth-options:focus-within { animation: none; }
+}
+
+@keyframes login-content-enter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes login-chrome-enter {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}

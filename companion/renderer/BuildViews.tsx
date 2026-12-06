@@ -1,0 +1,461 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ImportedDotBuild, PobPassiveSpec } from "../shared/dotbuild";
+import { TuffSearchField, TuffSelect } from "./FormControls";
+import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
+import { centerBuildAscendancy } from "../shared/passive-ascendancy";
+import { buildPassiveRoutes, type PassiveRouteLink } from "../shared/passive-route";
+import { StatusPill } from "./StatusPill";
+import { TuffInset } from "./Surface";
+import { EmptyState } from "./EmptyState";
+import { makeAscendancyDisc, paintPassiveTree, roundTreeAtlas, treeTransform, type SpriteFrame, type TreeAtlas, type TreeBox as Box, type TreeEdgeTile, type TreePaintLayer } from "./passive-tree-canvas";
+
+const ZOOM_IN_STEP = .77;
+const MIN_ZOOM_WIDTH = Math.round(350 / ZOOM_IN_STEP ** 5);
+const DATA_TAGS: Record<string, string> = { "0_4": "0.4.0", "0_5": "0.5.2" };
+type Node = { x?: number; y?: number; out?: string[]; in?: string[]; name?: string; icon?: string; ascendancyId?: string; stats?: string[]; isKeystone?: boolean; isNotable?: boolean; isJewelSocket?: boolean; isBlighted?: boolean; isAscendancyStart?: boolean; isMastery?: boolean; activeEffectImage?: string; hideConnection?: boolean; classStartIndex?: number[]; isFree?: boolean; isMultipleChoiceOption?: boolean; };
+type Point = Node & { id: string; x: number; y: number };
+type Edge = { from: number | string; to: number | string; orbitX?: number; orbitY?: number };
+type MapData = { edges?: Edge[]; nodes: Record<string, Node>; classes?: Array<{ name?: string; ascendancies?: Array<{ id: string; name: string }> }> };
+const mapCache = new Map<string, MapData>();
+
+function edgeSegment(a: Point, b: Point, edge?: Edge, original?: Point) {
+  const start = `M${a.x},${a.y}`;
+  if (!edge || edge.orbitX == null || edge.orbitY == null || !original) return `${start}L${b.x},${b.y}`;
+  // Apply the same translation as the branch to its orbit center.
+  const ax = original.x - edge.orbitX, ay = original.y - edge.orbitY;
+  const bx = b.x - a.x + ax, by = b.y - a.y + ay;
+  const r = Math.hypot(ax, ay);
+  if (!Number.isFinite(r) || r <= 0 || Math.abs(r - Math.hypot(bx, by)) > 2) return `${start}L${b.x},${b.y}`;
+  return `${start}A${r.toFixed(2)},${r.toFixed(2)} 0 0 ${ax * by - ay * bx >= 0 ? 1 : 0} ${b.x},${b.y}`;
+}
+
+function nodeRadius(node: Node) {
+  if (node.classStartIndex?.length) return 114;
+  if (node.isKeystone) return 111;
+  if (node.ascendancyId && !node.isAscendancyStart) return node.isNotable ? 103 : 80;
+  return node.isNotable || node.isJewelSocket ? 76 : 51;
+}
+const validPoint = (node: Node): node is Node & { x: number; y: number } =>
+  node && Number.isFinite(node.x) && Number.isFinite(node.y);
+const tidyStat = (stat: string) => stat.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_m, id, label) => label || id);
+
+function bounds(points: Point[], margin: number): Box {
+  const xs = points.map(n => n.x), ys = points.map(n => n.y);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return { x: x - margin, y: y - margin, w: Math.max(...xs) - x + 2 * margin, h: Math.max(...ys) - y + 2 * margin };
+}
+
+function zoomBox(box: Box, factor: number, maxWidth: number, focus?: { x: number; y: number }): Box {
+  const w = Math.max(MIN_ZOOM_WIDTH, Math.min(maxWidth, box.w * factor));
+  const ratio = w / box.w;
+  const x = focus?.x ?? box.x + box.w / 2;
+  const y = focus?.y ?? box.y + box.h / 2;
+  return { x: x - (x - box.x) * ratio, y: y - (y - box.y) * ratio, w, h: box.h * ratio };
+}
+
+const CLASS_ART = ["druid", "huntress", "mercenary", "monk", "ranger", "sorceress", "warrior", "witch"] as const;
+type TreeAsset = "skills" | "skills-disabled" | "frame" | "mastery-effect-active" | "mastery-effect-disabled" | "group-background" | `background-${typeof CLASS_ART[number]}`;
+type NodeAtlas = TreeAtlas;
+const atlasCache = new Map<string, NodeAtlas>();
+
+function useNodeAtlas(tag: string | null, enabled: boolean, asset: TreeAsset | undefined) {
+  const [atlas, setAtlas] = useState<NodeAtlas | null>(null);
+  useEffect(() => {
+    if (!tag || !enabled || !asset) { setAtlas(null); return; }
+    const cacheKey = `${tag}/${asset}`;
+    const cached = atlasCache.get(cacheKey);
+    if (cached) { setAtlas(cached); return; }
+    setAtlas(null);
+    const controller = new AbortController();
+    const base = `https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/${tag}/assets`;
+    void (async () => {
+      try {
+        const url = `${base}/${asset}.webp`;
+        const bitmap = new Image();
+        bitmap.crossOrigin = "anonymous";
+        bitmap.referrerPolicy = "no-referrer";
+        if (asset.startsWith("background-")) bitmap.fetchPriority = "high";
+        bitmap.src = url;
+        const [res] = await Promise.all([
+          fetch(`${base}/${asset}.json`, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" }),
+          bitmap.decode()
+        ]);
+        if (!res.ok) return;
+        const raw = await res.json() as { frames: Record<string, { frame: SpriteFrame }>; meta: { size: { w: number; h: number } } };
+        const { w, h } = raw.meta.size;
+        if (!w || !h) return;
+        const frames = new Map<string, SpriteFrame>();
+        for (const [key, { frame }] of Object.entries(raw.frames)) {
+          const name = key.slice(key.indexOf(":") + 1).toLowerCase();
+          if (!frame || ![frame.x, frame.y, frame.w, frame.h].every(Number.isFinite) ||
+              frame.x < 0 || frame.y < 0 || frame.w <= 0 || frame.h <= 0 || frame.x + frame.w > w || frame.y + frame.h > h) continue;
+          // Some icons are in both normal and notable tiers; prefer the larger crop.
+          if ((frames.get(name)?.w ?? 0) < frame.w) frames.set(name, frame);
+        }
+        if (!controller.signal.aborted) {
+          const image = asset === "skills" || asset === "skills-disabled" || asset === "frame" ? roundTreeAtlas(bitmap, frames, asset) : bitmap;
+          const next = { frames, url, image, w, h };
+          atlasCache.set(cacheKey, next);
+          setAtlas(next);
+        }
+      } catch {
+        // The SVG points and text details remain available without the artwork.
+      }
+    })();
+    return () => controller.abort();
+  }, [tag, enabled, asset]);
+  return atlas;
+}
+
+function spriteFor(atlas: NodeAtlas | null, node: Node | null) {
+  return node?.icon ? atlas?.frames.get(node.icon.toLowerCase()) : undefined;
+}
+
+function frameFor(atlas: NodeAtlas | null, node: Node, active: boolean) {
+  let name: string;
+  const state = active ? "Allocated" : "Unallocated";
+  if (node.isAscendancyStart) name = "AscendancyStartNode";
+  else if (node.isJewelSocket) name = "JewelFrame" + state;
+  else if (node.ascendancyId) name = (node.isNotable ? "AscendancyFrameNotable" : "AscendancyFrameNormal") + state;
+  else if (node.isKeystone) name = "KeystoneFrame" + state;
+  else if (node.isBlighted && node.isNotable) name = "BlightedNotableFrame" + state;
+  else if (node.isNotable) name = "NotableFrame" + state;
+  else name = active ? "PSSkillFrameActive" : "PSSkillFrame";
+  return atlas?.frames.get(name.toLowerCase());
+}
+
+function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; ascendancy?: string | null; className?: string | null }) {
+  const tag = spec.version && Object.hasOwn(DATA_TAGS, spec.version) ? DATA_TAGS[spec.version] : null;
+  const [data, setData] = useState<MapData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const view = useRef<Box | null>(null);
+  const [selected, setSelected] = useState<Point | null>(null);
+  const drag = useRef<{ x: number; y: number; view: Box; scale: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const zoomInButton = useRef<HTMLButtonElement>(null);
+  const repaint = useRef<() => void>(() => {});
+  const frame = useRef<number | null>(null);
+  const schedule = useCallback(() => {
+    if (frame.current !== null) return;
+    frame.current = window.requestAnimationFrame(() => { frame.current = null; repaint.current(); });
+  }, []);
+  const setView = useCallback((box: Box | null) => { view.current = box; schedule(); }, [schedule]);
+  useEffect(() => () => { if (frame.current !== null) { window.cancelAnimationFrame(frame.current); frame.current = null; } }, []);
+  const [query, setQuery] = useState("");
+  const atlas = useNodeAtlas(tag, Boolean(data), "skills");
+  const inactiveAtlas = useNodeAtlas(tag, Boolean(data), "skills-disabled");
+  const frames = useNodeAtlas(tag, Boolean(data), "frame");
+  const masteryAtlas = useNodeAtlas(tag, Boolean(data), "mastery-effect-disabled");
+  const litMasteries = useNodeAtlas(tag, Boolean(data), "mastery-effect-active");
+  const circleAtlas = useNodeAtlas(tag, Boolean(data), "group-background");
+
+  useEffect(() => {
+    if (!tag || !spec.nodes.length) return;
+    const cached = mapCache.get(tag);
+    if (cached) { setData(cached); return; }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => { setFailed(true); controller.abort(); }, 10000);
+    void (async () => {
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/${tag}/data.json`, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+        if (!res.ok) throw new Error();
+        const value = await res.json() as MapData;
+        if (!value?.nodes || typeof value.nodes !== "object") throw new Error();
+        if (!controller.signal.aborted) { mapCache.set(tag, value); setData(value); }
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    })();
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, [tag, retry, spec.nodes.length]);
+
+  // IPC snapshots may recreate the spec object even when the allocation is unchanged.
+  const allocationKey = spec.nodes.join(",");
+  const geometry = useMemo(() => {
+    if (!data) return null;
+    const source = Object.entries(data.nodes).flatMap(([id, node]) => validPoint(node) ? [{ ...node, id }] : []);
+    const allocated = new Set(allocationKey ? allocationKey.split(",") : []);
+    const { nodes: points, selected: branchInfo, branch } = centerBuildAscendancy(source, data.classes ?? [], allocated, spec.ascendancyId, ascendancy);
+    if (!points.length) return null;
+    const byId = new Map(points.map(n => [n.id, n]));
+    const original = new Map(source.map(n => [n.id, n]));
+    const edges: Edge[] = data.edges ?? points.flatMap(n => (n.out ?? []).map(id => ({ from: n.id, to: id })));
+    const paths = { base: { normal: [] as string[], active: [] as string[] }, branch: { normal: [] as string[], active: [] as string[] } };
+    const seen = new Set<string>();
+    const routeLinks: PassiveRouteLink[] = [];
+    const tiles = new Map<string, Omit<TreeEdgeTile, "normal" | "active"> & { normal: string[]; active: string[] }>();
+    for (const edge of edges) {
+      const a = byId.get(String(edge.from)), b = byId.get(String(edge.to));
+      if (!a || !b || a === b || a.ascendancyId !== b.ascendancyId || a.hideConnection || b.hideConnection) continue;
+      const key = a.id < b.id ? a.id + ":" + b.id : b.id + ":" + a.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const active = (allocated.has(a.id) || a.isAscendancyStart) && (allocated.has(b.id) || b.isAscendancyStart);
+      const segment = edgeSegment(a, b, edge, original.get(a.id));
+      routeLinks.push({ a: a.id, b: b.id, segment });
+      const state = active ? "active" : "normal";
+      paths[a.ascendancyId ? "branch" : "base"][state].push(segment);
+      if (!a.ascendancyId) {
+        // One tile owns each edge. Expand its bounds to include the minor arc, not just the endpoints.
+        const k = Math.floor((a.x + b.x) / 3600) + ":" + Math.floor((a.y + b.y) / 3600);
+        const tile = tiles.get(k) ?? { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity, normal: [], active: [] };
+        const pad = edge.orbitX == null ? 0 : Math.hypot(a.x - b.x, a.y - b.y) / 2;
+        tile.left = Math.min(tile.left, a.x - pad, b.x - pad);
+        tile.right = Math.max(tile.right, a.x + pad, b.x + pad);
+        tile.top = Math.min(tile.top, a.y - pad, b.y - pad);
+        tile.bottom = Math.max(tile.bottom, a.y + pad, b.y + pad);
+        tile[state].push(segment);
+        tiles.set(k, tile);
+      }
+    }
+    const layers = [false, true].map(isBranch => {
+      const layer = paths[isBranch ? "branch" : "base"];
+      const nodes = points.filter(n => Boolean(n.ascendancyId) === isBranch);
+      return { isBranch, nodes, normal: new Path2D(layer.normal.join(" ")), active: new Path2D(layer.active.join(" ")),
+        tiles: isBranch ? [] : [...tiles.values()].map(tile => ({ ...tile, normal: new Path2D(tile.normal.join(" ")), active: new Path2D(tile.active.join(" ")) })) };
+    });
+    const visible = points.filter(n => allocated.has(n.id));
+    const startClassIndex = data.classes?.findIndex(cls => Boolean(className) && cls.name?.toLowerCase() === className?.toLowerCase()) ?? -1;
+    const starters = points.filter(n => n.isAscendancyStart ||
+      (startClassIndex >= 0 && n.classStartIndex?.includes(startClassIndex)));
+    const starterIds = new Set(starters.map(n => n.id));
+    const routeFor = buildPassiveRoutes(
+      points.filter(n => !n.isMastery && (!n.isMultipleChoiceOption || allocated.has(n.id)) &&
+        (!n.classStartIndex?.length || starterIds.has(n.id) || allocated.has(n.id)))
+        .map(n => ({ id: n.id, cost: n.isFree || starterIds.has(n.id) ? 0 : 1 })),
+      routeLinks,
+      [...allocated, ...starterIds],
+    );
+    const ascRadius = branch.length ? Math.max(1500, ...branch.map(n => Math.hypot(n.x, n.y) + nodeRadius(n) + 70)) : 0;
+    const searchIndex = points.filter(n => !n.isMastery && !n.classStartIndex?.length && (n.ascendancyId || Math.hypot(n.x, n.y) > ascRadius)).map(n => ({ node: n, haystack: makePassiveSearchIndex(n.name, n.stats?.map(tidyStat)) }));
+    const full = bounds(points, 650);
+    const ascFrame = ascRadius + 140;
+    const ascBox = ascRadius ? { x: -ascFrame, y: -ascFrame, w: ascFrame * 2, h: ascFrame * 2 } : null;
+    const classArt = CLASS_ART.find(name => branchInfo?.id.toLowerCase().startsWith(name));
+    const ascIndex = branchInfo?.id.match(/(\d+)$/)?.[1];
+    const main = visible.filter(n => !n.ascendancyId);
+    const focus = main.length ? main : visible.length ? visible : branch;
+    const fit = focus.length ? bounds(focus, 900) : full;
+    if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
+    if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
+    return {
+      layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds
+    };
+  }, [data, allocationKey, spec.ascendancyId, ascendancy, className]);
+
+  const branchAtlas = useNodeAtlas(tag, Boolean(geometry?.ascBox), geometry?.classArt ? `background-${geometry.classArt}` : undefined);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !geometry) return;
+    const { fit, full } = geometry;
+    function onWheel(event: WheelEvent) {
+      if (!canvas) return;
+      event.preventDefault();
+      const r = canvas.getBoundingClientRect();
+      const old = view.current ?? fit;
+      const t = treeTransform(old, r.width, r.height);
+      if (!t.scale) return;
+      const focus = { x: (event.clientX - r.left - t.x) / t.scale, y: (event.clientY - r.top - t.y) / t.scale };
+      const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? r.height : 1);
+      const factor = Math.exp(Math.max(-100, Math.min(100, pixels)) * .004);
+      setView(zoomBox(old, factor, full.w * 1.5, focus));
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(canvas);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => { observer.disconnect(); canvas.removeEventListener("wheel", onWheel); };
+  }, [geometry, schedule, setView]);
+
+  const terms = useMemo(() => passiveSearchTerms(query), [query]);
+  const matches = useMemo(() => terms.length ? (geometry?.searchIndex ?? []).filter(entry => matchesPassive(terms, entry.haystack)).map(entry => entry.node) : [], [geometry, terms]);
+  const matchedIds = useMemo(() => new Set(matches.map(n => n.id)), [matches]);
+  // Build the drawing instructions once per atlas or preset, not once per pointer event.
+  const paintLayers = useMemo<TreePaintLayer[]>(() => (geometry?.layers ?? []).map(layer => ({
+    branch: layer.isBranch, normal: layer.normal, active: layer.active, tiles: layer.tiles,
+    nodes: layer.nodes.map(node => {
+      const active = Boolean(geometry?.allocated.has(node.id));
+      const radius = node.isMastery ? 0 : nodeRadius(node);
+      const source = active || !spriteFor(inactiveAtlas, node) ? atlas : inactiveAtlas;
+      const icon = spriteFor(source, node);
+      const rim = frameFor(frames, node, active);
+      const masteryLit = node.isMastery && (active || [...(node.out ?? []), ...(node.in ?? [])].some(id => geometry?.allocated.has(String(id))));
+      const masteryKey = node.activeEffectImage?.toLowerCase();
+      const masterySource = masteryLit && masteryKey && litMasteries?.frames.has(masteryKey) ? litMasteries : masteryAtlas;
+      const mastery = masteryKey && masterySource?.frames.get(masteryKey);
+      return {
+        id: node.id, x: node.x, y: node.y, radius, active,
+        mastery: masterySource && mastery ? { atlas: masterySource, frame: mastery, width: mastery.w * 2.3, alpha: masteryLit ? .93 : .53 } : undefined,
+        icon: source && icon && !node.isJewelSocket && !node.isAscendancyStart
+          ? { atlas: source, frame: icon, width: radius * 1.47, alpha: !active && source === atlas ? .48 : 1 }
+          : undefined,
+        rim: frames && rim ? { atlas: frames, frame: rim, width: radius * 2 } : undefined
+      };
+    })
+  })), [geometry, atlas, inactiveAtlas, frames, masteryAtlas, litMasteries]);
+
+  const selectedRoute = useMemo(() => selected && geometry ? geometry.routeFor(selected.id) : null, [selected, geometry]);
+  const routePaint = useMemo(() => {
+    if (!selectedRoute?.segments.length) return undefined;
+    const routeIds = new Set(selectedRoute.nodes.slice(1));
+    return { path: new Path2D(selectedRoute.segments.join(" ")), nodes: paintLayers.flatMap(l => l.nodes.filter(n => routeIds.has(n.id))) };
+  }, [selectedRoute, paintLayers]);
+
+  const disc = useMemo(() => {
+    const radius = geometry?.ascRadius ?? 0;
+    const branchArt = branchAtlas?.frames.get("class" + geometry?.ascIndex);
+    const circleArt = circleAtlas?.frames.get("maincircle");
+    return makeAscendancyDisc(radius,
+      branchAtlas && branchArt ? { atlas: branchAtlas, frame: branchArt, width: radius * 2 } : undefined,
+      circleAtlas && circleArt ? { atlas: circleAtlas, frame: circleArt, width: radius * 2.61 } : undefined);
+  }, [geometry?.ascRadius, geometry?.ascIndex, branchAtlas, circleAtlas]);
+
+  useEffect(() => {
+    repaint.current = () => {
+      const canvas = canvasRef.current;
+      if (!geometry || !canvas) return;
+      const box = view.current ?? geometry.fit;
+      if (zoomInButton.current) zoomInButton.current.disabled = box.w <= MIN_ZOOM_WIDTH;
+      paintPassiveTree(canvas, box, {
+        layers: paintLayers, radius: geometry.ascRadius, title: geometry.branchName, disc,
+        matches: matchedIds, route: routePaint,
+        selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) } : undefined
+      });
+    };
+    schedule();
+  }, [geometry, paintLayers, disc, matchedIds, selected, routePaint, schedule]);
+
+  if (!spec.nodes.length) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
+  if (!tag) return <EmptyState compact title="Versão da árvore indisponível" description={`${spec.nodes.length} nós importados. Ainda não há um mapa compatível para ${spec.version?.replaceAll("_", ".") || "a versão deste arquivo"}.`} />;
+  if (!geometry) return failed || data ? (
+    <div>
+      <EmptyState compact title="Não foi possível carregar a árvore" description="As passivas da build continuam salvas. Tente carregar o mapa novamente."/>
+      <button type="button" className="btn" onClick={() => { mapCache.delete(tag); setData(null); setFailed(false); setRetry(n => n + 1); }}>Tentar novamente</button>
+    </div>
+  ) : <p className="muted" role="status">Carregando o mapa das passivas…</p>;
+
+  const pickedSprite = spriteFor(atlas, selected);
+  const ascRadius = geometry.ascRadius;
+
+  function zoom(factor: number) {
+    if (!geometry) return;
+    setView(zoomBox(view.current ?? geometry.fit, factor, geometry.full.w * 1.5));
+  }
+
+  return <>
+    <div className="build-tree-search">
+      <TuffSearchField aria-label="Buscar passivas" placeholder="Buscar passivas por nome ou efeito"
+        value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery("")} />
+      {terms.length > 0 && <span className="muted" role="status">{matches.length === 1 ? "1 nó encontrado" : `${matches.length} nós encontrados`}</span>}
+      {matches.length > 0 && <button type="button" className="btn" onClick={() => setView(bounds(matches, 700))}>Centralizar resultados</button>}
+    </div>
+    <div className="build-tree-toolbar">
+      <span className="muted build-tree-count" title="Arraste o mapa e use a roda para dar zoom">{geometry.visible.length} alocadas</span>
+      <div className="row">
+        <button type="button" className="btn" aria-label="Diminuir zoom" onClick={() => zoom(1.3)}>−</button>
+        <button type="button" className="btn" ref={zoomInButton} aria-label="Aumentar zoom" onClick={() => zoom(ZOOM_IN_STEP)}>+</button>
+        {geometry.ascBox && <button type="button" className="btn" onClick={() => setView(geometry.ascBox)}>Ascendência</button>}
+        <button type="button" className="btn" onClick={() => setView(geometry.full)}>Mapa todo</button>
+        <button type="button" className="btn" onClick={() => setView(null)}>Centralizar build</button>
+      </div>
+      <label className="build-node-picker"><span className="build-tree-sr-only">Inspecionar passiva alocada</span>
+        <TuffSelect value={selected && geometry.allocated.has(selected.id) ? selected.id : ""} onChange={e => {
+          const node = geometry.visible.find(n => n.id === e.target.value) ?? null;
+          setSelected(node);
+          if (node) setView(bounds([node], 1250));
+        }}>
+          <option value="">Passivas alocadas</option>
+          {geometry.visible.map(node => <option key={node.id} value={node.id}>{node.name || `Nó ${node.id}`}</option>)}
+        </TuffSelect>
+      </label>
+    </div>
+    <div className="build-tree-workspace">
+    <canvas ref={canvasRef} className="build-tree-map" role="img"
+      aria-label="Árvore de passivas. Arraste para mover e use a roda para dar zoom. Use Passivas alocadas para navegar pelo teclado."
+      onClick={e => {
+        if (suppressClick.current) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const t = treeTransform(view.current ?? geometry.fit, r.width, r.height);
+        if (!t.scale) return;
+        const x = (e.clientX - r.left - t.x) / t.scale, y = (e.clientY - r.top - t.y) / t.scale;
+        let nearest: Point | null = null;
+        let threshold = Infinity;
+        for (const node of geometry.points) {
+          if (node.isMastery || (!node.ascendancyId && Math.hypot(node.x, node.y) < ascRadius)) continue;
+          const distance = Math.hypot(node.x - x, node.y - y);
+          if (distance < threshold && distance <= Math.max(9 / t.scale, nodeRadius(node))) {
+            threshold = distance;
+            nearest = node;
+          }
+        }
+        setSelected(nearest);
+      }}
+      onPointerDown={e => {
+        if (e.button !== 0) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const box = view.current ?? geometry.fit;
+        suppressClick.current = false;
+        drag.current = { x: e.clientX, y: e.clientY, view: box, scale: 1 / treeTransform(box, r.width, r.height).scale, moved: false };
+      }}
+      onPointerMove={e => {
+        const start = drag.current;
+        if (!start || !(e.buttons & 1)) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 4) return;
+        if (!start.moved) e.currentTarget.setPointerCapture(e.pointerId);
+        start.moved = true;
+        suppressClick.current = true;
+        setView({ ...start.view, x: start.view.x - dx * start.scale, y: start.view.y - dy * start.scale });
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+      onLostPointerCapture={() => { drag.current = null; }} />
+    {selected && <aside className="build-passive-inspector" aria-label="Detalhes da passiva">
+      <TuffInset className="build-passive-info">
+          <button className="stg-close-btn build-passive-close" type="button" aria-label="Fechar detalhes da passiva" onClick={() => setSelected(null)}>×</button>
+          <div className="build-passive-info-head">
+            {atlas && pickedSprite && (
+              <svg className="build-passive-portrait" width="44" height="44" role="img" aria-label={`Ícone de ${selected.name ?? "passiva"}`}
+                viewBox={`${pickedSprite.x} ${pickedSprite.y} ${pickedSprite.w} ${pickedSprite.h}`} overflow="hidden">
+                <image href={atlas.url} width={atlas.w} height={atlas.h} />
+              </svg>
+            )}
+            <strong>{selected.name || `Nó ${selected.id}`}</strong>
+            <StatusPill size="sm" tone={geometry.allocated.has(selected.id) ? "positive" : "neutral"}>
+              {geometry.allocated.has(selected.id) ? "Alocada na build" : "Não alocada"}
+            </StatusPill>
+          </div>
+          <div className="build-passive-route" role="status">
+            {geometry.allocated.has(selected.id) ? "Nenhum ponto adicional"
+              : geometry.starterIds.has(selected.id) ? "Ponto de partida"
+              : selectedRoute ? <>
+                <span className="build-passive-route-swatch" aria-hidden="true" />
+                <strong>{selectedRoute.points} {selectedRoute.points === 1 ? "ponto" : "pontos"}</strong>
+                {selected.ascendancyId ? " de ascendência" : " de passiva"}
+              </> : "Sem caminho a partir das passivas alocadas"}
+          </div>
+          {selected.stats?.length ? <ul className="build-passive-stats">
+            {selected.stats.map((stat, index) => <li key={index}>{tidyStat(stat)}</li>)}
+          </ul> : <p className="muted">Sem descrição adicional no mapa.</p>}
+      </TuffInset>
+    </aside>}
+    </div>
+  </>;
+}
+
+export function BuildPassives({ build }: { build: ImportedDotBuild }) {
+  const specs = build.passiveSpecs ?? [];
+  const [index, setIndex] = useState(build.activePassiveSpec ?? 0);
+  const spec = specs[index] ?? specs[0];
+  if (!spec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
+  return <div className="build-passives-frame">
+    {specs.length > 1 && <TuffSelect className="build-tree-spec" aria-label="Árvore da build" value={index} onChange={e => setIndex(Number(e.target.value))}>
+      {specs.map((s, i) => <option key={i} value={i}>{s.title}</option>)}
+    </TuffSelect>}
+    <PassiveMap key={index} spec={spec} ascendancy={build.ascendancy} className={build.className} />
+  </div>;
+}

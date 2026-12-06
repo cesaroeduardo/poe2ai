@@ -1,7 +1,8 @@
-import type { EconomySnapshot, PriceCheckResponse } from "../shared/types";
+import type { EconomyCurrency, EconomySnapshot, PriceCheckResponse } from "../shared/types";
 
 const GGG = "https://www.pathofexile.com";
 const NINJA = "https://poe.ninja";
+const POE_CDN = "https://web.poecdn.com";
 
 const cache = new Map<string, { at: number; value: unknown }>();
 const LEAGUE_TTL = 30 * 60_000;
@@ -63,6 +64,20 @@ export async function getActiveLeague(version: string): Promise<string> {
   return setCached("league", suggested);
 }
 
+type NinjaCurrency = { id: string; name?: string; image?: string };
+
+function currencyImage(image?: string): string | null {
+  if (!image) return null;
+  try {
+    const url = new URL(image, POE_CDN);
+    return url.origin === POE_CDN && url.pathname.startsWith("/gen/image/") ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+const validNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
 export async function fetchEconomySnapshot(
   version: string,
   leagueInput?: string,
@@ -74,13 +89,15 @@ export async function fetchEconomySnapshot(
   if (hit) return hit;
 
   const j = await fetchJson<{
-    core?: { primary?: string; rates?: Record<string, number> };
-    items?: Array<{ id: string; name?: string }>;
+    core?: { primary?: string; rates?: Record<string, number>; items?: NinjaCurrency[] };
+    items?: NinjaCurrency[];
     lines?: Array<{
       id: string;
       primaryValue?: number;
       volumePrimaryValue?: number;
-      sparkline?: { totalChange?: number };
+      maxVolumeCurrency?: string;
+      maxVolumeRate?: number;
+      sparkline?: { totalChange?: number; data?: Array<number | null> };
     }>;
   }>(
     `${NINJA}/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`,
@@ -89,24 +106,39 @@ export async function fetchEconomySnapshot(
 
   const primary = j.core?.primary || "divine";
   const exRate = typeof j.core?.rates?.exalted === "number" && j.core.rates.exalted > 0 ? j.core.rates.exalted : null;
-  const names = new Map((j.items ?? []).map((i) => [i.id, i.name || i.id]));
+  const items = new Map([...(j.core?.items ?? []), ...(j.items ?? [])].map((item) => [item.id, item]));
+  const describeCurrency = (id: string): EconomyCurrency => ({
+    id,
+    name: items.get(id)?.name || id,
+    iconUrl: currencyImage(items.get(id)?.image)
+  });
 
   const lines = (j.lines ?? [])
-    .filter((l) => typeof l.primaryValue === "number")
-    .map((l) => {
-      const div = Number(l.primaryValue ?? 0);
-      return {
+    .flatMap((l) => {
+      if (!validNumber(l.primaryValue) || l.primaryValue < 0) return [];
+      const value = l.primaryValue;
+      const { name, iconUrl } = describeCurrency(l.id);
+      // The provider's max-volume rate is item units per one unit of the paired currency.
+      const inverse = validNumber(l.maxVolumeRate) && l.maxVolumeRate > 0 ? 1 / l.maxVolumeRate : null;
+      return [{
         id: l.id,
-        name: names.get(l.id) || l.id,
-        divineValue: div,
-        exaltedValue: exRate ? Number((div * exRate).toFixed(2)) : null,
-        change7d: typeof l.sparkline?.totalChange === "number" ? l.sparkline.totalChange : null
-      };
+        name,
+        iconUrl,
+        divineValue: value,
+        exaltedValue: primary === "divine" && exRate ? Number((value * exRate).toFixed(2)) : null,
+        change7d: validNumber(l.sparkline?.totalChange) ? l.sparkline.totalChange : null,
+        sparkline: (l.sparkline?.data ?? []).map((sample) => validNumber(sample) ? sample : null),
+        volumePerHour: validNumber(l.volumePrimaryValue) && l.volumePrimaryValue >= 0 ? l.volumePrimaryValue : null,
+        popularPair: l.maxVolumeCurrency && validNumber(inverse)
+          ? { currency: describeCurrency(l.maxVolumeCurrency), currencyPerItem: inverse }
+          : null
+      }];
     })
     .sort((a, b) => b.divineValue - a.divineValue)
     .slice(0, 30);
 
   return setCached(key, {
+    primaryCurrency: describeCurrency(primary),
     league,
     type,
     exaltedPerDivine: exRate,
@@ -147,7 +179,7 @@ export async function runPriceCheck(
       minPrice: null,
       medianPrice: ninjaLine.exaltedValue
         ? { amount: ninjaLine.exaltedValue, currency: "exalted" }
-        : { amount: ninjaLine.divineValue, currency: "divine" },
+        : { amount: ninjaLine.divineValue, currency: econ?.primaryCurrency.id ?? "divine" },
       listings: [],
       exaltedPerDivine: econ?.exaltedPerDivine ?? null,
       note: "Cotação direta do poe.ninja."

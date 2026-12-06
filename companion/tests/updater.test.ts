@@ -27,6 +27,28 @@ describe("CompanionUpdater", () => {
     expect(isNewerVersion("0.1.7", "0.1.8")).toBe(false);
   });
 
+  it("finds 0.1.13 from 0.1.12 even when GitHub lists 0.1.9 first", async () => {
+    const assetName = "Luminarch Companion Setup 0.1.13.exe";
+    const mockFetch: typeof fetch = async () => Response.json([
+      { tag_name: "companion-v0.1.9" },
+      { tag_name: "companion-v0.1.14", draft: true },
+      { tag_name: "companion-v0.1.15", prerelease: true },
+      { tag_name: "v99.0.0" },
+      { tag_name: "companion-v0.1.13", assets: [
+        { name: assetName, browser_download_url: "https://example.test/setup.exe" }
+      ] },
+      { tag_name: "companion-v0.1.12" }
+    ]);
+    const updater = new CompanionUpdater("0.1.12", () => {}, "win32", mockFetch, makeTempDir());
+
+    await expect(updater.checkNow()).resolves.toMatchObject({
+      available: true,
+      latestVersion: "0.1.13",
+      assetName,
+      error: null
+    });
+  });
+
   it("checks GitHub releases, downloads the Windows installer in-app, and reuses cached downloads", async () => {
     const dir = makeTempDir();
     const payload = Buffer.from("MZ-fake-nsis-installer-payload-1234567890");

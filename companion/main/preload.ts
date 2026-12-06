@@ -52,9 +52,10 @@ export interface LuminarchBridge {
   openExternalUrl(url: string): Promise<void>;
   toggleSessionTimer(): Promise<void>;
   resetSession(): Promise<void>;
-  importDotBuild(): Promise<{ ok: boolean; name?: string; error?: string }>;
-  importPob2(rawInput: string): Promise<{ ok: boolean; name?: string; slotCount?: number; error?: string }>;
-  clearImportedBuild(): Promise<void>;
+  importDotBuild(characterId: string): Promise<{ ok: boolean; name?: string; error?: string }>;
+  importPob2(rawInput: string, characterId: string): Promise<{ ok: boolean; name?: string; slotCount?: number; error?: string }>;
+  clearImportedBuild(characterId: string): Promise<{ ok: boolean; error?: string }>;
+  assignUnassignedBuild(characterId: string): Promise<{ ok: boolean; error?: string }>;
   openDashboard(): Promise<void>;
 }
 
@@ -99,9 +100,10 @@ const api: LuminarchBridge = {
   openExternalUrl: (url) => ipcRenderer.invoke("companion:open-url", url),
   toggleSessionTimer: () => ipcRenderer.invoke("companion:toggle-session-timer"),
   resetSession: () => ipcRenderer.invoke("companion:reset-session"),
-  importDotBuild: () => ipcRenderer.invoke("companion:import-dotbuild"),
-  importPob2: (rawInput) => ipcRenderer.invoke("companion:import-pob2", rawInput),
-  clearImportedBuild: () => ipcRenderer.invoke("companion:clear-dotbuild"),
+  importDotBuild: (characterId) => ipcRenderer.invoke("companion:import-dotbuild", characterId),
+  importPob2: (rawInput, characterId) => ipcRenderer.invoke("companion:import-pob2", rawInput, characterId),
+  clearImportedBuild: (characterId) => ipcRenderer.invoke("companion:clear-dotbuild", characterId),
+  assignUnassignedBuild: (characterId) => ipcRenderer.invoke("companion:assign-unassigned-build", characterId),
   openDashboard: () => ipcRenderer.invoke("companion:open-dashboard")
 };
 

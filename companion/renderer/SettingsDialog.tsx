@@ -1,7 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { SurfaceNotice } from "./SurfaceNotice";
+import { EmptyState } from "./EmptyState";
+import { TuffRange, TuffSearchField, TuffSwitch } from "./FormControls";
+import { flushSync } from "react-dom";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { playUiSound } from "./ui-sounds";
 import { KeyCombo } from "./KeyHint";
+import { HudOverlay } from "./OverlayRoot";
+import { RegexOverlay } from "./RegexOverlay";
+import { HUD_ANCHORS, nearestHudTarget, type HudAnchor } from "../shared/overlay-snap";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -9,7 +16,7 @@ type SettingsDialogProps = {
   onClose: () => void;
 };
 
-type SectionId = "game" | "overlays" | "sync" | "window" | "account" | "updates" | "about";
+type SectionId = "game" | "overlays" | "charts" | "sync" | "window" | "account" | "about";
 
 type SectionDef = {
   id: SectionId;
@@ -19,20 +26,49 @@ type SectionDef = {
   keywords: string;
 };
 
+// TrueDiv SettingsModal v1.2 uses a monitor frame and a dashed drop target.
+function HudPositionIcon({ anchor }: { anchor: HudAnchor }) {
+  const x = anchor.endsWith("left") ? 5 : anchor.endsWith("right") ? 22 : 13.5;
+  const y = anchor.startsWith("top") ? 5 : 14;
+
+  return (
+    <svg className="stg-anchor-icon" width="38" height="24" viewBox="0 0 38 24" aria-hidden="true" focusable="false">
+      <rect className="stg-anchor-icon-screen" x="1" y="1" width="36" height="22" rx="4" />
+      <rect className="stg-anchor-icon-target" x={x} y={y} width="11" height="5" rx="1.25" />
+    </svg>
+  );
+}
+
+const HUD_ANCHOR_LABELS: Record<HudAnchor, string> = {
+  "top-left": "Topo esquerdo",
+  "top-center": "Topo central",
+  "top-right": "Topo direito",
+  "bottom-left": "Base esquerda",
+  "bottom-center": "Base central",
+  "bottom-right": "Base direita"
+};
+
 const SECTIONS: SectionDef[] = [
   {
     id: "overlays",
     group: "Jogo",
-    label: "Overlays (GGG-Safe)",
+    label: "Overlays",
     subtitle: "HUD de Tempo de Mapa, Quick-Regex (Alt+R) e alertas de Waystone/Item sem automação.",
     keywords: "overlay hud mapa timer regex alt r popup waystone price check opacidade travar arrastar click through"
   },
   {
     id: "game",
     group: "Jogo",
-    label: "Client.txt & Idioma",
+    label: "Idioma",
     subtitle: "Caminho do log do Path of Exile 2 e idioma dos itens copiados.",
     keywords: "client txt log pasta arquivo caminho detectar idioma portugues ingles auto jogo poe2"
+  },
+  {
+    id: "charts",
+    group: "Jogo",
+    label: "Gráficos",
+    subtitle: "Escolha quais gráficos aparecem na aba Geral.",
+    keywords: "graficos gráficos campanha endgame atlas mapas estatisticas geral automatico"
   },
   {
     id: "sync",
@@ -44,7 +80,7 @@ const SECTIONS: SectionDef[] = [
   {
     id: "window",
     group: "Aplicativo",
-    label: "Janela, Bandeja & Som",
+    label: "Janela & Som",
     subtitle: "Comportamento ao fechar a janela, System Tray e sons da interface.",
     keywords: "janela bandeja system tray minimizar fechar segundo plano background som audio mute silenciar clique efeitos sonoros"
   },
@@ -56,18 +92,11 @@ const SECTIONS: SectionDef[] = [
     keywords: "conta email dashboard desvincular sair conectado"
   },
   {
-    id: "updates",
-    group: "Aplicativo",
-    label: "Atualizações",
-    subtitle: "Versão instalada e atualizações automáticas dentro do app.",
-    keywords: "atualizacao update versao github release baixar"
-  },
-  {
     id: "about",
     group: "Sobre",
     label: "Sobre o Luminarch",
-    subtitle: "Sobre o projeto, conexão MCP, GitHub, site oficial e apoio.",
-    keywords: "sobre about projeto github site mcp prompt copiar twitter x reidophotoshops buy me a coffee cafe apoio"
+    subtitle: "Versão, atualizações e informações do Luminarch.",
+    keywords: "sobre about versao atualizar atualizacao atualizacoes update release baixar projeto github site mcp prompt copiar twitter x reidophotoshops buy me a coffee cafe apoio"
   }
 ];
 
@@ -100,6 +129,8 @@ function SectionIcon({ id }: { id: SectionId }) {
           <line x1="8" y1="21" x2="16" y2="21" />
         </svg>
       );
+    case "charts":
+      return <svg {...props}><path d="M3 3v18h18M8 17v-5m5 5V7m5 10v-8" /></svg>;
     case "sync":
       return (
         <svg {...props}>
@@ -124,14 +155,6 @@ function SectionIcon({ id }: { id: SectionId }) {
           <circle cx="12" cy="7" r="4" />
         </svg>
       );
-    case "updates":
-      return (
-        <svg {...props}>
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-      );
     case "about":
       return (
         <svg {...props}>
@@ -154,24 +177,22 @@ function ToggleSwitch({
   description: React.ReactNode;
   onChange: (next: boolean) => void;
 }) {
+  const id = useId();
   return (
     <div className="stg-row">
       <div className="stg-row-info">
-        <div className="stg-row-title">{label}</div>
-        <div className="stg-row-desc">{description}</div>
+        <div className="stg-row-title" id={id}>{label}</div>
+        <div className="stg-row-desc" id={id + "-description"}>{description}</div>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        className={`stg-switch ${checked ? "on" : ""}`}
-        onClick={() => {
-          playUiSound(!checked ? "toggleOn" : "toggleOff");
-          onChange(!checked);
+      <TuffSwitch
+        checked={checked}
+        aria-labelledby={id}
+        aria-describedby={id + "-description"}
+        onCheckedChange={(next) => {
+          playUiSound(next ? "toggleOn" : "toggleOff");
+          onChange(next);
         }}
-      >
-        <span className="stg-switch-knob" />
-      </button>
+      />
     </div>
   );
 }
@@ -182,20 +203,170 @@ const LANG_OPTIONS: Array<{ value: CompanionSettings["gameLang"]; title: string;
   { value: "en", title: "Inglês", sub: "Cliente EN" }
 ];
 
+const CHART_OPTIONS: Array<{ value: CompanionSettings["homeChartsMode"]; title: string; sub: string }> = [
+  { value: "auto", title: "Automático", sub: "Mostra Endgame após o primeiro mapa do Atlas registrado" },
+  { value: "campaign", title: "Campanha", sub: "Mostra tempo e mortes por ato" },
+  { value: "endgame", title: "Endgame", sub: "Mostra o ritmo e a duração dos mapas" }
+];
+
 export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps) {
   const [activeSection, setActiveSection] = useState<SectionId>("overlays");
   const [query, setQuery] = useState("");
   const [copiedAbout, setCopiedAbout] = useState<"prompt" | "mcp" | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const previewStageRef = useRef<HTMLDivElement | null>(null);
+  const previewHudRef = useRef<HTMLDivElement | null>(null);
+  const previewDragCleanup = useRef<(() => void) | null>(null);
+  const previewAnimation = useRef<Animation | null>(null);
+  const [pendingAnchor, setPendingAnchor] = useState<HudAnchor | null>(null);
+  const [showRegexTest, setShowRegexTest] = useState(false);
+  const [hudTestMode, setHudTestMode] = useState<"map" | "campaign">("map");
+  const isCampaignPreview = hudTestMode === "campaign";
+  const previewArea = isCampaignPreview ? {
+    areaId: "g1_2", nameEn: "Clearfell", namePt: "Clearfell", act: 1, areaLevel: 2
+  } : {
+    areaId: "preview-map", nameEn: "Example map", namePt: "Mapa de exemplo", act: null, areaLevel: 79
+  };
+  const hudPreview: CompanionSnapshot = {
+    ...snapshot,
+    lastArea: { ...previewArea, observedAt: snapshot.lastArea?.observedAt ?? "" },
+    sessionStats: {
+      ...snapshot.sessionStats,
+      inMap: !isCampaignPreview,
+      currentAreaName: previewArea.namePt,
+      currentZoneSec: 134,
+      mapsCompleted: 3,
+      avgMapSec: 186,
+      mapsPerHour: 19.4,
+      totalDeaths: 0
+    }
+  };
+  const shownAnchor = pendingAnchor ?? snapshot.settings.overlayHudAnchor ?? "top-center";
+
+  useEffect(() => {
+    if (pendingAnchor && pendingAnchor === snapshot.settings.overlayHudAnchor) setPendingAnchor(null);
+  }, [pendingAnchor, snapshot.settings.overlayHudAnchor]);
+
+  useEffect(() => {
+    if (!open || activeSection !== "overlays") setShowRegexTest(false);
+    return () => {
+      previewDragCleanup.current?.();
+      previewAnimation.current?.cancel();
+    };
+  }, [open, activeSection]);
+
+  function startPreviewDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const stage = previewStageRef.current;
+    const hud = previewHudRef.current;
+    if (event.button !== 0 || previewDragCleanup.current || !stage || !hud || showRegexTest) return;
+    event.preventDefault();
+    const { pointerId, clientX, clientY } = event;
+    const start = hud.getBoundingClientRect();
+    previewAnimation.current?.cancel();
+    const rest = hud.getBoundingClientRect();
+    const stageBounds = stage.getBoundingClientRect();
+    const dots = HUD_ANCHORS.flatMap((anchor) => {
+      const dot = stage.querySelector<HTMLButtonElement>(`[data-hud-anchor="${anchor}"]`);
+      if (!dot) return [];
+      const rect = dot.getBoundingClientRect();
+      return [{ anchor, dot, point: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } }];
+    });
+    let pointer = { x: clientX, y: clientY };
+    let frame = 0;
+    let highlighted: (typeof dots)[number] | undefined;
+
+    function positionHud() {
+      const x = start.left - rest.left + pointer.x - clientX;
+      const y = start.top - rest.top + pointer.y - clientY;
+      const insideX = Math.max(stageBounds.left + 4 - rest.left, Math.min(x, stageBounds.right - 4 - rest.right));
+      const insideY = Math.max(stageBounds.top + 4 - rest.top, Math.min(y, stageBounds.bottom - 4 - rest.bottom));
+      hud!.style.translate = `${insideX}px ${insideY}px`;
+    }
+
+    function paint() {
+      frame = 0;
+      positionHud();
+      const hit = nearestHudTarget(pointer, dots);
+      const next = dots.find(({ anchor }) => anchor === hit?.anchor);
+      if (!next || next === highlighted) return;
+      // Hold the target through small movements near the boundary between points.
+      if (highlighted &&
+          Math.hypot(next.point.x - pointer.x, next.point.y - pointer.y) + 14 >=
+            Math.hypot(highlighted.point.x - pointer.x, highlighted.point.y - pointer.y)) return;
+      highlighted?.dot.removeAttribute("data-drop-target");
+      next.dot.setAttribute("data-drop-target", "");
+      highlighted = next;
+    }
+
+    function move(next: PointerEvent) {
+      if (next.pointerId !== pointerId) return;
+      pointer = { x: next.clientX, y: next.clientY };
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    function release(next: PointerEvent) {
+      if (next.pointerId !== pointerId) return;
+      pointer = { x: next.clientX, y: next.clientY };
+      const didDrag = Math.hypot(pointer.x - clientX, pointer.y - clientY) > 4;
+      if (didDrag) {
+        cancelAnimationFrame(frame);
+        paint();
+      }
+      const from = hud!.getBoundingClientRect();
+      const anchor = next.type === "pointerup" && didDrag
+        ? (highlighted ?? nearestHudTarget(pointer, dots))?.anchor
+        : undefined;
+      cleanup();
+      if (anchor) {
+        flushSync(() => setPendingAnchor(anchor));
+        void window.luminarch.updateSettings({ overlayHudAnchor: anchor, overlayHudPos: null })
+          .catch(() => setPendingAnchor((current) => current === anchor ? null : current));
+      }
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const to = hud!.getBoundingClientRect();
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        if (Math.hypot(dx, dy) > 1) {
+          previewAnimation.current = hud!.animate(
+            [{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }],
+            { duration: 200, easing: "cubic-bezier(0.2, 0.75, 0.25, 1)" }
+          );
+        }
+      }
+    }
+
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      hud!.style.removeProperty("translate");
+      stage!.classList.remove("is-dragging");
+      highlighted?.dot.removeAttribute("data-drop-target");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", cleanup);
+      previewDragCleanup.current = null;
+    }
+
+    stage.classList.add("is-dragging");
+    positionHud();
+    previewDragCleanup.current = cleanup;
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", cleanup);
+  }
 
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        if (showRegexTest) setShowRegexTest(false);
+        else onClose();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, showRegexTest]);
 
   const normalizedQuery = query
     .trim()
@@ -242,40 +413,15 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
             <h2 className="stg-title">Configurações</h2>
           </div>
 
-          <div className="stg-search-wrap">
-            <svg
-              className="stg-search-icon"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              ref={searchRef}
-              className="stg-search"
-              placeholder="Buscar ajuste..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="stg-search-clear"
-                aria-label="Limpar busca"
-                onClick={() => {
-                  setQuery("");
-                  searchRef.current?.focus();
-                }}
-              >
-                ×
-              </button>
-            )}
-          </div>
+          <TuffSearchField
+            inputRef={searchRef}
+            compact
+            aria-label="Buscar ajuste"
+            placeholder="Buscar ajuste..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onClear={() => setQuery("")}
+          />
 
           <nav className="stg-nav">
             {groups.map((group) => (
@@ -296,11 +442,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                   ))}
               </div>
             ))}
-            {filteredSections.length === 0 && (
-              <div className="stg-nav-empty">
-                Nenhum ajuste para "{query}".
-              </div>
-            )}
           </nav>
         </aside>
 
@@ -321,12 +462,9 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
 
           <div className="stg-main-body">
             {!currentSection && (
-              <div className="stg-empty-state">
-                <p className="muted">Nenhuma configuração encontrada para "{query}".</p>
-                <button type="button" className="btn" onClick={() => setQuery("")}>
-                  Limpar busca
-                </button>
-              </div>
+              <EmptyState icon="search" title="Nenhuma configuração encontrada"
+                description={<>Sem resultados para “{query}”.</>}
+                action={{ label: "Limpar busca", onClick: () => { setQuery(""); searchRef.current?.focus(); } }}/>
             )}
 
             {currentSection?.id === "game" && (
@@ -388,37 +526,69 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
               </div>
             )}
 
+            {currentSection?.id === "charts" && (
+              <div className="stg-stack">
+                <div className="stg-visual-grid" role="group" aria-label="Gráficos na aba Geral">
+                  {CHART_OPTIONS.map((option) => {
+                    const active = (settings.homeChartsMode ?? "auto") === option.value;
+                    return (
+                      <button type="button" key={option.value} aria-pressed={active}
+                        className={"stg-visual-card" + (active ? " active" : "")}
+                        onClick={() => void window.luminarch.updateSettings({ homeChartsMode: option.value })}>
+                        <span className="stg-visual-title">{option.title}</span>
+                        <span className="stg-visual-sub">{option.sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {currentSection?.id === "overlays" && (
               <div className="stg-ov-layout">
                 {/* Visualizador fixo (Live Preview estilo TUFFUI) */}
                 <div className="stg-ov-preview-sticky">
                   <div className="stg-ov-preview-head">
-                    <div className="row" style={{ gap: 6 }}>
-                      <span className={`badge ${settings.overlayEnabled && settings.overlayMapTimer ? "ok" : "warn"}`}>
-                        {!settings.overlayEnabled
-                          ? "Overlays desativados"
-                          : settings.overlayMapTimer
-                            ? "Preview ao vivo"
-                            : "HUD oculto"}
-                      </span>
-                      <span className="muted mono" style={{ fontSize: 11 }}>
-                        {Math.round((settings.overlayScale ?? 1) * 100)}% · {Math.round((settings.overlayOpacity ?? 0.92) * 100)}%
-                        {settings.overlayLocked ? " · Click-through" : " · Interativo"}
-                      </span>
+                    <div className="stg-ov-test-modes" role="group" aria-label="Modo de teste do HUD">
+                      {([{ id: "map", label: "Mapa" }, { id: "campaign", label: "Campanha" }] as const).map(({ id, label }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`btn ${!showRegexTest && hudTestMode === id ? "primary" : ""}`}
+                          aria-pressed={!showRegexTest && hudTestMode === id}
+                          onClick={() => {
+                            previewDragCleanup.current?.();
+                            previewAnimation.current?.cancel();
+                            setHudTestMode(id);
+                            setShowRegexTest(false);
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
                     </div>
                     <button
                       type="button"
                       className="btn"
                       style={{ padding: "4px 10px", fontSize: 11 }}
-                      disabled={!settings.overlayEnabled}
-                      onClick={() => void window.luminarch.toggleRegexOverlay()}
+                      aria-expanded={showRegexTest}
+                      onClick={() => {
+                        previewDragCleanup.current?.();
+                        previewAnimation.current?.cancel();
+                        setShowRegexTest((value) => !value);
+                      }}
                     >
-                      <span>Testar Quick-Regex</span>
+                      <span>{showRegexTest ? "Fechar teste" : "Testar Quick-Regex"}</span>
                       <KeyCombo keys="Alt+R" size="xs" />
                     </button>
                   </div>
 
-                  <div className="stg-ov-stage">
+                  {showRegexTest ? (
+                    <div className="stg-ov-regex-test">
+                      <RegexOverlay snapshot={snapshot} onClose={() => setShowRegexTest(false)} />
+                    </div>
+                  ) : (
+                  <div className="stg-ov-stage" ref={previewStageRef}>
                     <img
                       src={`${settings.apiBaseUrl.replace(/\/+$/, "")}/images/gameplay.gif`}
                       alt=""
@@ -431,23 +601,17 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     />
                     <div className="stg-ov-stage-scrim" aria-hidden="true" />
                     {/* 6 pontos clicáveis no viewport simulado */}
-                    {(
-                      [
-                        "top-left",
-                        "top-center",
-                        "top-right",
-                        "bottom-left",
-                        "bottom-center",
-                        "bottom-right"
-                      ] as const
-                    ).map((anchor) => {
-                      const active = (settings.overlayHudAnchor ?? "top-center") === anchor;
+                    {HUD_ANCHORS.map((anchor) => {
+                      const active = shownAnchor === anchor;
                       return (
                         <button
                           key={anchor}
                           type="button"
                           className={`stg-ov-dot-anchor anchor-${anchor} ${active ? "active" : ""}`}
-                          title={`Posicionar HUD em ${anchor}`}
+                          data-hud-anchor={anchor}
+                          title={HUD_ANCHOR_LABELS[anchor]}
+                          aria-label={`Posicionar HUD: ${HUD_ANCHOR_LABELS[anchor]}`}
+                          aria-pressed={active}
                           onClick={() =>
                             void window.luminarch.updateSettings({
                               overlayHudAnchor: anchor,
@@ -460,36 +624,26 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
 
                     {/* Mini HUD refletindo posição, escala, opacidade e estado em tempo real */}
                     <div
-                      className={`stg-ov-hud-mock anchor-${
-                        settings.overlayHudAnchor && settings.overlayHudAnchor !== "custom"
-                          ? settings.overlayHudAnchor
-                          : "top-center"
-                      } ${!settings.overlayEnabled || !settings.overlayMapTimer ? "is-off" : ""}`}
+                      ref={previewHudRef}
+                      className={`stg-ov-hud-mock anchor-${shownAnchor === "custom" ? "top-center" : shownAnchor} ${!settings.overlayEnabled || !settings.overlayMapTimer ? "is-off" : ""}`}
                       style={{
-                        opacity:
-                          !settings.overlayEnabled || !settings.overlayMapTimer
-                            ? 0.25
-                            : Math.max(0.35, settings.overlayOpacity ?? 0.92),
                         transform: `scale(${settings.overlayScale ?? 1})`
                       }}
                     >
-                      <div className="stg-ov-hud-drag">⋮⋮</div>
-                      <div className="stg-ov-hud-row">
-                        <span className="stg-ov-hud-pulse" />
-                        <span className="stg-ov-hud-area">
-                          {snapshot.lastArea?.namePt ?? "Clearfell Encampment"}
-                        </span>
-                        <span className="stg-ov-hud-sep">·</span>
-                        <span className="mono stg-ov-hud-time">02:14</span>
-                        <span className="stg-ov-hud-sep">·</span>
-                        <span className="mono muted">3 mapas</span>
-                      </div>
+                      <HudOverlay
+                        snapshot={hudPreview}
+                        onPreviewDrag={startPreviewDrag}
+                        previewOpacity={!settings.overlayEnabled || !settings.overlayMapTimer
+                          ? 0.25
+                          : Math.max(0.35, settings.overlayOpacity ?? 0.92)}
+                      />
                     </div>
 
                     <div className="stg-ov-stage-hint">
-                      Clique em qualquer ponto da tela para reposicionar o HUD
+                      Arraste a alça do HUD ou clique em um dos seis pontos
                     </div>
                   </div>
+                  )}
                 </div>
 
                 {/* Controles abaixo do visualizador fixo */}
@@ -497,8 +651,8 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                   <div className="stg-group-card">
                     <ToggleSwitch
                       checked={settings.overlayEnabled}
-                      label="Ativar Overlays sobre o jogo (100% GGG-Safe)"
-                      description="Exibe janelas transparentes sobre o PoE2 em Windowed Fullscreen. Zero leitura de memória, zero OCR e zero envio de teclas."
+                      label="Ativar overlays sobre o jogo"
+                      description="Exibe janelas transparentes sobre o PoE2 no modo janela sem bordas."
                       onChange={(v) => void window.luminarch.updateSettings({ overlayEnabled: v })}
                     />
                     <div className="stg-divider" />
@@ -551,38 +705,34 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       <div className="stg-row-info">
                         <div className="stg-row-title">Posição do HUD na tela</div>
                         <div className="stg-row-desc">
-                          Escolha um canto fixo ou arraste diretamente pela barra superior (⋮⋮) do overlay sobre o jogo.
+                          Arraste pela alça (⋮⋮) acima. No jogo, o HUD encaixa ao soltar perto de um dos seis pontos.
                         </div>
                       </div>
                       {settings.overlayHudAnchor === "custom" && (
                         <span className="badge warn">Personalizada</span>
                       )}
                     </div>
-                    <div className="stg-anchor-grid">
-                      {(
-                        [
-                          { id: "top-left", label: "↖ Topo Esq." },
-                          { id: "top-center", label: "↑ Topo Centro" },
-                          { id: "top-right", label: "↗ Topo Dir." },
-                          { id: "bottom-left", label: "↙ Base Esq." },
-                          { id: "bottom-center", label: "↓ Base Centro" },
-                          { id: "bottom-right", label: "↘ Base Dir." }
-                        ] as const
-                      ).map((pos) => (
-                        <button
-                          key={pos.id}
-                          type="button"
-                          className={`stg-anchor-btn ${(settings.overlayHudAnchor ?? "top-center") === pos.id ? "active" : ""}`}
-                          onClick={() =>
-                            void window.luminarch.updateSettings({
-                              overlayHudAnchor: pos.id,
-                              overlayHudPos: null
-                            })
-                          }
-                        >
-                          {pos.label}
-                        </button>
-                      ))}
+                    <div className="stg-anchor-grid" role="group" aria-label="Posição do HUD">
+                      {HUD_ANCHORS.map((anchor) => {
+                        const selected = shownAnchor === anchor;
+                        return (
+                          <button
+                            key={anchor}
+                            type="button"
+                            className={`stg-anchor-btn ${selected ? "active" : ""}`}
+                            aria-pressed={selected}
+                            onClick={() =>
+                              void window.luminarch.updateSettings({
+                                overlayHudAnchor: anchor,
+                                overlayHudPos: null
+                              })
+                            }
+                          >
+                            <HudPositionIcon anchor={anchor} />
+                            <span>{HUD_ANCHOR_LABELS[anchor]}</span>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     <div className="stg-divider" />
@@ -629,18 +779,21 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         </div>
                         <div className="stg-row-desc">Ajuste a transparência do HUD e popups sobre o jogo.</div>
                       </div>
-                      <input
-                        type="range"
+                      <TuffRange
+                        aria-label="Opacidade dos overlays"
+                        aria-valuetext={Math.round((settings.overlayOpacity ?? 0.92) * 100) + "%"}
                         min={50}
                         max={100}
                         value={Math.round((settings.overlayOpacity ?? 0.92) * 100)}
                         onChange={(e) =>
                           void window.luminarch.updateSettings({ overlayOpacity: Number(e.target.value) / 100 })
                         }
-                        style={{ width: 140, accentColor: "#ffffff" }}
                       />
                     </div>
                   </div>
+                  <aside className="stg-row-desc">
+                    <strong>Nota sobre a GGG:</strong> os overlays não leem a memória do jogo, não usam OCR e não enviam comandos ao PoE2. O Companion não é afiliado à Grinding Gear Games.
+                  </aside>
                 </div>
               </div>
             )}
@@ -691,9 +844,9 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     </button>
                   </div>
                   {syncStatus.lastError && (
-                    <div className="alert err" style={{ marginTop: 10 }}>
+                    <SurfaceNotice tone="error" className="surface-notice-spaced">
                       Último erro: {syncStatus.lastError}
-                    </div>
+                    </SurfaceNotice>
                   )}
                 </div>
               </div>
@@ -774,15 +927,32 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
               </div>
             )}
 
-            {currentSection?.id === "updates" && (
+            {currentSection?.id === "about" && (
               <div className="stg-stack">
                 <div className="stg-group-card">
-                  <div className="stg-row">
+                  <div className="stg-row" style={{ marginBottom: 8 }}>
                     <div className="stg-row-info">
                       <div className="stg-row-title">Luminarch Companion v{snapshot.appVersion}</div>
                       <div className="stg-row-desc">
+                        Assistente desktop para Path of Exile 2 com leitura local de Client.txt, overlays GGG-Safe,
+                        Comparador PoB2, Simulador de Craft, Regex e integração direta via MCP com ChatGPT, Claude,
+                        Gemini e Grok.
+                      </div>
+                    </div>
+                    <span className="badge ok">GGG-Safe</span>
+                  </div>
+                  <div className="stg-row-desc" style={{ opacity: 0.78 }}>
+                    Não afiliado à Grinding Gear Games.
+                  </div>
+                </div>
+
+                <div className="stg-group-card">
+                  <div className="stg-row">
+                    <div className="stg-row-info">
+                      <div className="stg-row-title">Atualizações</div>
+                      <div className="stg-row-desc">
                         {updateStatus.checking
-                          ? "Verificando novas releases..."
+                          ? "Buscando atualizações..."
                           : updateStatus.installing
                             ? `Instalando v${updateStatus.latestVersion}...`
                             : updateStatus.downloading
@@ -794,18 +964,28 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                               : updateStatus.readyToInstall && updateStatus.latestVersion
                                 ? `v${updateStatus.latestVersion} pronta para instalar e reiniciar.`
                                 : updateStatus.available && updateStatus.latestVersion
-                                  ? `Nova versão v${updateStatus.latestVersion} disponível para instalação automática.`
+                                  ? updateStatus.error
+                                    ? `v${updateStatus.latestVersion} disponível. Erro: ${updateStatus.error}`
+                                    : updateStatus.downloadUrl
+                                      ? `Nova versão v${updateStatus.latestVersion} disponível para baixar.`
+                                      : `Nova versão v${updateStatus.latestVersion} publicada, sem instalador para este sistema.`
                                   : updateStatus.error
-                                    ? `Erro: ${updateStatus.error}`
-                                    : "Você está na versão mais recente."}
+                                    ? `Não foi possível verificar: ${updateStatus.error}`
+                                    : updateStatus.checkedAt
+                                      ? "Você está na versão mais recente."
+                                      : "Nenhuma busca concluída ainda."}
                       </div>
                     </div>
-                    <span className={`badge ${updateStatus.readyToInstall ? "ok" : updateStatus.available ? "warn" : "ok"}`}>
-                      {updateStatus.readyToInstall
-                        ? "Pronta"
-                        : updateStatus.available
-                          ? `v${updateStatus.latestVersion}`
-                          : "Atualizado"}
+                    <span className={`badge ${updateStatus.error ? "err" : updateStatus.checking || !updateStatus.checkedAt ? "" : updateStatus.available ? "warn" : "ok"}`} role="status">
+                      {updateStatus.checking
+                        ? "Verificando"
+                        : updateStatus.error
+                          ? "Falha"
+                          : updateStatus.readyToInstall
+                            ? "Pronta"
+                            : updateStatus.available
+                              ? `v${updateStatus.latestVersion}`
+                              : updateStatus.checkedAt ? "Atualizado" : "Não verificado"}
                     </span>
                   </div>
                   {updateStatus.downloading && (
@@ -844,7 +1024,7 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         {updateStatus.installing ? "Instalando..." : "Reiniciar e atualizar"}
                       </button>
                     )}
-                    {!updateStatus.downloading && !updateStatus.readyToInstall && updateStatus.available && (
+                    {!updateStatus.downloading && !updateStatus.readyToInstall && updateStatus.available && updateStatus.downloadUrl && (
                       <button
                         type="button"
                         className="btn primary"
@@ -862,27 +1042,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         Notas da versão
                       </button>
                     )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {currentSection?.id === "about" && (
-              <div className="stg-stack">
-                <div className="stg-group-card">
-                  <div className="stg-row" style={{ marginBottom: 8 }}>
-                    <div className="stg-row-info">
-                      <div className="stg-row-title">Luminarch Companion v{snapshot.appVersion}</div>
-                      <div className="stg-row-desc">
-                        Assistente desktop para Path of Exile 2 com leitura local de Client.txt, overlays GGG-Safe,
-                        Comparador PoB2, Simulador de Craft, Regex e integração direta via MCP com ChatGPT, Claude,
-                        Gemini e Grok.
-                      </div>
-                    </div>
-                    <span className="badge ok">GGG-Safe</span>
-                  </div>
-                  <div className="stg-row-desc" style={{ opacity: 0.78 }}>
-                    Não afiliado à Grinding Gear Games. Inclui módulos e dados de campanha inspirados no Guia do Exilado (MIT).
                   </div>
                 </div>
 

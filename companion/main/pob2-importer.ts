@@ -1,11 +1,15 @@
 import zlib from "node:zlib";
-import { parseDotBuildText, type ImportedDotBuild, type TargetSlotSpec } from "../shared/dotbuild";
+import { parsePobBuildViews } from "./pob2-build-views";
+import { parseDotBuildText, type ImportedDotBuild, type PobTargetModKind, type TargetSlotSpec } from "../shared/dotbuild";
 import type { CompanionSlot } from "../shared/types";
+import { stripPobModRanges } from "../shared/build-mod-text";
 
 function mapPobSlot(raw: string): CompanionSlot | null {
   const s = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (s === "weapon1" || s === "weapon") return "Weapon";
-  if (s === "weapon2" || s === "weapon1swap") return "Offhand";
+  if (s === "weapon2" || s === "offhand") return "Offhand";
+  if (s === "weapon1swap") return "Weapon2";
+  if (s === "weapon2swap" || s === "offhand2") return "Offhand2";
   if (s === "helmet" || s === "helm") return "Helm";
   if (s === "bodyarmour" || s === "body") return "BodyArmour";
   if (s === "gloves") return "Gloves";
@@ -22,70 +26,91 @@ function mapPobSlot(raw: string): CompanionSlot | null {
   return null;
 }
 
-function parsePobItemBlock(rawBlock: string): { name: string; base?: string; mods: string[] } {
-  const lines = rawBlock
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+function parsePobItemBlock(rawBlock: string): Omit<TargetSlotSpec, "slot"> {
+  const lines = stripPobModRanges(rawBlock).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
   let name = "Item";
   let base: string | undefined;
-  const mods: string[] = [];
+  const keyStats: string[] = [];
+  const modKinds: Array<PobTargetModKind | null> = [];
   let headerLines = 0;
+  let implicitLeft: number | undefined;
+  let unique = false;
 
   for (const line of lines) {
-    if (/^(Rarity|Unique ID|Item Level|Quality|Sockets|LevelReq|Implicits|Variant|Selected Variant|Has Alt Variant|Armour|Evasion|Energy Shield|Radius|Limited to|League|Crafted|Prefix|Suffix|EnergyShieldBasePercentile|ArmourBasePercentile|EvasionBasePercentile):/i.test(line)) {
+    const boundary = line.match(/^Implicits:\s*(\d+)$/i);
+    if (boundary) {
+      implicitLeft = Number(boundary[1]);
       continue;
     }
-    if (line.startsWith("{") && line.includes("}")) {
-      const cleaned = line.replace(/^\{[^}]+\}/g, "").trim();
-      if (cleaned) mods.push(cleaned);
-      continue;
+    if (/^Rarity:\s*UNIQUE$/i.test(line)) unique = true;
+    if (/^(Rarity|Unique ID|Item Level|Quality|Sockets|LevelReq|Implicits|Variant|Selected Variant|Has Alt Variant|Armour|Evasion|Energy Shield|Radius|Limited to|League|Crafted|Prefix|Suffix|EnergyShieldBasePercentile|ArmourBasePercentile|EvasionBasePercentile|Charm Slots|Spirit|Ward|Unreleased|Rune|Catalyst|CatalystQuality|Talisman Tier):/i.test(line)) continue;
+    if (/^(Corrupted|Twice Corrupted|Mirrored|Sanctified|Unidentified|Split)$/i.test(line) ||
+        /^Requires Class\b/i.test(line) ||
+        /^<[^>]+>$/.test(line)) continue;
+    const annotation = line.match(/^(?:\{[^}]+\}\s*)+/)?.[0];
+    const text = (annotation ? line.slice(annotation.length) : line).trim();
+    if (!text) continue;
+
+    if (implicitLeft === undefined && !annotation) {
+      if (headerLines === 0) {
+        name = text;
+        headerLines++;
+        continue;
+      }
+      if (headerLines === 1 && !/[+\d%]/.test(text)) {
+        base = text;
+        headerLines++;
+        continue;
+      }
+      if (!/[+\d%]/.test(text) && !/^(Adds|Grants|Allocates|Skills|Your|Cannot|Trigger)/i.test(text)) continue;
     }
-    if (headerLines === 0) {
-      name = line;
-      headerLines += 1;
-      continue;
-    }
-    if (headerLines === 1 && !/[+\d%]/.test(line)) {
-      base = line;
-      headerLines += 1;
-      continue;
-    }
-    if (/[+\d%]/.test(line) || /^(Adds|Grants|Allocates|Skills|Your|Cannot|Trigger)/i.test(line)) {
-      mods.push(line);
-    }
+
+    const kind: PobTargetModKind | null = /\{(?:rune|enchant|custom)\}/i.test(annotation ?? "") ? "other"
+      : implicitLeft !== undefined && implicitLeft > 0 ? "implicit"
+      : unique ? "other"
+      : implicitLeft !== undefined ? "explicit" : null;
+    if (implicitLeft !== undefined && implicitLeft > 0) implicitLeft--;
+    keyStats.push(text);
+    modKinds.push(kind);
+    if (keyStats.length >= 8) break;
   }
 
-  return { name, base, mods: mods.slice(0, 8) };
+  return { name, base, keyStats, ...(modKinds.some(Boolean) ? { modKinds } : {}) };
 }
 
-export function parsePob2Xml(xml: string, fallbackName = "PoB2 Build"): ImportedDotBuild {
+function equipmentAttribute(source: string, name: "id" | "name" | "itemId" | "activeItemSet") {
+  for (const entry of source.matchAll(/([A-Za-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    if (entry[1].toLowerCase() === name.toLowerCase()) return entry[2] ?? entry[3];
+  }
+  return undefined;
+}
+
+export function parsePob2Xml(xml: string, fallbackName = "Build importada"): ImportedDotBuild {
   const classMatch = xml.match(/className="([^"]+)"/i);
   const ascMatch = xml.match(/ascendClassName="([^"]+)"/i);
   const levelMatch = xml.match(/<Build[^>]*\blevel="(\d+)"/i);
   const mainSkillMatch = xml.match(/<Skill[^>]*\bmainActiveSkill="[^"]*"[^>]*>[\s\S]*?<Gem[^>]*nameSpec="([^"]+)"/i)
     ?? xml.match(/<Gem[^>]*nameSpec="([^"]+)"/i);
 
-  const itemsById = new Map<string, { name: string; base?: string; mods: string[] }>();
+  const equipment = xml.match(/<Items\b([^>]*)>([\s\S]*?)<\/Items>/i);
+  const source = equipment?.[2] ?? xml;
+  const itemsById = new Map<string, Omit<TargetSlotSpec, "slot">>();
   const itemRegex = /<Item\b[^>]*\bid="(\d+)"[^>]*>([\s\S]*?)<\/Item>/gi;
   let m: RegExpExecArray | null;
-  while ((m = itemRegex.exec(xml)) !== null) {
+  while ((m = itemRegex.exec(source)) !== null) {
     itemsById.set(m[1], parsePobItemBlock(m[2]));
   }
 
   const targetSlots: Partial<Record<CompanionSlot, TargetSlotSpec>> = {};
-  const slotRegex = /<Slot\b[^>]*\bname="([^"]+)"[^>]*\bitemId="(\d+)"[^>]*\/?>/gi;
-  while ((m = slotRegex.exec(xml)) !== null) {
-    const slot = mapPobSlot(m[1]);
-    const item = itemsById.get(m[2]);
+  const sets = [...source.matchAll(/<ItemSet\b([^>]*)>([\s\S]*?)<\/ItemSet>/gi)];
+  const activeId = equipmentAttribute(equipment?.[1] ?? "", "activeItemSet");
+  const selected = sets.find(match => equipmentAttribute(match[1], "id") === activeId) ?? sets[0];
+  for (const match of (selected?.[2] ?? source).matchAll(/<Slot\b([^>]*)>/gi)) {
+    const slot = mapPobSlot(equipmentAttribute(match[1], "name") ?? "");
+    const item = itemsById.get(equipmentAttribute(match[1], "itemId") ?? "");
     if (!slot || !item || targetSlots[slot]) continue;
-    targetSlots[slot] = {
-      slot,
-      name: item.name,
-      base: item.base,
-      keyStats: item.mods
-    };
+    targetSlots[slot] = { slot, ...item };
   }
 
   const skills: string[] = [];
@@ -102,6 +127,7 @@ export function parsePob2Xml(xml: string, fallbackName = "PoB2 Build"): Imported
     [ascendancy || className, mainSkill].filter(Boolean).join(" · ") || fallbackName;
 
   return {
+    ...parsePobBuildViews(xml),
     name: derivedName,
     className,
     ascendancy,
@@ -123,7 +149,7 @@ export function decodePob2ShareCode(code: string): string {
 export async function importPob2Source(rawInput: string): Promise<ImportedDotBuild> {
   let text = rawInput.trim();
   if (!text) {
-    throw new Error("Cole um código do PoB2, link pobb.in ou XML.");
+    throw new Error("Cole um código de compartilhamento, link pobb.in ou XML.");
   }
 
   // Support pobb.in links automatically
@@ -144,7 +170,7 @@ export async function importPob2Source(rawInput: string): Promise<ImportedDotBui
   }
 
   if (text.startsWith("{")) {
-    return parseDotBuildText(text, "Build PoB2");
+    return parseDotBuildText(text, "Build importada");
   }
 
   // Try decoding as Base64url + zlib PoB2 share code

@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { isEndgameMap } from "./session-tracker";
 import type {
   CompanionAreaInfo,
   CompanionCharacter,
   CompanionCopiedItem,
   CompanionSettings,
   CompanionSlot,
-  CreateOrUpdateCharacterInput
+  CreateOrUpdateCharacterInput,
+  ImportedDotBuild
 } from "../shared/types";
 
 export type OutboxRow = {
@@ -38,6 +40,7 @@ const DEFAULT_SETTINGS: CompanionSettings = {
   gggPublicClientId: "",
   clientLogPath: null,
   gameLang: "auto",
+  homeChartsMode: "auto",
   sendAreaHistory: true,
   sendDeaths: true,
   minimizeToTray: true,
@@ -76,6 +79,11 @@ create table if not exists characters (
   revision integer not null default 1,
   updated_at text not null,
   deleted_at text
+);
+
+create table if not exists character_builds (
+  character_id text primary key references characters(id) on delete cascade,
+  build_json text not null
 );
 
 create table if not exists gear (
@@ -179,6 +187,47 @@ export class CompanionDatabase {
     this.db
       .prepare("insert into meta (key, value) values (?, ?) on conflict(key) do update set value = excluded.value")
       .run(key, value);
+  }
+
+  getCharacterBuild(characterId: string): ImportedDotBuild | null {
+    const row = this.db.prepare("select build_json from character_builds where character_id = ?")
+      .get(characterId) as { build_json: string } | undefined;
+    return this.readBuild(row?.build_json);
+  }
+
+  setCharacterBuild(characterId: string, build: ImportedDotBuild | null): boolean {
+    if (!this.db.prepare("select 1 from characters where id = ? and deleted_at is null").get(characterId)) return false;
+    if (build) {
+      this.db.prepare("insert into character_builds (character_id, build_json) values (?, ?) on conflict(character_id) do update set build_json = excluded.build_json")
+        .run(characterId, JSON.stringify(build));
+    } else {
+      this.db.prepare("delete from character_builds where character_id = ?").run(characterId);
+    }
+    return true;
+  }
+
+  private readBuild(value: string | null | undefined): ImportedDotBuild | null {
+    if (!value) return null;
+    try {
+      const build = JSON.parse(value) as ImportedDotBuild | null;
+      return build && typeof build.name === "string" && build.targetSlots && typeof build.targetSlots === "object"
+        ? build : null;
+    } catch {
+      return null;
+    }
+  }
+
+  hasUnassignedBuild(): boolean {
+    return Boolean(this.readBuild(this.getMeta("imported_build")));
+  }
+
+  assignUnassignedBuild(characterId: string): boolean {
+    return this.runInTransaction(() => {
+      const build = this.readBuild(this.getMeta("imported_build"));
+      if (!build || this.getCharacterBuild(characterId) || !this.setCharacterBuild(characterId, build)) return false;
+      this.setMeta("imported_build", null);
+      return true;
+    });
   }
 
   getSettings(): CompanionSettings {
@@ -334,6 +383,26 @@ export class CompanionDatabase {
         );
       return { opId };
     });
+  }
+
+  hasVisitedEndgame(): boolean {
+    if (this.getMeta("visited_endgame") === "1") return true;
+    // Only reuse evidence already stored locally.
+    const rows = this.db.prepare(
+      "select area_id from area_events where event_type = 'area' and area_id like 'map%' union select area_id from current_state where area_id like 'map%'"
+    ).iterate() as Iterable<{ area_id: string }>;
+    for (const { area_id: areaId } of rows) {
+      const area = this.getCachedArea(areaId);
+      if (isEndgameMap({ areaId, nameEn: area?.nameEn ?? areaId, act: area?.act ?? null, town: area?.town })) {
+        this.markEndgameVisited();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  markEndgameVisited() {
+    this.setMeta("visited_endgame", "1");
   }
 
   getLastArea(): CompanionAreaInfo | null {

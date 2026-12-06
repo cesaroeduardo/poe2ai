@@ -1,10 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { SurfaceNotice } from "./SurfaceNotice";
+import { EmptyState } from "./EmptyState";
+import { TuffSelect } from "./FormControls";
 import campaignBonusesData from "../vendor/guia/campaign-bonuses.json";
 import campaignGuideData from "../vendor/guia/guide.json";
 import { compareItemForUpgrade, SLOT_LABELS_PT } from "../shared/pob2-compare";
-import { POE2_REGEX_PRESETS } from "../shared/poe2-tools";
+import { RegexOverlay } from "./RegexOverlay";
 import { COMPANION_SLOTS, type CompanionSlot, type CompanionSnapshot, type PriceCheckResponse } from "../shared/types";
 import { CurrencyAmount } from "./CurrencyIcon";
+import { StatusPill } from "./StatusPill";
 import { playUiSound, setSoundsEnabled } from "./ui-sounds";
 
 export type OverlayMode = "hud" | "regex" | "item-tip";
@@ -54,12 +58,20 @@ for (const b of (campaignBonusesData as { bonuses?: CampaignBonus[] }).bonuses ?
   BONUS_BY_AREA.set(b.area, list);
 }
 
-function HudOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
+export function HudOverlay({
+  snapshot,
+  onPreviewDrag,
+  previewOpacity
+}: {
+  snapshot: CompanionSnapshot;
+  onPreviewDrag?: React.PointerEventHandler<HTMLDivElement>;
+  previewOpacity?: number;
+}) {
   const { sessionStats, lastArea, settings } = snapshot;
   const unlocked = !settings.overlayLocked;
   const zoneSec = sessionStats.currentZoneSec ?? 0;
   const areaLabel = lastArea?.namePt || lastArea?.nameEn || sessionStats.currentAreaName || "Aguardando área...";
-  const scale = settings.overlayScale ?? 1;
+  const scale = onPreviewDrag ? 1 : settings.overlayScale ?? 1;
 
   const areaSteps = lastArea?.areaId ? GUIDE_BY_AREA.get(lastArea.areaId) ?? [] : [];
   const areaBonuses = lastArea?.areaId ? BONUS_BY_AREA.get(lastArea.areaId) ?? [] : [];
@@ -78,19 +90,22 @@ function HudOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
     <div
       className={`ov-hud-card ${unlocked ? "unlocked" : ""}`}
       style={{
-        opacity: settings.overlayOpacity ?? 0.92,
+        opacity: previewOpacity ?? settings.overlayOpacity ?? 0.92,
         transform: scale !== 1 ? `scale(${scale})` : undefined,
         transformOrigin: "top left",
         width: scale !== 1 ? `${Math.round(100 / scale)}%` : undefined
       }}
     >
       {/* Top Drag Bar (always draggable even with click-through enabled!) */}
-      <div className="ov-hud-dragbar" title="Arraste aqui para mover o overlay">
+      <div
+        className={`ov-hud-dragbar${onPreviewDrag ? " stg-ov-hud-drag" : ""}`}
+        title="Arraste aqui para mover o overlay"
+        onPointerDown={onPreviewDrag}
+      >
         <div className="ov-hud-drag-left">
           <span className="ov-hud-grip" aria-hidden="true">
             ⋮⋮
           </span>
-          <span className="ov-hud-dot" />
           <span className="ov-hud-area-name">{areaLabel}</span>
           <span className="ov-hud-pill">
             {lastArea?.act ? `Ato ${lastArea.act}` : sessionStats.inMap ? "Mapa" : "Hideout"}
@@ -114,9 +129,19 @@ function HudOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
           {rewardLabels.length > 0 && (
             <div className="ov-hud-rewards">
               {rewardLabels.slice(0, 2).map((rw) => (
-                <span key={rw} className="ov-hud-reward-badge">
-                  ★ {rw}
-                </span>
+                <StatusPill
+                  key={rw}
+                  tone="brand"
+                  size="sm"
+                  className="ov-hud-reward"
+                  icon={
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="m12 2 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" />
+                    </svg>
+                  }
+                >
+                  {rw}
+                </StatusPill>
               ))}
             </div>
           )}
@@ -151,138 +176,12 @@ function HudOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
   );
 }
 
-function RegexOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
-  const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const lang: "en" | "pt" = snapshot.settings.gameLang === "pt" ? "pt" : "en";
-
-  const favIds = useMemo<string[]>(() => {
-    try {
-      const raw = localStorage.getItem("luminarch_regex_favs");
-      return raw ? (JSON.parse(raw) as string[]) : ["boots-ms", "waystone-safe"];
-    } catch {
-      return ["boots-ms", "waystone-safe"];
-    }
-  }, []);
-
-  const customSaved = useMemo<Array<{ id: string; namePt: string; descPt: string; regex: string }>>(() => {
-    try {
-      const raw = localStorage.getItem("luminarch_regex_custom");
-      return raw ? (JSON.parse(raw) as Array<{ id: string; namePt: string; descPt: string; regex: string }>) : [];
-    } catch {
-      return [];
-    }
-  }, []);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        void window.luminarch.hideOverlay("regex");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const entries = useMemo(() => {
-    const list = [
-      ...customSaved.map((c) => ({
-        id: c.id,
-        namePt: c.namePt,
-        descPt: c.descPt || "Regex salva",
-        value: c.regex,
-        isFav: favIds.includes(c.id)
-      })),
-      ...POE2_REGEX_PRESETS.map((p) => ({
-        id: p.id,
-        namePt: p.namePt,
-        descPt: p.descPt,
-        value: lang === "pt" ? p.pt : p.en,
-        isFav: favIds.includes(p.id)
-      }))
-    ];
-    list.sort((a, b) => Number(b.isFav) - Number(a.isFav));
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (e) =>
-        e.namePt.toLowerCase().includes(q) ||
-        e.descPt.toLowerCase().includes(q) ||
-        e.value.toLowerCase().includes(q)
-    );
-  }, [customSaved, favIds, lang, query]);
-
-  async function pick(value: string) {
-    await window.luminarch.copyText(value);
-    playUiSound("success");
-    await window.luminarch.hideOverlay("regex");
-  }
-
-  return (
-    <div className="ov-popup" style={{ opacity: snapshot.settings.overlayOpacity ?? 0.95 }}>
-      <div className="ov-popup-head">
-        <span className="ov-popup-title">Quick-Regex · Alt+R</span>
-        <span className="muted" style={{ fontSize: 10.5 }}>
-          Clique copia · Ctrl+V no jogo
-        </span>
-        <button
-          type="button"
-          className="ov-close-btn"
-          onClick={() => void window.luminarch.hideOverlay("regex")}
-        >
-          ×
-        </button>
-      </div>
-
-      <input
-        ref={inputRef}
-        className="input"
-        style={{ width: "100%", padding: "7px 10px", fontSize: 12.5, marginBottom: 8 }}
-        placeholder="Buscar regex (Enter copia a primeira)..."
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && entries[0]) {
-            void pick(entries[0].value);
-          }
-        }}
-      />
-
-      <div className="ov-regex-list">
-        {entries.slice(0, 12).map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            className="ov-regex-row"
-            onClick={() => void pick(e.value)}
-          >
-            <div className="ov-regex-row-top">
-              <span>
-                {e.isFav ? <span style={{ color: "#f5b963", marginRight: 5 }}>★</span> : null}
-                <strong>{e.namePt}</strong>
-              </span>
-              <span className="ov-copy-pill">Copiar</span>
-            </div>
-            <div className="mono muted ov-regex-code">{e.value}</div>
-          </button>
-        ))}
-        {entries.length === 0 && (
-          <div className="muted" style={{ padding: 14, fontSize: 12 }}>
-            Nenhuma regex encontrada.
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
   const { lastWaystoneCheck, lastItem, equippedGear, importedBuild, activeCharacter, settings } = snapshot;
   const [pcLoading, setPcLoading] = useState(false);
   const [pcResult, setPcResult] = useState<PriceCheckResponse | null>(null);
   const [slotChoice, setSlotChoice] = useState<CompanionSlot | "">("");
-  const [registerMsg, setRegisterMsg] = useState<string | null>(null);
+  const [registerMsg, setRegisterMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [tipTab, setTipTab] = useState<"compare" | "mods">("compare");
 
   const comparison = useMemo(() => {
@@ -333,11 +232,11 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
     const res = await window.luminarch.assignLastItemSlot(effectiveSlot);
     if (!res.ok) {
       playUiSound("error");
-      setRegisterMsg(res.error ?? "Erro ao registrar no slot.");
+      setRegisterMsg({ text: res.error ?? "Erro ao registrar no slot.", ok: false });
       return;
     }
     playUiSound("success");
-    setRegisterMsg(`Registrado em ${SLOT_LABELS_PT[effectiveSlot]}!`);
+    setRegisterMsg({ text: `Registrado em ${SLOT_LABELS_PT[effectiveSlot]}!`, ok: true });
   }
 
   const isWaystone = Boolean(lastWaystoneCheck?.isWaystone);
@@ -353,7 +252,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
         <span className="ov-popup-title">
           {isWaystone
             ? `Waystone Checker${lastWaystoneCheck?.tier ? ` · T${lastWaystoneCheck.tier}` : ""}`
-            : "Comparador PoB2 & Slot"}
+            : "Comparador de Build"}
         </span>
         <div className="row" style={{ gap: 4 }}>
           {!isWaystone && lastItem && (
@@ -361,7 +260,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
               <button
                 type="button"
                 className={`ov-icon-pill ${tipTab === "compare" ? "active" : ""}`}
-                title="Ver comparação PoB2 e upgrades"
+                title="Ver no Comparador de Build"
                 onClick={() => setTipTab("compare")}
               >
                 Upgrades
@@ -410,14 +309,14 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
           </div>
 
           {lastWaystoneCheck.dangerMods.map((m) => (
-            <div key={m.id} className="alert err" style={{ margin: 0, padding: "6px 8px", fontSize: 11.5 }}>
+            <SurfaceNotice key={m.id} tone="error" compact>
               <strong>{m.labelPt}</strong> — {m.reasonPt}
-            </div>
+            </SurfaceNotice>
           ))}
           {lastWaystoneCheck.cautionMods.map((m) => (
-            <div key={m.id} className="alert info" style={{ margin: 0, padding: "6px 8px", fontSize: 11.5 }}>
+            <SurfaceNotice key={m.id} tone="warning" compact>
               <strong>{m.labelPt}</strong> — {m.reasonPt}
-            </div>
+            </SurfaceNotice>
           ))}
           {lastWaystoneCheck.goodMods.length > 0 && (
             <div className="row" style={{ gap: 4, flexWrap: "wrap" }}>
@@ -435,7 +334,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
           <div
             className="row space-between"
             style={{ alignItems: "flex-start", gap: 6, cursor: "pointer" }}
-            title="Clique para abrir o Comparador PoB2 completo"
+            title="Abrir Comparador de Build"
             onClick={() => void window.luminarch.openPobComparator()}
           >
             <div style={{ minWidth: 0 }}>
@@ -502,7 +401,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
                 <div className="ov-compare-box">
                   <div className="row space-between" style={{ marginBottom: 4 }}>
                     <span className="muted" style={{ fontSize: 10 }}>
-                      PoB2 ({comparison.pobTarget.targetName})
+                      Build ({comparison.pobTarget.targetName})
                     </span>
                     <span className="mono" style={{ fontSize: 11, color: "var(--gold-bright)", fontWeight: 700 }}>
                       {comparison.pobTarget.matchPercent}% match
@@ -519,15 +418,15 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
                     </div>
                   ) : (
                     <div className="muted" style={{ fontSize: 11 }}>
-                      Slot alvo mapeado no PoB2 ({comparison.pobTarget.buildName}).
+                      Slot alvo mapeado na build ({comparison.pobTarget.buildName}).
                     </div>
                   )}
                 </div>
               ) : (
                 <div className="muted" style={{ fontSize: 11, padding: "4px 2px" }}>
                   {importedBuild
-                    ? `Sem item alvo para ${effectiveSlot ? SLOT_LABELS_PT[effectiveSlot] : "este slot"} no PoB2 atual.`
-                    : "Dica: importe um código PoB2 ou link pobb.in na aba Geral para ver % de match."}
+                    ? `Sem item alvo para ${effectiveSlot ? SLOT_LABELS_PT[effectiveSlot] : "este slot"} na build atual.`
+                    : "Dica: importe um código ou link da build na aba Build para ver % de match."}
                 </div>
               )}
             </div>
@@ -543,9 +442,10 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
 
           {/* Register to Auto-Detected Slot */}
           <div className="ov-register-bar">
-            <select
-              className="select"
-              style={{ padding: "4px 6px", fontSize: 11, width: 122 }}
+            <TuffSelect
+              aria-label="Slot do equipamento"
+              className="tuff-field-sm"
+              style={{ width: 122 }}
               value={effectiveSlot ?? ""}
               onChange={(e) => setSlotChoice(e.target.value as CompanionSlot)}
             >
@@ -555,7 +455,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
                   {SLOT_LABELS_PT[s]}
                 </option>
               ))}
-            </select>
+            </TuffSelect>
             <button
               type="button"
               className="btn primary"
@@ -569,13 +469,13 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
           </div>
 
           {registerMsg && (
-            <div className="alert info" style={{ margin: 0, padding: "5px 8px", fontSize: 11 }}>
-              {registerMsg}
-            </div>
+            <SurfaceNotice tone={registerMsg.ok ? "success" : "error"} compact live>
+              {registerMsg.text}
+            </SurfaceNotice>
           )}
 
           {pcResult && (
-            <div className={`alert ${pcResult.ok ? "info" : "err"}`} style={{ margin: 0, padding: "6px 8px", fontSize: 11 }}>
+            <SurfaceNotice tone={pcResult.ok ? "info" : "error"} compact live>
               {pcResult.ok ? (
                 <div className="row space-between">
                   <span>
@@ -598,7 +498,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
               ) : (
                 pcResult.error
               )}
-            </div>
+            </SurfaceNotice>
           )}
 
           <div className="row" style={{ gap: 5 }}>
@@ -641,9 +541,7 @@ function ItemTipOverlay({ snapshot }: { snapshot: CompanionSnapshot }) {
           </div>
         </div>
       ) : (
-        <div className="muted" style={{ fontSize: 12 }}>
-          Copie um item ou Waystone no PoE2 com Ctrl+Alt+C para comparar com seu PoB2 ou registrar no inventário.
-        </div>
+        <EmptyState compact title="Nenhum item copiado" description="Use Ctrl+Alt+C no jogo pra comparar ou registrar um item."/>
       )}
     </div>
   );

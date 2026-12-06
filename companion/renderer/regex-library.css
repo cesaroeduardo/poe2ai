@@ -1,0 +1,60 @@
+.regex-shell .regex-nav-btn {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.regex-shell .regex-nav-btn:hover { background: rgba(255, 255, 255, .06); color: var(--text-primary); }
+.regex-shell .regex-nav-btn[aria-current="true"] { background: rgba(255, 255, 255, .12); color: var(--text-primary); font-weight: 650; }
+.regex-nav-label { flex: 1; min-width: 0; }
+.regex-nav-end { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.regex-nav-check { width: 14px; height: 14px; display: inline-grid; place-items: center; }
+.regex-nav-btn[aria-current="true"] .regex-nav-count { color: var(--text-secondary); opacity: 1; }
+
+.regex-shell .regex-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  cursor: pointer;
+}
+.regex-shell .regex-row:hover { background: rgba(255, 255, 255, .07); }
+.regex-shell .regex-row.selected { background: rgba(255, 255, 255, .10); }
+.regex-row-body {
+  min-width: 0;
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.regex-row-body .regex-row-title { line-height: 1.2; flex-wrap: wrap; gap: 4px 6px; }
+.regex-row-body .regex-row-desc { display: block; margin-top: 2px; line-height: 1.3; }
+.regex-star-btn {
+  width: 24px;
+  height: 19px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.regex-star-btn:hover { background: rgba(255, 255, 255, .09); color: var(--text-primary); }
+.regex-star-btn.on { color: #f1c874; }
+.regex-cat-pill.tuff-status-pill[data-size="sm"] { min-height: 14px; padding-inline: 5px; line-height: 1; font-size: 9.5px; }
+.regex-shell button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -1px; }
+.regex-detail-title { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
+.regex-detail-title strong { font-size: 14px; line-height: 19px; }
+.regex-detail-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 3px 0 4px; }

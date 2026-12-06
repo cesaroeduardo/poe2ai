@@ -25,6 +25,7 @@ export type SessionStatsSnapshot = {
   currentAct: number | null;
   currentZoneSec: number;
   inMap: boolean;
+  hasVisitedEndgame: boolean;
   actSplits: ActSplit[];
   totalDeaths: number;
   mapsCompleted: number;
@@ -32,6 +33,7 @@ export type SessionStatsSnapshot = {
   mapsPerHour: number | null;
   timeInMapsSec: number;
   timeInHideoutSec: number;
+  timeInEndgameHubSec: number;
   recentMaps: MapRunEntry[];
 };
 
@@ -42,15 +44,16 @@ function isHideoutOrTown(areaId: string, nameEn: string, town?: boolean): boolea
   return /hideout|encampment|caravan|ziggurat refuge|clearfell encampment/i.test(`${areaId} ${nameEn}`);
 }
 
-function isEndgameMap(areaId: string, act: number | null, areaLevel: number | null, town?: boolean): boolean {
-  if (town) return false;
-  if (/hideout/i.test(areaId)) return false;
-  if (act != null && act >= 1 && act <= 4) return false;
-  if (/^Map/i.test(areaId)) return true;
-  return areaLevel !== null && areaLevel >= 65;
+export function isEndgameMap(area: { areaId: string; nameEn: string; act: number | null; town?: boolean }): boolean {
+  return /^map/i.test(area.areaId) && (area.act === null || area.act > 4)
+    && !isHideoutOrTown(area.areaId, area.nameEn, area.town) && !/town|refuge|shelter/i.test(area.areaId);
 }
 
 export class SessionTracker {
+  constructor(private visitedEndgame = false) {}
+
+  get hasVisitedEndgame() { return this.visitedEndgame; }
+
   private running = true;
   private startedAt: number | null = null;
   private lastTickAt: number | null = null;
@@ -68,6 +71,7 @@ export class SessionTracker {
   private totalDeaths = 0;
   private timeInMapsSec = 0;
   private timeInHideoutSec = 0;
+  private timeInEndgameHubSec = 0;
 
   private activeMap: MapRunEntry | null = null;
   private lastMap: MapRunEntry | null = null;
@@ -96,6 +100,7 @@ export class SessionTracker {
       }
     } else if (this.currentInHideout) {
       this.timeInHideoutSec += delta;
+      if (this.visitedEndgame && (this.currentAct === null || this.currentAct > 4)) this.timeInEndgameHubSec += delta;
     }
   }
 
@@ -117,7 +122,8 @@ export class SessionTracker {
     }
 
     const inHideout = isHideoutOrTown(input.areaId, input.nameEn, input.town);
-    const inMap = !inHideout && isEndgameMap(input.areaId, input.act, input.areaLevel, input.town);
+    const inMap = isEndgameMap(input);
+    if (inMap) this.visitedEndgame = true;
 
     // Leaving an active map
     if (this.activeMap && !inMap) {
@@ -200,6 +206,7 @@ export class SessionTracker {
     this.totalDeaths = 0;
     this.timeInMapsSec = 0;
     this.timeInHideoutSec = 0;
+    this.timeInEndgameHubSec = 0;
     this.activeMap = null;
     this.lastMap = null;
     this.lastMapLeftAt = 0;
@@ -231,6 +238,7 @@ export class SessionTracker {
       currentAct: this.currentAct,
       currentZoneSec: this.currentZoneSec,
       inMap: this.currentInMap,
+      hasVisitedEndgame: this.visitedEndgame,
       actSplits,
       totalDeaths: this.totalDeaths,
       mapsCompleted: completedCount,
@@ -238,6 +246,7 @@ export class SessionTracker {
       mapsPerHour,
       timeInMapsSec: this.timeInMapsSec,
       timeInHideoutSec: this.timeInHideoutSec,
+      timeInEndgameHubSec: this.timeInEndgameHubSec,
       recentMaps: this.recentMaps.map((m) => ({ ...m }))
     };
   }

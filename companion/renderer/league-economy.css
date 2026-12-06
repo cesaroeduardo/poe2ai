@@ -1,0 +1,30 @@
+.league-economy-panel { min-width: 0; }
+.league-economy-loading, .league-economy-rate { margin: 2px 8px 10px; color: var(--text-muted); font-size: 12px; }
+.league-economy-rate { display: flex; align-items: center; gap: 8px; }
+.league-economy-scroll { overflow-x: auto; border-radius: 12px; background: var(--surface-inset); }
+.league-economy-scroll:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+.league-economy-table { width: 100%; min-width: 760px; border-spacing: 0; text-align: start; font-size: 13px; }
+.league-economy-table :is(td, th) { padding: 7px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.league-economy-table thead th { color: var(--text-muted); background: var(--surface); font-size: 11.5px; font-weight: 600; text-align: end; }
+.league-economy-table thead th:first-child { text-align: start; }
+.league-economy-table thead th[aria-sort] { color: var(--text-primary); background: var(--surface-raised); }
+.league-economy-table thead th[aria-sort] span { margin-inline-start: 3px; color: var(--text-muted); }
+.league-economy-table tbody td { text-align: end; font-variant-numeric: tabular-nums; }
+.league-economy-table tbody th { width: 32%; text-align: start; font-weight: 550; }
+.league-economy-table tbody tr:hover > * { background: var(--surface); }
+.league-economy-table tbody tr:last-child > * { border-bottom: 0; }
+.league-item { display: flex; align-items: center; gap: 9px; }
+.league-item-name { flex: 1; white-space: normal; }
+.league-item-art { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 28px; }
+.league-item-art img { width: 28px; height: 28px; object-fit: contain; }
+.league-coin-placeholder, .league-coin-label, .league-swap-icon { color: var(--text-muted); }
+.league-coin-label { font-size: 10px; }
+.league-wiki.btn { min-height: 0; padding: 3px 6px; gap: 4px; color: var(--text-secondary); font-size: 10px; }
+.league-swap, .league-quote { display: inline-flex; align-items: center; vertical-align: middle; gap: 4px; }
+.league-swap { gap: 6px; }
+.league-quote img { width: 16px; height: 16px; object-fit: contain; }
+.league-trend { display: grid; grid-template-columns: 64px minmax(43px, auto); justify-content: end; align-items: center; gap: 8px; min-height: 24px; }
+.league-trend > span { grid-column: 2; }
+.league-trend[data-tone="positive"] { color: var(--positive); }
+.league-trend[data-tone="negative"] { color: var(--negative); }
+.league-trend[data-tone="neutral"] { color: var(--text-muted); }

@@ -35,11 +35,14 @@ export type OverlayHudAnchor =
   | "bottom-right"
   | "custom";
 
+export type HomeChartsMode = "auto" | "campaign" | "endgame";
+
 export type CompanionSettings = {
   apiBaseUrl: string;
   gggPublicClientId: string;
   clientLogPath: string | null;
   gameLang: "auto" | "pt" | "en";
+  homeChartsMode: HomeChartsMode;
   sendAreaHistory: boolean;
   sendDeaths: boolean;
   minimizeToTray: boolean;
@@ -88,6 +91,7 @@ export type CompanionModDetail = {
   tags?: string;
   text: string;
   roll?: number;
+  displayLines?: Array<Array<{ text: string; range?: { min: number; max: number } }>>;
 };
 
 export type CompanionCopiedItem = {
@@ -124,15 +128,22 @@ export type CompanionEquippedGear = {
   updatedAt: string;
 };
 
+export type EconomyCurrency = { id: string; name: string; iconUrl: string | null };
+
 export type EconomyLine = {
   id: string;
   name: string;
   divineValue: number;
   exaltedValue: number | null;
   change7d: number | null;
+  iconUrl: string | null;
+  sparkline: Array<number | null>;
+  volumePerHour: number | null;
+  popularPair: { currency: EconomyCurrency; currencyPerItem: number } | null;
 };
 
 export type EconomySnapshot = {
+  primaryCurrency: EconomyCurrency;
   league: string;
   type: string;
   exaltedPerDivine: number | null;
@@ -203,6 +214,7 @@ export type CompanionSnapshot = {
   lastItem: CompanionCopiedItem | null;
   lastWaystoneCheck: WaystoneCheckResult | null;
   importedBuild: ImportedDotBuild | null;
+  hasUnassignedBuild: boolean;
   sessionStats: SessionStatsSnapshot;
   conflicts: ConflictNotice[];
   updateStatus: {

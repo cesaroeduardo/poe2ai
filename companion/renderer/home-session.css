@@ -1,0 +1,40 @@
+/* Home: TUFFUI-style Stat Grid and Chart Cards */
+.home-session-overview { display: grid; gap: 12px; container-type: inline-size; }
+.home-session-kpis { margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; background: var(--surface); border-radius: 18px; padding: 6px; }
+.home-session-kpis > div { min-width: 0; border-radius: 13px; padding: 9px 13px; background: var(--surface-inset); }
+.home-session-kpis dt { color: var(--text-muted); font-size: 11px; }
+.home-session-kpis dd { margin: 1px 0 0; font-size: 21px; font-variant-numeric: tabular-nums; font-weight: 650; line-height: 1.3; letter-spacing: -.035em; }
+.home-chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.home-chart-card { display: flex; flex-direction: column; min-width: 0; }
+.home-chart-card .tuff-header { padding: 5px 6px 8px; gap: 8px; }
+.home-chart-card .tuff-subtitle { white-space: normal; }
+.home-chart-panel { flex: 1; min-height: 185px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; }
+.home-duration-plot { width: 100%; height: 145px; overflow: visible; }
+.home-plot-axis { fill: var(--text-muted); font: 10px var(--font-sans); }
+.home-plot-gridline { stroke: rgba(255,255,255,.10); stroke-dasharray: 3 3; }
+.home-plot-bar { fill: #a798df; }
+.home-plot-mark { outline: none; cursor: default; }
+.home-plot-mark.active .home-plot-bar { fill: #d0c3ff; }
+.home-plot-detail { min-height: 24px; display: flex; flex-wrap: wrap; gap: 1px 8px; justify-content: center; align-content: center; text-align: center; color: var(--text-muted); font-size: 10.5px; }
+.home-plot-detail strong { color: var(--text-primary); font-weight: 600; }
+@container (max-width: 540px) {
+  .home-chart-grid { grid-template-columns: minmax(0,1fr); }
+}
+@container (max-width: 380px) {
+  .home-session-kpis > div { padding-inline: 8px; }
+  .home-session-kpis dd { font-size: 17px; overflow-wrap: anywhere; }
+}
+
+
+.home-plot-line { fill: none; stroke: #79b9fb; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.home-plot-dot { fill: #79b9fb; stroke: var(--surface-inset); stroke-width: 1; }
+.home-plot-mark.active .home-plot-dot { stroke: var(--text-primary); }
+.home-donut { display: grid; gap: 4px; justify-items: center; }
+.home-donut-visual { position: relative; width: 120px; }
+.home-donut-visual svg { display: block; width: 100%; }
+.home-donut-total { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; pointer-events: none; }
+.home-donut-total strong { font-size: 16px; }
+.home-donut-total small { color: var(--text-muted); font-size: 10px; }
+.home-donut-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; width: min(100%, 210px); font-size: 11px; }
+.home-donut-legend li { display: flex; justify-content: space-between; gap: 8px; }
+.home-donut-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-end: 6px; }

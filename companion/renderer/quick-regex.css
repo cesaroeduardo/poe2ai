@@ -1,0 +1,26 @@
+.quick-regex { height: 100dvh; padding: 4px; color: var(--text-primary); }
+.quick-regex-preview { height: 390px; max-width: min(460px, 100%); margin-inline: auto; }
+.quick-regex .quick-regex-shell { height: 100%; box-shadow: none; display: flex; flex-direction: column; }
+.quick-regex .tuff-header { flex-wrap: nowrap; }
+.quick-regex .tuff-title-row { gap: 8px; }
+.quick-regex .quick-regex-panel { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; padding: 8px; }
+.quick-regex-panel > .tuff-search { flex: 0 0 auto; }
+.quick-regex-results { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.quick-regex-list { display: grid; align-content: start; gap: 4px; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.quick-regex-row {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 6px 8px;
+  border: 0; border-radius: 10px; background: rgba(255, 255, 255, .045);
+  color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.quick-regex-row[aria-selected="true"] { background: rgba(255, 255, 255, .11); }
+.quick-regex-row:hover { background: rgba(255, 255, 255, .15); }
+.quick-regex-row-body { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.quick-regex-name { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.quick-regex-title { font-size: 12px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-regex-star { flex: 0 0 auto; font-size: 11px; color: #f1c874; }
+.quick-regex-code { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--text-muted); }
+.quick-regex-category.tuff-status-pill[data-size="sm"] { min-height: 14px; padding-inline: 5px; line-height: 1; font-size: 9.5px; }
+.quick-regex-copy { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; color: var(--text-muted); }
+.quick-regex-row:is(:hover, [aria-selected="true"]) .quick-regex-copy { color: var(--text-primary); }
+.quick-regex-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; color: var(--text-muted); font-size: 10px; }
+.quick-regex-footer > span { display: inline-flex; align-items: center; gap: 4px; }

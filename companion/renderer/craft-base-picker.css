@@ -1,0 +1,31 @@
+.craft-base-picker { position: relative; flex: 1 1 12rem; min-width: 0; }
+.craft-base-picker .tuff-field { text-overflow: ellipsis; }
+.craft-base-menu {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 4px);
+  z-index: 65;
+  border-radius: 14px;
+  padding: 4px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / .7);
+}
+.craft-base-menu-hint { padding: 5px 8px; font-size: 11px; color: var(--text-muted); }
+.craft-base-options { max-height: 230px; overflow: auto; overscroll-behavior: contain; }
+.craft-base-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.craft-base-option:is(:hover, [data-highlighted="true"], [aria-selected="true"]) { background: rgb(255 255 255 / .08); }
+.craft-base-option[aria-disabled="true"] { cursor: not-allowed; color: var(--text-muted); }
+.craft-base-label { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.craft-base-label > * { display: block; }
+.craft-base-label small, .craft-base-group { color: var(--text-muted); font-size: 10.5px; }
+.craft-base-group { flex: 0 0 auto; text-align: end; max-width: 45%; }
+.craft-setup-bar:focus-within { position: relative; z-index: 6; }
