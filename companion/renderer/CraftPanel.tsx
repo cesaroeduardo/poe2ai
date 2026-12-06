@@ -310,7 +310,9 @@ export function CraftPanel({
   const [history, setHistory] = useState<CraftItemState[]>([]);
   const [selectedAction, setSelectedAction] = useState<CraftAction | null>(null);
   const [hoveredTile, setHoveredTile] = useState<{
-    mat: MaterialDef;
+    label: string;
+    desc: string;
+    action?: CraftAction;
     rect: { left: number; top: number; bottom: number; width: number };
   } | null>(null);
   const [omen, setOmen] = useState<CraftOmen>("none");
@@ -549,16 +551,14 @@ export function CraftPanel({
   const rolledModIds = new Set(item.mods.map((m) => m.modId));
   const selectedMatDef = MATERIALS.find((m) => m.id === selectedAction) ?? null;
 
+  function showMaterialTip(el: HTMLElement, material: { label: string; desc: string }, action?: CraftAction) {
+    const { left, top, bottom, width } = el.getBoundingClientRect();
+    setHoveredTile({ ...material, action, rect: { left, top, bottom, width } });
+  }
+
   function renderMaterialTile(mat: MaterialDef, extraClass = "") {
     const blocked = getBlockedReason(mat.id, item);
     const isSel = selectedAction === mat.id;
-    const showTip = (el: HTMLElement) => {
-      const r = el.getBoundingClientRect();
-      setHoveredTile({
-        mat,
-        rect: { left: r.left, top: r.top, bottom: r.bottom, width: r.width }
-      });
-    };
     return (
       <button
         key={mat.id}
@@ -576,9 +576,9 @@ export function CraftPanel({
           setSelectedAction(mat.id);
         }}
         className={`craft-mat-tile ${extraClass} ${isSel ? "active" : ""} ${blocked ? "dim" : ""}`}
-        onMouseEnter={(e) => showTip(e.currentTarget)}
+        onMouseEnter={(e) => showMaterialTip(e.currentTarget, mat, mat.id)}
         onMouseLeave={() => setHoveredTile(null)}
-        onFocus={(e) => showTip(e.currentTarget)}
+        onFocus={(e) => showMaterialTip(e.currentTarget, mat, mat.id)}
         onBlur={() => setHoveredTile(null)}
         onClick={() => {
           if (blocked) {
@@ -733,29 +733,32 @@ export function CraftPanel({
                     <span>Presságios (Omens)</span>
                   </span>
                 </button>
-                <TuffCheckbox className="craft-keep-omen" title="Manter Omen ativo após aplicar" label="Manter"
-                  aria-label="Manter Omen ativo após aplicar" checked={keepOmen} onChange={(e) => setKeepOmen(e.target.checked)}
+                <TuffCheckbox className="craft-keep-omen" title="Mantém o presságio selecionado para o próximo uso no simulador." label="Manter"
+                  aria-label="Manter o presságio selecionado para o próximo uso no simulador" checked={keepOmen} onChange={(e) => setKeepOmen(e.target.checked)}
                 />
               </div>
               {!collapsed.omens && (
-                <div className="craft-omen-list">
+                <div className="craft-mat-grid">
                   {filteredOmens.map((o) => {
                     const active = omen === o.id;
                     return (
                       <button
                         key={o.id}
                         type="button"
-                        className={`craft-omen-btn ${active ? "active" : ""}`}
+                        className={`craft-mat-tile ${active ? "active" : ""}`}
+                        aria-label={o.label}
+                        aria-pressed={active}
+                        aria-describedby={hoveredTile?.label === o.label ? "craft-material-tooltip" : undefined}
+                        onMouseEnter={(event) => showMaterialTip(event.currentTarget, o)}
+                        onMouseLeave={() => setHoveredTile(null)}
+                        onFocus={(event) => showMaterialTip(event.currentTarget, o)}
+                        onBlur={() => setHoveredTile(null)}
                         onClick={() => {
                           setOmen((prev) => (prev === o.id ? "none" : o.id));
                           playUiSound("click");
                         }}
                       >
-                        <CurrencyIcon currency={o.iconKey} size={22} />
-                        <div style={{ textAlign: "left", minWidth: 0 }}>
-                          <div className="craft-omen-title">{o.label}</div>
-                          <div className="muted craft-omen-desc">{o.desc}</div>
-                        </div>
+                        <CurrencyIcon currency={o.iconKey} size={26} />
                       </button>
                     );
                   })}
@@ -1141,8 +1144,8 @@ export function CraftPanel({
         typeof document !== "undefined" &&
         createPortal(
           (() => {
-            const { mat, rect } = hoveredTile;
-            const blocked = getBlockedReason(mat.id, item);
+            const { label, desc, action, rect } = hoveredTile;
+            const blocked = action ? getBlockedReason(action, item) : null;
             const tipWidth = 248;
             const placeAbove = rect.top > 120;
             const left = Math.min(
@@ -1153,6 +1156,7 @@ export function CraftPanel({
             return (
               <div
                 className="craft-mat-tooltip"
+                id="craft-material-tooltip"
                 role="tooltip"
                 style={{
                   left,
@@ -1161,12 +1165,14 @@ export function CraftPanel({
                 }}
               >
                 <div className="craft-mat-tooltip-head">
-                  <span className="craft-mat-tooltip-title">{mat.label}</span>
-                  <span className="craft-mat-tooltip-cost mono">
-                    <CurrencyAmount amount={CRAFT_ACTION_COST_EX[mat.id]} currency="exalted" size={12} />
-                  </span>
+                  <span className="craft-mat-tooltip-title">{label}</span>
+                  {action && (
+                    <span className="craft-mat-tooltip-cost mono">
+                      <CurrencyAmount amount={CRAFT_ACTION_COST_EX[action]} currency="exalted" size={12} />
+                    </span>
+                  )}
                 </div>
-                <div className="craft-mat-tooltip-desc">{mat.desc}</div>
+                <div className="craft-mat-tooltip-desc">{desc}</div>
                 {blocked && <div className="craft-mat-tooltip-blocked">{blocked}</div>}
               </div>
             );

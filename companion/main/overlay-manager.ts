@@ -1,5 +1,7 @@
 import { BrowserWindow, globalShortcut, screen } from "electron";
 import path from "node:path";
+import { getShortcutBindings, type ShortcutBindings, type ShortcutId } from "../shared/shortcuts";
+import { ShortcutRegistry } from "./shortcut-registry";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { anchoredHudPoint, HUD_ANCHORS, nearestHudTarget } from "../shared/overlay-snap";
 
@@ -16,6 +18,12 @@ export class OverlayManager {
   private itemTipPinned = false;
   private settings: CompanionSettings;
   private accountLinked = false;
+  private capturingShortcut = false;
+  private shortcuts = new ShortcutRegistry(globalShortcut, (id) => {
+    if (id === "quickRegex") this.toggleRegexOverlay();
+    else if (id === "itemComparison") this.toggleItemTip();
+    else this.onShortcut(id);
+  });
 
   private get overlaysEnabled() { return this.accountLinked && this.settings.overlayEnabled; }
 
@@ -30,7 +38,7 @@ export class OverlayManager {
     private preloadPath: string,
     private rendererIndexPath: string,
     private onHudMoved: (position: Pick<CompanionSettings, "overlayHudPos" | "overlayHudAnchor">) => void,
-    private onToggleLock: () => void
+    private onShortcut: (id: Exclude<ShortcutId, "quickRegex" | "itemComparison">) => void
   ) {
     this.settings = initialSettings;
   }
@@ -113,7 +121,7 @@ export class OverlayManager {
     this.settings = next;
     this.syncShortcuts();
     this.syncHudWindow();
-    if (!this.overlaysEnabled || !next.overlayRegexShortcut) {
+    if (!this.overlaysEnabled || !getShortcutBindings(next).quickRegex) {
       this.hide("regex");
     }
     if (!this.overlaysEnabled || !next.overlayItemTip) {
@@ -121,37 +129,23 @@ export class OverlayManager {
     }
   }
 
+  checkShortcutChanges(current: ShortcutBindings, next: ShortcutBindings) {
+    this.shortcuts.checkChanges(current, next);
+  }
+
+  setShortcutCapture(active: boolean) {
+    if (this.capturingShortcut === active) return;
+    this.capturingShortcut = active;
+    this.syncShortcuts();
+  }
+
   private syncShortcuts() {
-    globalShortcut.unregisterAll();
-    if (!this.overlaysEnabled) return;
-
-    if (this.settings.overlayRegexShortcut) {
-      try {
-        globalShortcut.register("Alt+R", () => {
-          this.toggleRegexOverlay();
-        });
-      } catch {
-        // Shortcut already taken by another app
-      }
-    }
-
-    try {
-      globalShortcut.register("Alt+Shift+L", () => {
-        this.onToggleLock();
-      });
-    } catch {
-      // ignore
-    }
-
-    if (this.settings.overlayCapsLockShortcut) {
-      try {
-        globalShortcut.register("Capslock", () => {
-          this.toggleItemTip();
-        });
-      } catch {
-        // ignore
-      }
-    }
+    this.shortcuts.sync(getShortcutBindings(this.settings), (id) => {
+      if (this.capturingShortcut) return false;
+      if (id === "restoreWindow") return true;
+      if (id === "toggleOverlays") return this.accountLinked;
+      return this.overlaysEnabled;
+    });
   }
 
   private syncHudWindow() {
@@ -410,7 +404,7 @@ export class OverlayManager {
   }
 
   destroy() {
-    globalShortcut.unregisterAll();
+    this.shortcuts.clear();
     this.stopPointerLoop();
     if (this.itemTipTimer) clearTimeout(this.itemTipTimer);
     for (const win of [this.hudWin, this.regexWin, this.itemTipWin]) {

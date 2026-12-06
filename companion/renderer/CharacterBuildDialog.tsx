@@ -96,9 +96,15 @@ export function CharacterBuildDialog({ character, build, gear, hasUnassignedBuil
 
   const card = (
       <TuffShell className={inline ? "character-build-inline" : undefined}>
-        <TuffShellHeader title={title} subtitle={character.name} aside={!inline &&
-          <button ref={closeButton} className="stg-close-btn" type="button" aria-label="Fechar" disabled={busy} onClick={close}>×</button>
-        }/>
+        <TuffShellHeader title={title} subtitle={character.name} aside={(details || !inline) && <>
+          {details && <div className="character-build-actions character-build-header-actions">
+            <button type="button" className="btn" disabled={busy}
+              onClick={() => void run(() => window.luminarch.clearImportedBuild(character.id))}>Remover build</button>
+            <button type="button" className="btn primary" disabled={busy}
+              onClick={() => { setError(null); setMode("import"); }}>Trocar build</button>
+          </div>}
+          {!inline && <button ref={closeButton} className="stg-close-btn" type="button" aria-label="Fechar" disabled={busy} onClick={close}>×</button>}
+        </>}/>
         <TuffPanel className="character-build-panel">
           {error && <SurfaceNotice tone="error" live>{error}</SurfaceNotice>}
           {details ? (
@@ -116,11 +122,6 @@ export function CharacterBuildDialog({ character, build, gear, hasUnassignedBuil
                 <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setSkillsOpen(true)}>Skills e gemas</button>
               </div>
               <BuildGearMatch build={build} gear={gear} />
-              <div className="character-build-actions">
-                <button type="button" className="btn" disabled={busy}
-                  onClick={() => void run(() => window.luminarch.clearImportedBuild(character.id))}>Remover build</button>
-                <button type="button" className="btn primary" onClick={() => { setError(null); setMode("import"); }}>Trocar build</button>
-              </div>
             </>
           ) : emptyInline ? (
             <EmptyState compact title="Nenhuma build importada" description="Importe uma build para ver o equipamento, as passivas e as gemas deste personagem."

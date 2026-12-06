@@ -30,6 +30,7 @@ export interface LuminarchBridge {
   pasteItemToSlot(slot: CompanionSlot, rawText?: string): Promise<{ ok: boolean; error?: string }>;
   removeItemFromSlot(slot: CompanionSlot): Promise<{ ok: boolean; error?: string }>;
   updateSettings(patch: Partial<CompanionSettings>): Promise<CompanionSettings>;
+  setShortcutCapture(active: boolean): Promise<void>;
   hideOverlay(kind: "hud" | "regex" | "item-tip"): Promise<void>;
   toggleRegexOverlay(): Promise<void>;
   setItemTipPinned(pinned: boolean): Promise<void>;
@@ -86,6 +87,7 @@ const api: LuminarchBridge = {
   pasteItemToSlot: (slot, rawText) => ipcRenderer.invoke("companion:paste-item-slot", slot, rawText),
   removeItemFromSlot: (slot) => ipcRenderer.invoke("companion:remove-item-slot", slot),
   updateSettings: (patch) => ipcRenderer.invoke("companion:update-settings", patch),
+  setShortcutCapture: (active) => ipcRenderer.invoke("companion:shortcut-capture", active),
   hideOverlay: (kind) => ipcRenderer.invoke("companion:hide-overlay", kind),
   toggleRegexOverlay: () => ipcRenderer.invoke("companion:toggle-regex-overlay"),
   setItemTipPinned: (pinned) => ipcRenderer.invoke("companion:set-item-tip-pinned", pinned),

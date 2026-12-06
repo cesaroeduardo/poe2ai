@@ -6,6 +6,9 @@ import { flushSync } from "react-dom";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { playUiSound } from "./ui-sounds";
 import { KeyCombo } from "./KeyHint";
+import { ShortcutSettings } from "./ShortcutSettings";
+import "./chart-settings.css";
+import { getShortcutBindings, shortcutLabel } from "../shared/shortcuts";
 import { HudOverlay } from "./OverlayRoot";
 import { RegexOverlay } from "./RegexOverlay";
 import { HUD_ANCHORS, nearestHudTarget, type HudAnchor } from "../shared/overlay-snap";
@@ -16,7 +19,19 @@ type SettingsDialogProps = {
   onClose: () => void;
 };
 
-type SectionId = "game" | "overlays" | "charts" | "sync" | "window" | "account" | "about";
+type ChartMode = NonNullable<CompanionSettings["homeChartsMode"]>;
+
+function ChartModeIcon({ mode }: { mode: ChartMode }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {mode === "auto" ? <><path d="M20 7h-5V2M4 17h5v5" /><path d="M20 7a9 9 0 0 0-15-1M4 17a9 9 0 0 0 15 1" /></>
+        : mode === "campaign" ? <><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z" /><path d="M12 6v13" /></>
+        : <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15m6-12v15" /></>}
+    </svg>
+  );
+}
+
+type SectionId = "game" | "overlays" | "charts" | "sync" | "window" | "shortcuts" | "account" | "about";
 
 type SectionDef = {
   id: SectionId;
@@ -53,7 +68,7 @@ const SECTIONS: SectionDef[] = [
     id: "overlays",
     group: "Jogo",
     label: "Overlays",
-    subtitle: "HUD de Tempo de Mapa, Quick-Regex (Alt+R) e alertas de Waystone/Item sem automação.",
+    subtitle: "HUD de Tempo de Mapa, Quick Regex e alertas de item ou Waystone.",
     keywords: "overlay hud mapa timer regex alt r popup waystone price check opacidade travar arrastar click through"
   },
   {
@@ -83,6 +98,13 @@ const SECTIONS: SectionDef[] = [
     label: "Janela & Som",
     subtitle: "Comportamento ao fechar a janela, System Tray e sons da interface.",
     keywords: "janela bandeja system tray minimizar fechar segundo plano background som audio mute silenciar clique efeitos sonoros"
+  },
+  {
+    id: "shortcuts",
+    group: "Aplicativo",
+    label: "Atalhos",
+    subtitle: "Mude ou remova os atalhos de teclado do Companion.",
+    keywords: "atalhos teclado teclas hotkeys shortcut bandeja tray minimizar maximizar restaurar alt regex comparador overlay hud caps lock"
   },
   {
     id: "account",
@@ -140,6 +162,8 @@ function SectionIcon({ id }: { id: SectionId }) {
           <path d="M16 16h5v5" />
         </svg>
       );
+    case "shortcuts":
+      return <svg {...props}><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8" /></svg>;
     case "window":
       return (
         <svg {...props}>
@@ -203,13 +227,14 @@ const LANG_OPTIONS: Array<{ value: CompanionSettings["gameLang"]; title: string;
   { value: "en", title: "Inglês", sub: "Cliente EN" }
 ];
 
-const CHART_OPTIONS: Array<{ value: CompanionSettings["homeChartsMode"]; title: string; sub: string }> = [
+const CHART_OPTIONS: Array<{ value: ChartMode; title: string; sub: string }> = [
   { value: "auto", title: "Automático", sub: "Mostra Endgame após o primeiro mapa do Atlas registrado" },
   { value: "campaign", title: "Campanha", sub: "Mostra tempo e mortes por ato" },
   { value: "endgame", title: "Endgame", sub: "Mostra o ritmo e a duração dos mapas" }
 ];
 
 export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps) {
+  const chartModeGroupId = useId();
   const [activeSection, setActiveSection] = useState<SectionId>("overlays");
   const [query, setQuery] = useState("");
   const [copiedAbout, setCopiedAbout] = useState<"prompt" | "mcp" | null>(null);
@@ -527,17 +552,24 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
             )}
 
             {currentSection?.id === "charts" && (
-              <div className="stg-stack">
-                <div className="stg-visual-grid" role="group" aria-label="Gráficos na aba Geral">
+              <div className="stg-chart-picker">
+                <div className="stg-chart-options" role="radiogroup" aria-label="Gráficos na aba Geral">
                   {CHART_OPTIONS.map((option) => {
-                    const active = (settings.homeChartsMode ?? "auto") === option.value;
+                    const id = chartModeGroupId + "-" + option.value;
                     return (
-                      <button type="button" key={option.value} aria-pressed={active}
-                        className={"stg-visual-card" + (active ? " active" : "")}
-                        onClick={() => void window.luminarch.updateSettings({ homeChartsMode: option.value })}>
-                        <span className="stg-visual-title">{option.title}</span>
-                        <span className="stg-visual-sub">{option.sub}</span>
-                      </button>
+                      <label className="stg-chart-option" key={option.value}>
+                        <input type="radio" name={chartModeGroupId} value={option.value}
+                          checked={option.value === (settings.homeChartsMode ?? "auto")}
+                          aria-labelledby={id + "-title"} aria-describedby={id + "-desc"}
+                          onChange={() => void window.luminarch.updateSettings({ homeChartsMode: option.value })} />
+                        <span className="stg-chart-face">
+                          <span className="stg-chart-icon"><ChartModeIcon mode={option.value} /></span>
+                          <svg className="stg-chart-check" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+                          <span className="stg-chart-title" id={id + "-title"}>{option.title}</span>
+                          <span className="stg-chart-description" id={id + "-desc"}>{option.sub}</span>
+                        </span>
+                      </label>
                     );
                   })}
                 </div>
@@ -579,7 +611,7 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       }}
                     >
                       <span>{showRegexTest ? "Fechar teste" : "Testar Quick-Regex"}</span>
-                      <KeyCombo keys="Alt+R" size="xs" />
+                      {getShortcutBindings(settings).quickRegex && <KeyCombo keys={shortcutLabel(getShortcutBindings(settings).quickRegex!)} size="xs" />}
                     </button>
                   </div>
 
@@ -664,18 +696,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     />
                     <div className="stg-divider" />
                     <ToggleSwitch
-                      checked={settings.overlayRegexShortcut}
-                      label={
-                        <span className="row" style={{ gap: 6 }}>
-                          <span>Quick-Picker de Regex</span>
-                          <KeyCombo keys="Alt+R" size="xs" />
-                        </span>
-                      }
-                      description="Abre um popup rápido com suas Regex Favoritas e busca. Clicar copia para o clipboard e fecha — você só aperta Ctrl+V no jogo."
-                      onChange={(v) => void window.luminarch.updateSettings({ overlayRegexShortcut: v })}
-                    />
-                    <div className="stg-divider" />
-                    <ToggleSwitch
                       checked={settings.overlayItemTip}
                       label={
                         <span className="row" style={{ gap: 6 }}>
@@ -685,18 +705,6 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                       }
                       description="Ao copiar um item ou Waystone no jogo, exibe alertas letais, comparação de upgrades com seu PoB2 e botão para registrar no slot automático."
                       onChange={(v) => void window.luminarch.updateSettings({ overlayItemTip: v })}
-                    />
-                    <div className="stg-divider" />
-                    <ToggleSwitch
-                      checked={Boolean(settings.overlayCapsLockShortcut)}
-                      label={
-                        <span className="row" style={{ gap: 6 }}>
-                          <span>Abrir/fechar Comparador PoB2</span>
-                          <KeyCombo keys="CapsLock" size="xs" />
-                        </span>
-                      }
-                      description="Permite abrir ou fechar rapidamente o overlay de Comparador de Item e Registro de Slot pressionando CapsLock."
-                      onChange={(v) => void window.luminarch.updateSettings({ overlayCapsLockShortcut: v })}
                     />
                   </div>
 
@@ -851,6 +859,8 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                 </div>
               </div>
             )}
+
+            {currentSection?.id === "shortcuts" && <ShortcutSettings settings={settings} />}
 
             {currentSection?.id === "window" && (
               <div className="stg-stack">

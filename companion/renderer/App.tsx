@@ -1,3 +1,4 @@
+import { getShortcutBindings } from "../shared/shortcuts";
 import React, { useEffect, useMemo, useState } from "react";
 import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
 import { EmptyState } from "./EmptyState";
@@ -479,7 +480,7 @@ export function App() {
       )}
 
       {activeTab === "regex" && (
-        <RegexGeneratorPanel defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />
+        <RegexGeneratorPanel shortcut={getShortcutBindings(settings).quickRegex} defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />
       )}
 
       {activeTab === "craft" && <CraftPanel lastItem={lastItem} autoLoadSignal={craftAutoLoad} />}
@@ -622,7 +623,6 @@ export function App() {
               hasActiveCharacter={Boolean(activeCharacter)}
               characterClass={activeCharacter?.class}
               characterAscendancy={activeCharacter?.ascendancy}
-              gggAuthenticated={gggStatus.authenticated}
               lastItem={lastItem}
               onPasteToSlot={handlePasteToSlot}
               onRemoveFromSlot={handleRemoveFromSlot}

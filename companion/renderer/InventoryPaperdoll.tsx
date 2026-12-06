@@ -20,7 +20,6 @@ type InventoryPaperdollProps = {
   hasActiveCharacter: boolean;
   characterClass?: string | null;
   characterAscendancy?: string | null;
-  gggAuthenticated: boolean;
   lastItem: CompanionCopiedItem | null;
   onPasteToSlot: (slot: CompanionSlot, rawText?: string) => Promise<void>;
   onRemoveFromSlot: (slot: CompanionSlot) => Promise<void>;
@@ -55,7 +54,6 @@ export function InventoryPaperdoll({
   hasActiveCharacter,
   characterClass,
   characterAscendancy,
-  gggAuthenticated,
   lastItem,
   onPasteToSlot,
   onRemoveFromSlot,
@@ -70,7 +68,6 @@ export function InventoryPaperdoll({
   const [details, setDetails] = useState<ItemPreview | null>(null);
   const closeDetails = useCallback(() => setDetails(null), []);
 
-  const equippedCount = Object.keys(equippedGear).length;
   const detailItem = details ? equippedGear[details.slot] ?? null : null;
   const preview = hoveredItem ?? focusedItem;
   const previewItem = preview ? equippedGear[preview.slot] : null;
@@ -168,7 +165,7 @@ export function InventoryPaperdoll({
   }
 
   return (
-    <TuffShell>
+    <TuffShell className="home-inventory-shell">
       <TuffShellHeader
         icon={
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -195,16 +192,8 @@ export function InventoryPaperdoll({
           </span>
         }
         subtitle="Equipamento sincronizado com o MCP"
-        aside={
-          <>
-            <span className="badge">{equippedCount}/17</span>
-            <span className={`badge ${gggAuthenticated ? "ok" : "warn"}`}>
-              {gggAuthenticated ? "GGG + Manual" : "Modo manual"}
-            </span>
-          </>
-        }
       />
-      <TuffPanel>
+      <TuffPanel className="home-inventory-panel">
 
       {!hasActiveCharacter ? (
         <SurfaceNotice>
@@ -241,12 +230,14 @@ export function InventoryPaperdoll({
             </div>
           )}
 
-          <InventoryBoard renderSlot={renderSlot} weaponSet={weaponSet} offhandSet={offhandSet}
-            onSetChange={(hand, set, slot) => {
-              closeDetails();
-              if (hand === "weapon") setWeaponSet(set); else setOffhandSet(set);
-              setSelectedSlot(slot);
-            }} />
+          <div className="home-inventory-board-area">
+            <InventoryBoard renderSlot={renderSlot} weaponSet={weaponSet} offhandSet={offhandSet}
+              onSetChange={(hand, set, slot) => {
+                closeDetails();
+                if (hand === "weapon") setWeaponSet(set); else setOffhandSet(set);
+                setSelectedSlot(slot);
+              }} />
+          </div>
 
           {!details && preview && previewItem && preview.anchor.isConnected && (
             <InventoryItemTooltip anchor={preview.anchor} item={previewItem} tone={rarityClass(previewItem.rarity)} />

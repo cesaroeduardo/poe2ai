@@ -124,7 +124,7 @@ export function HomeSessionOverview({ session, mode }: { session: SessionStatsSn
     <dl className="home-session-kpis">
       {endgame ? <>
         <div><dt>Tempo em mapas</dt><dd>{duration(session.timeInMapsSec)}</dd></div>
-        <div><dt>Mapas recentes registrados</dt><dd>{maps.length}</dd></div>
+        <div><dt>Mapas recentes</dt><dd>{maps.length}</dd></div>
         <div><dt>Duração média recente</dt><dd>{recentAverage !== null ? duration(recentAverage) : "—"}</dd></div>
       </> : <>
         <div><dt>Tempo na campanha</dt><dd>{acts.length ? duration(campaignSeconds) : "—"}</dd></div>

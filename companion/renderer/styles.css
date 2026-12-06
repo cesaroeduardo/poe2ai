@@ -827,7 +827,7 @@ body {
   display: grid;
   grid-template-columns: minmax(320px, 0.92fr) minmax(420px, 1.25fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .home-col {
@@ -835,6 +835,13 @@ body {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+}
+
+@media (min-width: 821px) {
+  .home-two-col .home-session-overview {
+    flex: 1 0 auto;
+    grid-template-rows: auto 1fr;
+  }
 }
 
 @media (max-width: 820px) {
@@ -982,10 +989,16 @@ body {
 }
 
 .win-titlebar-text {
-  font-size: 11px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--text-primary);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #fff;
 }
 
 .win-titlebar-ver {
@@ -1123,8 +1136,7 @@ body {
 .status-label,
 .stg-title,
 .stg-nav-group-label,
-.pd-slot-tag,
-.win-titlebar-text {
+.pd-slot-tag {
   text-transform: none;
   letter-spacing: 0.01em;
 }
@@ -1152,11 +1164,6 @@ body {
   font-weight: 500;
   color: var(--text-muted);
   opacity: 0.8;
-}
-
-.win-titlebar-text {
-  font-size: 11.5px;
-  font-weight: 600;
 }
 
 /* Ghost placeholder item art at 10% opacity inside empty inventory slots */
@@ -2782,14 +2789,11 @@ body.is-overlay {
   background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 68%) !important;
 }
 
-.craft-item-card.is-target {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 18px rgba(255, 255, 255, 0.1) !important;
-}
-
+.craft-item-card.is-target,
 .craft-item-card.is-drop-hover,
 .craft-item-card.is-flash {
-  border-color: rgba(255, 255, 255, 0.65) !important;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .craft-mod-tier {
@@ -3818,6 +3822,22 @@ dialog:is(.character-build-dialog, .gem-gallery-dialog) {
 dialog:is(.character-build-dialog, .gem-gallery-dialog, .passive-fullscreen-dialog)::backdrop {
   clip-path: inset(var(--app-titlebar-height) 0 0);
 }
-.app-frame :is(.stg-backdrop, .modal-backdrop) { inset-block-start: var(--app-titlebar-height); }
+.app-frame :is(.stg-backdrop, .modal-backdrop) {
+  inset-block-start: var(--app-titlebar-height);
+  background: linear-gradient(to bottom, var(--bg-base), rgb(0 0 0 / 72%) 44px) !important;
+}
+
+/* Fade into the native control surface without painting over the Windows buttons. */
+.app-frame dialog:is(.character-build-dialog, .gem-gallery-dialog)::backdrop {
+  background: linear-gradient(
+    to bottom,
+    var(--bg-base) var(--app-titlebar-height),
+    rgb(0 0 0 / 72%) calc(var(--app-titlebar-height) + 44px)
+  );
+}
+
+.app-frame:has(dialog[open], .stg-backdrop, .modal-backdrop) > .win-titlebar::after { opacity: 0; }
+.app-frame:has(dialog[open], .stg-backdrop, .modal-backdrop) > .win-titlebar
+  > :is(.win-titlebar-icon, .win-titlebar-text) { opacity: .58; }
 .app-frame .stg-dialog { max-height: calc(100dvh - var(--app-titlebar-height) - 32px); }
 .app-frame :is(.modal-shell-wrap, .modal-card) { max-height: calc(100dvh - var(--app-titlebar-height) - 32px); }

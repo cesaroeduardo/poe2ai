@@ -1,3 +1,4 @@
+import { readBuildMod } from "./build-mod-text";
 import type { ImportedDotBuild, TargetSlotSpec } from "./dotbuild";
 import type { CompanionCopiedItem, CompanionEquippedGear, CompanionSlot } from "./types";
 
@@ -225,7 +226,7 @@ export function compareItemForUpgrade(
 
   let pobTarget: ItemComparisonResult["pobTarget"] = null;
   if (importedBuild && targetSpec) {
-    const targetLines = targetSpec.keyStats.filter(Boolean);
+    const targetLines = targetSpec.keyStats.map((raw) => readBuildMod(raw).text).filter(Boolean);
     const targetStats = extractStatSummary(targetLines);
     const checks: PobTargetStatCheck[] = targetLines.slice(0, 6).map((line) => {
       const single = extractStatSummary([line]);

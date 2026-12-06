@@ -1,18 +1,60 @@
 /* Proportional equipment board. Positions use the 560 × 493 reference canvas;
    the same silhouettes and spacing scale together in the Home column. */
 .pd-board {
+  --pd-canvas-width: 560;
+  --pd-canvas-inset: 0;
   position: relative;
   width: min(100%, 560px);
-  aspect-ratio: 560 / 493;
+  aspect-ratio: var(--pd-canvas-width) / 493;
   margin-inline: auto;
   container-type: inline-size;
 }
 
+.home-inventory-shell {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.home-inventory-shell .home-inventory-panel {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  container-type: inline-size;
+}
+
+.home-inventory-board-area {
+  position: relative;
+  flex: 1 0 auto;
+  /* Reserve a responsive board even if the charts are short. */
+  --home-board-floor: 556px;
+  min-block-size: min(var(--home-board-floor), calc(100cqi * 493 / 536));
+  container-type: size;
+}
+
+.home-inventory-board-area > .pd-board {
+  /* Fill the available area in either dimension, keeping the slots proportional. */
+  --pd-canvas-width: 536;
+  --pd-canvas-inset: 12;
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, calc(max(100cqh, var(--home-board-floor)) * 536 / 493));
+  margin: auto;
+}
+
+@media (max-width: 820px) {
+  .home-inventory-board-area {
+    --home-board-floor: 524px;
+  }
+}
+
 .pd-board .pd-position {
   position: absolute;
-  left: calc(var(--x) * 100% / 560);
+  left: calc((var(--x) - var(--pd-canvas-inset)) * 100% / var(--pd-canvas-width));
   top: calc(var(--y) * 100% / 493);
-  width: calc(var(--w) * 100% / 560);
+  width: calc(var(--w) * 100% / var(--pd-canvas-width));
   height: calc(var(--h) * 100% / 493);
 }
 

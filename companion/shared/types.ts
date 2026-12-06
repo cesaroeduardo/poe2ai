@@ -1,3 +1,4 @@
+import type { ShortcutBindings } from "./shortcuts";
 import type { WaystoneCheckResult } from "./poe2-tools";
 import type { ImportedDotBuild } from "./dotbuild";
 import type { SessionStatsSnapshot } from "../main/session-tracker";
@@ -52,6 +53,7 @@ export type CompanionSettings = {
   overlayRegexShortcut: boolean;
   overlayItemTip: boolean;
   overlayCapsLockShortcut: boolean;
+  shortcutBindings?: ShortcutBindings;
   overlayOpacity: number;
   overlayScale: number;
   overlayLocked: boolean;

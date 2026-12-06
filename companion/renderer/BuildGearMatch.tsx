@@ -10,7 +10,7 @@ import "./build-gear-match.css";
 
 const ATTRIBUTE_GROUPS = [
   ["implicit", "Implícitos"], ["prefix", "Prefixos"], ["suffix", "Sufixos"],
-  ["other", "Outros"], [undefined, "Sem classificação"]
+  ["rune", "Runas"], ["enchant", "Encantamentos"], ["other", "Outros atributos"]
 ] as const;
 
 const percentage = (match: Pick<BuildGearSlotMatch, "matched" | "total">) => Math.round(match.matched * 100 / match.total);
@@ -143,7 +143,7 @@ function BuildEquipmentBoard({ build, slots, gear }: {
             <span className="muted mono">{detail.matched}/{detail.total}</span>
           </div>
           {ATTRIBUTE_GROUPS.map(([kind, label]) => {
-            const attributes = detail.attributes.filter(attr => attr.kind === kind);
+            const attributes = detail.attributes.filter(attr => (attr.kind ?? "other") === kind);
             if (!attributes.length) return null;
             return <section className="build-gear-attribute-group" key={label} aria-label={label}>
               <h4>{label}</h4>

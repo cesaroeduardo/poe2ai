@@ -15,6 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import companionPackage from "../package.json";
 import areasSeed from "../vendor/guia/areas-seed.json";
+import { getShortcutBindings, validateShortcutBindings } from "../shared/shortcuts";
 import { parseCompanionItem } from "../shared/item-adapter";
 import { parseDotBuildText } from "../shared/dotbuild";
 import { checkWaystoneText, type WaystoneCheckResult } from "../shared/poe2-tools";
@@ -360,6 +361,8 @@ function createWindow() {
     backgroundColor: "#0c0c0c",
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
+    // Keep the Windows frame and edge resizing, but blend its outline into our dark chrome.
+    ...(process.platform === "win32" ? { accentColor: "#202024" } : {}),
     titleBarOverlay: {
       color: "#0c0c0c",
       symbolColor: "#a1a1aa",
@@ -374,6 +377,7 @@ function createWindow() {
     }
   });
 
+  mainWindow.on("blur", () => overlayManager?.setShortcutCapture(false));
   mainWindow.on("close", (event) => {
     if (!isQuitting && db?.getSettings().minimizeToTray) {
       event.preventDefault();
@@ -618,11 +622,21 @@ function registerIpc() {
     return { ok: true };
   });
 
-  ipcMain.handle("companion:update-settings", (_event, patch: Partial<CompanionSettings>) => {
+  ipcMain.handle("companion:update-settings", (event, patch: Partial<CompanionSettings>) => {
+    if (Object.hasOwn(patch, "shortcutBindings")) {
+      if (event.sender !== mainWindow?.webContents) throw new Error("Abra os atalhos nas Configurações do Companion.");
+      const nextBindings = validateShortcutBindings(patch.shortcutBindings);
+      overlayManager?.checkShortcutChanges(getShortcutBindings(db.getSettings()), nextBindings);
+      patch = { ...patch, shortcutBindings: nextBindings };
+    }
     const next = db.updateSettings(patch);
     overlayManager?.applySettings(next);
     broadcastSnapshot();
     return next;
+  });
+
+  ipcMain.handle("companion:shortcut-capture", (event, active: boolean) => {
+    if (event.sender === mainWindow?.webContents) overlayManager?.setShortcutCapture(active === true && mainWindow.isFocused());
   });
 
   ipcMain.handle("companion:hide-overlay", (_event, kind: OverlayKind) => {
@@ -885,13 +899,22 @@ app.whenReady().then(() => {
       db.updateSettings(position);
       broadcastSnapshot();
     },
-    () => {
+    (id) => {
+      if (id === "restoreWindow") {
+        showMainWindow();
+        if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isMaximized()) mainWindow.maximize();
+        return;
+      }
       const cur = db.getSettings();
-      const next = db.updateSettings({ overlayLocked: !cur.overlayLocked });
+      const patch = id === "toggleOverlays" ? { overlayEnabled: !cur.overlayEnabled }
+        : id === "toggleMapHud" ? { overlayMapTimer: !cur.overlayMapTimer }
+        : { overlayLocked: !cur.overlayLocked };
+      const next = db.updateSettings(patch);
       overlayManager?.applySettings(next);
       broadcastSnapshot();
     }
   );
+  overlayManager.applySettings(db.getSettings());
   overlayManager.setAccountLinked(buildSnapshot().linkStatus.linked);
 
   registerIpc();

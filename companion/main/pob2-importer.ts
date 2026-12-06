@@ -2,7 +2,7 @@ import zlib from "node:zlib";
 import { parsePobBuildViews } from "./pob2-build-views";
 import { parseDotBuildText, type ImportedDotBuild, type PobTargetModKind, type TargetSlotSpec } from "../shared/dotbuild";
 import type { CompanionSlot } from "../shared/types";
-import { stripPobModRanges } from "../shared/build-mod-text";
+import { readBuildMod, stripPobModRanges } from "../shared/build-mod-text";
 
 function mapPobSlot(raw: string): CompanionSlot | null {
   const s = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -49,7 +49,8 @@ function parsePobItemBlock(rawBlock: string): Omit<TargetSlotSpec, "slot"> {
         /^Requires Class\b/i.test(line) ||
         /^<[^>]+>$/.test(line)) continue;
     const annotation = line.match(/^(?:\{[^}]+\}\s*)+/)?.[0];
-    const text = (annotation ? line.slice(annotation.length) : line).trim();
+    const parsedMod = readBuildMod(line);
+    const text = readBuildMod(annotation ? line.slice(annotation.length) : line).text;
     if (!text) continue;
 
     if (implicitLeft === undefined && !annotation) {
@@ -66,10 +67,9 @@ function parsePobItemBlock(rawBlock: string): Omit<TargetSlotSpec, "slot"> {
       if (!/[+\d%]/.test(text) && !/^(Adds|Grants|Allocates|Skills|Your|Cannot|Trigger)/i.test(text)) continue;
     }
 
-    const kind: PobTargetModKind | null = /\{(?:rune|enchant|custom)\}/i.test(annotation ?? "") ? "other"
-      : implicitLeft !== undefined && implicitLeft > 0 ? "implicit"
+    const kind: PobTargetModKind | null = parsedMod.kind ?? (implicitLeft !== undefined && implicitLeft > 0 ? "implicit"
       : unique ? "other"
-      : implicitLeft !== undefined ? "explicit" : null;
+      : implicitLeft !== undefined ? "explicit" : null);
     if (implicitLeft !== undefined && implicitLeft > 0) implicitLeft--;
     keyStats.push(text);
     modKinds.push(kind);

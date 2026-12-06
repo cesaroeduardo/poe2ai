@@ -1,3 +1,4 @@
+import { getShortcutBindings, shortcutLabel } from "../shared/shortcuts";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { POE2_REGEX_PRESETS, type RegexCategory } from "../shared/poe2-tools";
 import type { CompanionSnapshot } from "../shared/types";
@@ -39,6 +40,7 @@ export function RegexOverlay({ snapshot, onClose }: { snapshot: CompanionSnapsho
   const listRef = useRef<HTMLDivElement>(null);
   const copying = useRef(false);
   const listId = useId();
+  const shortcut = getShortcutBindings(snapshot.settings).quickRegex;
   const lang = snapshot.settings.gameLang === "pt" ? "pt" : "en";
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export function RegexOverlay({ snapshot, onClose }: { snapshot: CompanionSnapsho
     <div className={`quick-regex${onClose ? " quick-regex-preview" : ""}`}
       style={{ opacity: onClose ? 1 : snapshot.settings.overlayOpacity ?? 0.95 }}>
       <TuffShell className="quick-regex-shell">
-        <TuffShellHeader title="Quick Regex" titleAddon={<KeyCombo keys="Alt+R" size="xs" />}
+        <TuffShellHeader title="Quick Regex" titleAddon={shortcut ? <KeyCombo keys={shortcutLabel(shortcut)} size="xs" /> : undefined}
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z" /></svg>}
           aside={<button type="button" className="stg-close-btn quick-regex-close" onClick={close} aria-label="Fechar Quick Regex">×</button>}
         />

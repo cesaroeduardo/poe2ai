@@ -32,7 +32,7 @@ function installBrowserPreviewShim() {
   };
 
   let snapshot: CompanionSnapshot = {
-    appVersion: "0.1.14-preview",
+    appVersion: "0.1.15-preview",
     logStatus: {
       file: settings.clientLogPath,
       ok: true,
@@ -164,6 +164,7 @@ function installBrowserPreviewShim() {
     assignLastItemSlot: async () => ({ ok: true }),
     pasteItemToSlot: async () => ({ ok: false, error: "Modo preview no navegador" }),
     removeItemFromSlot: async () => ({ ok: true }),
+    setShortcutCapture: async () => {},
     updateSettings: async (patch) => {
       settings = { ...settings, ...patch };
       emit();

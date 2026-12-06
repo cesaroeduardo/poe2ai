@@ -1,0 +1,27 @@
+.stg-shortcut-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.stg-shortcut-actions .btn { min-height: 32px; }
+.stg-shortcut-actions .stg-shortcut-remove { padding-inline: 8px; }
+.stg-shortcut-capture {
+  width: 145px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-inset);
+  color: var(--text-primary);
+  text-align: center;
+  font: inherit;
+  font-size: 12px;
+}
+.stg-shortcut-capture:focus-visible { outline: 1px solid var(--text-muted); }
+@media (max-width: 730px) {
+  .stg-shortcut-row { flex-wrap: wrap; }
+  .stg-shortcut-actions { justify-content: flex-start; }
+}

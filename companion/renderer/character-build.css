@@ -14,6 +14,8 @@
 .character-build-caption { margin: 0; font-size: 12px; }
 .character-build-meta { display: flex; align-items: center; gap: 7px; min-height: 22px; margin-top: 4px; }
 .character-build-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.character-build-header-actions { gap: 6px; }
+.tuff-header:has(.character-build-header-actions) .tuff-header-text { min-width: min(100%, 140px); }
 .character-build-recovery { border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 12px; display: grid; gap: 8px; justify-items: start; }
 
 .character-build-dialog.has-build-details { width: min(940px, calc(100vw - 32px)); }

@@ -1,6 +1,7 @@
+import { readBuildMod } from "./build-mod-text";
 import type { CompanionSlot } from "./types";
 
-export type PobTargetModKind = "implicit" | "explicit" | "other";
+export type PobTargetModKind = "implicit" | "explicit" | "rune" | "enchant" | "other";
 
 export type TargetSlotSpec = {
   slot: CompanionSlot;
@@ -53,6 +54,13 @@ function normalizeSlotName(raw: string): CompanionSlot | null {
   return null;
 }
 
+function readItemStats(value: unknown): Pick<TargetSlotSpec, "keyStats" | "modKinds"> {
+  const mods = (Array.isArray(value) ? value : []).filter((entry): entry is string => typeof entry === "string")
+    .map(readBuildMod).filter((mod) => mod.text).slice(0, 6);
+  return { keyStats: mods.map((mod) => mod.text),
+    ...(mods.some((mod) => mod.kind) ? { modKinds: mods.map((mod) => mod.kind ?? null) } : {}) };
+}
+
 export function parseDotBuildText(text: string, fallbackName = "Build Importada"): ImportedDotBuild {
   const trimmed = text.trim();
   const importedAt = new Date().toISOString();
@@ -69,12 +77,11 @@ export function parseDotBuildText(text: string, fallbackName = "Build Importada"
           const it = item as Record<string, unknown>;
           const slot = normalizeSlotName(String(it.slot ?? it.inventoryId ?? ""));
           if (!slot) continue;
-          const mods = Array.isArray(it.mods) ? it.mods.map(String) : [];
           targetSlots[slot] = {
             slot,
             name: String(it.name ?? it.base ?? slot),
             base: typeof it.base === "string" ? it.base : undefined,
-            keyStats: mods.slice(0, 6)
+            ...readItemStats(it.mods)
           };
         }
       } else if (rawItems && typeof rawItems === "object") {
@@ -85,12 +92,11 @@ export function parseDotBuildText(text: string, fallbackName = "Build Importada"
             targetSlots[slot] = { slot, name: v, keyStats: [] };
           } else if (typeof v === "object") {
             const it = v as Record<string, unknown>;
-            const mods = Array.isArray(it.mods) ? it.mods.map(String) : [];
             targetSlots[slot] = {
               slot,
               name: String(it.name ?? it.base ?? slot),
               base: typeof it.base === "string" ? it.base : undefined,
-              keyStats: mods.slice(0, 6)
+              ...readItemStats(it.mods)
             };
           }
         }

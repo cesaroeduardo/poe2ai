@@ -1,3 +1,4 @@
+import { shortcutLabel } from "../shared/shortcuts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
 import { EmptyState } from "./EmptyState";
@@ -345,9 +346,11 @@ function RegexNavEnd({ count, selected }: { count?: number; selected: boolean })
 }
 
 export function RegexGeneratorPanel({
+  shortcut,
   defaultLang,
   onNotify
 }: {
+  shortcut: string | null;
   defaultLang: "auto" | "pt" | "en";
   onNotify: (text: string, type: NoticeTone) => void;
 }) {
@@ -519,7 +522,7 @@ export function RegexGeneratorPanel({
         aside={
           <span className="row" style={{ gap: 6 }}>
             <span className="muted" style={{ fontSize: 11.5 }}>Quick-Picker</span>
-            <KeyCombo keys="Alt+R" size="xs" />
+            {shortcut && <KeyCombo keys={shortcutLabel(shortcut)} size="xs" />}
           </span>
         }
       />
