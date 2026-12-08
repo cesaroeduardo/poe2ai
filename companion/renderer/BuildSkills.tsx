@@ -3,6 +3,7 @@ import type { ImportedDotBuild, PobSkillSet } from "../shared/dotbuild";
 import catalogFile from "../vendor/pob2-skills/catalog.json";
 import iconSheet from "../vendor/pob2-skills/icons.png";
 import skillNames from "../vendor/guia/skills-seed.json";
+import { launchSkillEntries, POE2_LAUNCH_GEMS } from "../shared/poe2-launch-gems";
 import { EmptyState } from "./EmptyState";
 import { resolveItemIconUrl } from "../shared/item-icons";
 import { TuffSearchField, TuffSelect } from "./FormControls";
@@ -20,9 +21,28 @@ type Entry = {
   active?: boolean; sockets?: ImportedGem[];
 };
 
-const { gems, columns, rows } = catalogFile as { gems: Gem[]; columns: number; rows: number; tag: string };
+const catalog = catalogFile as { gems: Gem[]; columns: number; rows: number; tag: string };
+const { columns, rows } = catalog;
 const normalized = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/’/g, "'").trim();
 const translated = new Map(skillNames.skills.map(skill => [normalized(skill.en), skill.pt]));
+for (const skill of launchSkillEntries()) {
+  const key = normalized(skill.en);
+  if (!translated.has(key)) translated.set(key, skill.pt);
+}
+const catalogNames = new Set(catalog.gems.map(gem => normalized(gem.name)));
+const gems: Gem[] = [
+  ...catalog.gems,
+  ...POE2_LAUNCH_GEMS.filter(gem => !catalogNames.has(normalized(gem.name))).map(gem => ({
+    id: gem.id,
+    name: gem.name,
+    type: gem.type,
+    tier: gem.tier,
+    tags: gem.tags,
+    weapon: gem.weapon,
+    persistent: gem.persistent,
+    requirements: gem.requirements
+  }))
+];
 const gemsById = new Map(gems.map(gem => [normalized(gem.id), gem]));
 const gemsByName = new Map(gems.map(gem => [normalized(gem.name), gem]));
 for (const gem of gems) {

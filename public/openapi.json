@@ -72,10 +72,12 @@
                 "type": "string"
               },
               "characterClass": {
-                "type": "string"
+                "type": "string",
+                "description": "Base class. Includes Shadow and Duelist. Infiltrator is a Shadow ascendancy, not a base class."
               },
               "ascendancy": {
-                "type": "string"
+                "type": "string",
+                "description": "Ascendancy, such as Assassin or Infiltrator for Shadow, or Knight or Master of Arms for Duelist."
               },
               "level": {
                 "type": "integer",
@@ -86,10 +88,12 @@
                 "type": "string"
               },
               "mainSkill": {
-                "type": "string"
+                "type": "string",
+                "description": "Main skill gem. New Shadow and Duelist gems use their published English names, such as Shroud, Whispers of the Damned, Bloodied Blade, or Conceal."
               },
               "supportGems": {
                 "type": "array",
+                "description": "Support gems. Published supports for Shadow include Conceal and Volatile Shades.",
                 "items": {
                   "type": "string"
                 }

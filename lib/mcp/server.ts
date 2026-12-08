@@ -284,7 +284,7 @@ export function createLuminarchMcpServer(options: {
     {
       title: "Prepare upgrade path",
       description:
-        "Use this before giving build or upgrade advice. Connected mode: pass characterId from list_characters for the signed-in user. Manual mode: omit characterId and send manualContext when GGG is not connected. manualContext may include class, ascendancy, level, main skill, gear, defenses, resistances, current content, and notes. Do not pass a user id. This prepares data for your analysis and does not change the account.",
+        "Use this before giving build or upgrade advice. Connected mode: pass characterId from list_characters for the signed-in user. Manual mode: omit characterId and send manualContext when GGG is not connected. manualContext may include class, ascendancy, level, main skill, gear, defenses, resistances, current content, and notes. Shadow (Assassin, Infiltrator) and Duelist (Knight, Master of Arms) are the new classes; Infiltrator is a Shadow ascendancy, not a base class. Their passive-tree starts are not in the published export. Do not pass a user id. This prepares data for your analysis and does not change the account.",
       inputSchema: {
         characterId: upgradePathSchema.shape.characterId.describe(
           "GGG character name from list_characters. Omit it to use manualContext."

@@ -1,0 +1,842 @@
+{
+  "source": "https://poe2db.tw/ Shadow, Duelist, and individual gem pages, cross-checked with https://poe2db.tw/Version_1.0.0 and the GGG press release https://www.pathofexile.com/forum/view-thread/4013917",
+  "ptNote": "TODO(pt): official Portuguese names for these gems are not published. pt repeats the English name until a verified translation exists.",
+  "gems": [
+    {
+      "id": "launch:shroud",
+      "name": "Shroud",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Shroud",
+      "tier": 1,
+      "tags": "AoE, Melee, Trigger, Duration, Travel",
+      "weapon": "Dagger",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "dex": 86,
+          "int": 86
+        }
+      }
+    },
+    {
+      "id": "launch:freezing-trap",
+      "name": "Freezing Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Freezing_Trap",
+      "tier": 1,
+      "tags": "AoE, Trap, Projectile, Trigger, Cold, Hazard, [Fragment]",
+      "weapon": "Trap",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "dex": 86,
+          "int": 86
+        }
+      }
+    },
+    {
+      "id": "launch:ethereal-knives",
+      "name": "Ethereal Knives",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Ethereal_Knives",
+      "tier": 1,
+      "tags": "Projectile, Physical, Chaos",
+      "weapon": "Dagger",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "dex": 86,
+          "int": 86
+        }
+      }
+    },
+    {
+      "id": "launch:viper-strike",
+      "name": "Viper Strike",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Viper_Strike",
+      "tier": 1,
+      "tags": "AoE, Melee, Strike, Trigger, Chaos",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:blade-of-night",
+      "name": "Blade of Night",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Blade_of_Night",
+      "tier": 3,
+      "tags": "AoE, Melee, Strike, Trigger, Duration, Remnant",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:concussive-trap",
+      "name": "Concussive Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Concussive_Trap",
+      "tier": 3,
+      "tags": "AoE, Trap, Trigger, Duration, Payoff, Hazard, Wind",
+      "weapon": "Trap",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "dex": 86,
+          "int": 86
+        }
+      }
+    },
+    {
+      "id": "launch:pestilent-volley",
+      "name": "Pestilent Volley",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Pestilent_Volley",
+      "tier": 3,
+      "tags": "AoE, Projectile, Chaos, Duration, Payoff",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:fire-trap",
+      "name": "Fire Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Fire_Trap",
+      "tier": 5,
+      "tags": "AoE, Trap, Trigger, Fire, Detonator, Hazard",
+      "weapon": "Trap",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:shadow-assault",
+      "name": "Shadow Assault",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Shadow_Assault",
+      "tier": 5,
+      "tags": "AoE, Melee, Strike",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:whispers-of-the-damned",
+      "name": "Whispers of the Damned",
+      "type": "Warcry",
+      "source": "https://poe2db.tw/Whispers_of_the_Damned",
+      "tier": 5,
+      "tags": "AoE, Chaos, Duration, Spread",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:shadow-extraction",
+      "name": "Shadow Extraction",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Shadow_Extraction",
+      "tier": 7,
+      "tags": "AoE, Melee, Strike",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:whirling-blades",
+      "name": "Whirling Blades",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Whirling_Blades",
+      "tier": 7,
+      "tags": "Projectile, Physical",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:poison-trap",
+      "name": "Poison Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Poison_Trap",
+      "tier": 7,
+      "tags": "AoE, Trap, Trigger, Fire, Chaos, Detonator, Hazard",
+      "weapon": "Trap",
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:electrocution-trap",
+      "name": "Electrocution Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Electrocution_Trap",
+      "tier": 9,
+      "tags": "AoE, Trap, Trigger, Lightning, Hazard",
+      "weapon": "Trap",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:detonate",
+      "name": "Detonate",
+      "type": "Detonator",
+      "source": "https://poe2db.tw/Detonate",
+      "tier": 9,
+      "weapon": "Trap",
+      "requirements": {
+        "9": {
+          "level": 31,
+          "dex": 32,
+          "int": 32
+        }
+      }
+    },
+    {
+      "id": "launch:duplicity",
+      "name": "Duplicity",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Duplicity",
+      "tier": 9,
+      "tags": "AoE, Trigger, Duration, Channelling, Remnant",
+      "weapon": "Dagger & Parrying Shield, Dual Daggers",
+      "requirements": {
+        "9": {
+          "level": 31,
+          "dex": 32,
+          "int": 32
+        }
+      }
+    },
+    {
+      "id": "launch:null-trap",
+      "name": "Null Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Null_Trap",
+      "tier": 11,
+      "tags": "AoE, Trap, Trigger, Chaos, Duration, Hazard",
+      "weapon": "Trap",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "dex": 86,
+          "int": 86
+        }
+      }
+    },
+    {
+      "id": "launch:contingency-plan",
+      "name": "Contingency Plan",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Contingency_Plan",
+      "tier": 11,
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:blade-vortex",
+      "name": "Blade Vortex",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Blade_Vortex",
+      "tier": 11,
+      "tags": "AoE, Sustained, Physical, Duration, Channelling",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:cluster-trap",
+      "name": "Cluster Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Cluster_Trap",
+      "tier": 13,
+      "tags": "AoE, Trap, Projectile, Trigger, Physical, Hazard",
+      "weapon": "Trap",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:eclipse",
+      "name": "Eclipse",
+      "type": "Spell",
+      "source": "https://poe2db.tw/Eclipse",
+      "tier": 13,
+      "tags": "Buff, Conditional",
+      "weapon": "Any Martial Weapon, Unarmed",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:scrap-collector",
+      "name": "Scrap Collector",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Scrap_Collector",
+      "tier": 4,
+      "tags": "Persistent, Remnant",
+      "persistent": true,
+      "requirements": {
+        "12": {
+          "level": 46,
+          "dex": 46,
+          "int": 46
+        }
+      }
+    },
+    {
+      "id": "launch:grim-bargain",
+      "name": "Grim Bargain",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Grim_Bargain",
+      "tier": 8,
+      "tags": "Persistent",
+      "persistent": true,
+      "requirements": {
+        "8": {
+          "level": 26,
+          "dex": 28,
+          "int": 28
+        }
+      }
+    },
+    {
+      "id": "launch:cloak-of-darkness",
+      "name": "Cloak of Darkness",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Cloak_of_Darkness",
+      "tier": 14,
+      "tags": "Persistent",
+      "persistent": true,
+      "requirements": {
+        "14": {
+          "level": 58,
+          "dex": 57,
+          "int": 57
+        }
+      }
+    },
+    {
+      "id": "launch:shrapnel-trap",
+      "name": "Shrapnel Trap",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Shrapnel_Trap",
+      "tags": "AoE, Trap, Trigger, Hazard",
+      "weapon": "Trap"
+    },
+    {
+      "id": "launch:conceal",
+      "name": "Conceal",
+      "type": "Support",
+      "source": "https://poe2db.tw/Conceal",
+      "requirements": {
+        "1": {
+          "dex": 5
+        }
+      }
+    },
+    {
+      "id": "launch:volatile-shades",
+      "name": "Volatile Shades",
+      "type": "Support",
+      "source": "https://poe2db.tw/Volatile_Shades",
+      "requirements": {
+        "1": {
+          "int": 5
+        }
+      }
+    },
+    {
+      "id": "launch:scapegoat",
+      "name": "Scapegoat",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Scapegoat",
+      "tags": "Persistent, Trigger, Duration",
+      "persistent": true,
+      "requirements": {
+        "18": {
+          "level": 78
+        }
+      }
+    },
+    {
+      "id": "launch:dart-traps",
+      "name": "Dart Traps",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Dart_Traps",
+      "tags": "Trigger, Projectile, Hazard",
+      "requirements": {
+        "18": {
+          "level": 78
+        }
+      }
+    },
+    {
+      "id": "launch:nightmare",
+      "name": "Nightmare",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Nightmare",
+      "tags": "AoE, Melee, Strike, Duration, Conditional",
+      "weapon": "Dagger",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      },
+      "note": "poe2db Shadow skill table still marks Nightmare as in development, but a gem page with stats is published."
+    },
+    {
+      "id": "launch:bloodied-blade",
+      "name": "Bloodied Blade",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Bloodied_Blade",
+      "tier": 1,
+      "tags": "AoE, Melee, Strike, Physical, Channelling",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "str": 86,
+          "dex": 86
+        }
+      }
+    },
+    {
+      "id": "launch:sand-scour",
+      "name": "Sand Scour",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Sand_Scour",
+      "tier": 1,
+      "tags": "AoE, Melee, Strike, Sustained, Channelling",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "str": 86,
+          "dex": 86
+        }
+      }
+    },
+    {
+      "id": "launch:engage",
+      "name": "Engage",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Engage",
+      "tier": 1,
+      "tags": "AoE, Melee, Strike",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:charged-slash",
+      "name": "Charged Slash",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Charged_Slash",
+      "tier": 1,
+      "tags": "AoE, Melee, Strike, Projectile, Lightning",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:earthrend",
+      "name": "Earthrend",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Earthrend",
+      "tier": 3,
+      "tags": "AoE, Melee, Trigger, Sustained, Duration",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:haemorrhage",
+      "name": "Haemorrhage",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Haemorrhage",
+      "tier": 3,
+      "tags": "AoE, Melee, Strike, Physical, Payoff",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "str": 86,
+          "dex": 86
+        }
+      }
+    },
+    {
+      "id": "launch:intimidate",
+      "name": "Intimidate",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Intimidate",
+      "tier": 3,
+      "tags": "Warcry, AoE, Melee, Trigger, Nova",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:blade-plunge",
+      "name": "Blade Plunge",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Blade_Plunge",
+      "tier": 5,
+      "tags": "AoE, Melee, Trigger, Sustained, Physical, Duration, Channelling",
+      "weapon": "Single Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:rending-dash",
+      "name": "Rending Dash",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Rending_Dash",
+      "tier": 5,
+      "tags": "AoE, Melee, Physical, Travel, Payoff",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:perforate",
+      "name": "Perforate",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Perforate",
+      "tier": 5,
+      "tags": "AoE, Melee, Strike, Sustained, Physical",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "str": 86,
+          "dex": 86
+        }
+      }
+    },
+    {
+      "id": "launch:cyclone",
+      "name": "Cyclone",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Cyclone",
+      "tier": 7,
+      "tags": "AoE, Melee, Strike, Sustained, Channelling, Wind",
+      "weapon": "Dual Swords, Two Hand Sword",
+      "requirements": {
+        "20": {
+          "level": 90,
+          "str": 86,
+          "dex": 86
+        }
+      }
+    },
+    {
+      "id": "launch:echoing-strikes",
+      "name": "Echoing Strikes",
+      "type": "Spell",
+      "source": "https://poe2db.tw/Echoing_Strikes",
+      "tier": 9,
+      "tags": "Buff, Duration",
+      "weapon": "One Hand Sword, Two Hand Sword"
+    },
+    {
+      "id": "launch:blade-conduit",
+      "name": "Blade Conduit",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Blade_Conduit",
+      "tier": 9,
+      "tags": "AoE, Lightning, Duration, Nova",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:blood-rage",
+      "name": "Blood Rage",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Blood_Rage",
+      "tier": 9,
+      "tags": "Conditional",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:worldcutter",
+      "name": "Worldcutter",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Worldcutter",
+      "tier": 11,
+      "tags": "AoE, Melee, Strike, Duration, Channelling, Staged",
+      "weapon": "Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "str": 51,
+          "dex": 51
+        }
+      }
+    },
+    {
+      "id": "launch:rain-of-steel",
+      "name": "Rain of Steel",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Rain_of_Steel",
+      "tier": 13,
+      "tags": "AoE, Melee, Projectile, Trigger, Sustained, Duration, Conditional",
+      "weapon": "One Hand Sword, Two Hand Sword",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:arcane-parry",
+      "name": "Arcane Parry",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Arcane_Parry",
+      "requirements": {
+        "13": {
+          "level": 52,
+          "dex": 51,
+          "int": 51
+        }
+      }
+    },
+    {
+      "id": "launch:summon-squire",
+      "name": "Summon Squire",
+      "type": "Minion",
+      "source": "https://poe2db.tw/Summon_Squire",
+      "tags": "Companion, Persistent, Meta",
+      "persistent": true,
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:honourbound-blade",
+      "name": "Honourbound Blade",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Honourbound_Blade",
+      "tags": "AoE, Melee, Trigger",
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:maraketh-standard",
+      "name": "Maraketh Standard",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Maraketh_Standard",
+      "tags": "Buff, Persistent, AoE, Trigger, Duration",
+      "persistent": true,
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:karui-standard",
+      "name": "Karui Standard",
+      "type": "Attack",
+      "source": "https://poe2db.tw/Karui_Standard",
+      "tags": "Buff, Persistent, AoE, Melee, Slam, Trigger, Duration",
+      "persistent": true,
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:vaal-standard",
+      "name": "Vaal Standard",
+      "type": "Spell",
+      "source": "https://poe2db.tw/Vaal_Standard",
+      "tags": "Buff, Persistent, AoE, Trigger, Physical, Duration",
+      "persistent": true,
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    },
+    {
+      "id": "launch:ezomyte-standard",
+      "name": "Ezomyte Standard",
+      "type": "Buff",
+      "source": "https://poe2db.tw/Ezomyte_Standard",
+      "tags": "Persistent, AoE, Aura, Meta",
+      "persistent": true,
+      "requirements": {
+        "13": {
+          "level": 52
+        }
+      }
+    }
+  ],
+  "alreadyInCatalog": [
+    {
+      "en": "Plague Bearer",
+      "pt": "Plague Bearer",
+      "ptVerified": false
+    },
+    {
+      "en": "Trail of Caltrops",
+      "pt": "Trail of Caltrops",
+      "ptVerified": false
+    },
+    {
+      "en": "Herald of Plague",
+      "pt": "Herald of Plague",
+      "ptVerified": false
+    },
+    {
+      "en": "Overwhelming Presence",
+      "pt": "Overwhelming Presence",
+      "ptVerified": false
+    },
+    {
+      "en": "Combat Frenzy",
+      "pt": "Combat Frenzy",
+      "ptVerified": false
+    },
+    {
+      "en": "Berserk",
+      "pt": "Berserk",
+      "ptVerified": false
+    }
+  ],
+  "todo": [
+    "Infiltrator is a Shadow ascendancy in the GGG 11 Nov 2026 press release and on poe2db, not a base class. No separate ascendancy list exists for it.",
+    "Master of Arms is the name in the GGG press release, which also said it arrives later. poe2db Version_1.0.0 lists The Master at Arms, and the Duelist page titles it The Master-at-Arms. The picker uses Master of Arms and still recognizes the other two spellings.",
+    "Passive tree start positions for Shadow and Duelist are not in the published skill-tree export. The tree view keeps showing allocated nodes and does not invent a start.",
+    "Class portraits use the published poe2db base illustrations (DuelistBaseIllustration, ShadowBaseIllustration). The Common IconStrDexFour and IconDexIntFour files are still the unknown-character silhouette. Knight, Master of Arms, Assassin, and Infiltrator have no KnightAscendancy/MasterOfArmsAscendancy/AssassinAscendancy/InfiltratorAscendancy files, so those portraits fall back to the class illustration.",
+    "Portuguese gem names are not published. Suggestion lists repeat the English name.",
+    "Seething Metal is named as a Duelist spirit skill, but https://poe2db.tw/Seething_Metal is 404.",
+    "Liberator's Chariot is named on the Knight section of the Duelist page, but https://poe2db.tw/Liberator%27s_Chariot is 404.",
+    "Version_1.0.0 names Eviscerate, Gladiator's Prowess, Shock and Awe, Skewer, Jagged Edge, Viper's Bite, and Weaver's Trap, but those poe2db gem pages are 404.",
+    "Sandblast and Cobra Lash are named in Version_1.0.0, but the poe2db pages are not skill-gem item boxes.",
+    "Slicing Winds has a gem page, and the Duelist page marks it Removed, so it is not offered as a new gem.",
+    "Infernal Step has a gem page and Version_1.0.0 ties it to Oro's Sacrifice, not to the Duelist or Shadow skill tables.",
+    "Nightmare is included from its gem page. The Shadow skill table still marks it in development.",
+    "Expert Planning, Stolen Sight, and Perfect Crime were shown as Infiltrator ascendancy passives, not as gem pages.",
+    "Version_1.0.0 lists many other new supports (including Resilient Shades and Multitrap) that have no gem page and are not on the Shadow or Duelist support lists. Only Conceal and Volatile Shades are added."
+  ]
+}

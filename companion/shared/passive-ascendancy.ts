@@ -3,6 +3,16 @@ type AscendancyNode = { id: string; x: number; y: number; ascendancyId?: string 
 type AscendancyClass = { ascendancies?: AscendancyInfo[] };
 const key = (input?: string | null) => input?.trim().toLowerCase();
 
+/** Index of a class start in a published tree export, or -1 when that class has no start yet. */
+export function findTreeClassStartIndex(
+  classes: Array<{ name?: string }> | undefined,
+  className: string | null | undefined
+): number {
+  const wanted = key(className);
+  if (!wanted || !classes?.length) return -1;
+  return classes.findIndex((entry) => key(entry.name) === wanted);
+}
+
 export function centerBuildAscendancy<T extends AscendancyNode>(
   nodes: T[], classes: AscendancyClass[], allocated: Set<string>, specId?: string, buildName?: string | null
 ): { nodes: T[]; selected?: AscendancyInfo; branch: T[] } {
