@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { ImportedDotBuild, PobPassiveSpec } from "../shared/dotbuild";
 import { TuffSearchField, TuffSelect } from "./FormControls";
 import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
-import { centerBuildAscendancy } from "../shared/passive-ascendancy";
+import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
+import { findPoe2Class } from "../shared/poe2-classes";
 import { buildPassiveRoutes, type PassiveRouteLink } from "../shared/passive-route";
 import { StatusPill } from "./StatusPill";
 import { TuffInset } from "./Surface";
@@ -219,7 +220,9 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
         tiles: isBranch ? [] : [...tiles.values()].map(tile => ({ ...tile, normal: new Path2D(tile.normal.join(" ")), active: new Path2D(tile.active.join(" ")) })) };
     });
     const visible = points.filter(n => allocated.has(n.id));
-    const startClassIndex = data.classes?.findIndex(cls => Boolean(className) && cls.name?.toLowerCase() === className?.toLowerCase()) ?? -1;
+    const resolvedClass = findPoe2Class(className);
+    const startClassIndex = findTreeClassStartIndex(data.classes, resolvedClass?.id ?? className);
+    const missingClassStart = Boolean(resolvedClass && (data.classes?.length ?? 0) > 0 && startClassIndex < 0);
     const starters = points.filter(n => n.isAscendancyStart ||
       (startClassIndex >= 0 && n.classStartIndex?.includes(startClassIndex)));
     const starterIds = new Set(starters.map(n => n.id));
@@ -243,7 +246,7 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
     if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
     if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
     return {
-      layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds
+      layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, missingClassStart, missingClassName: resolvedClass?.nameEn
     };
   }, [data, allocationKey, spec.ascendancyId, ascendancy, className]);
 
@@ -347,6 +350,11 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
   }
 
   return <>
+    {geometry.missingClassStart && (
+      <p className="muted" role="status">
+        A árvore publicada ainda não inclui o ponto de partida de {geometry.missingClassName}. As passivas alocadas continuam no mapa.
+      </p>
+    )}
     <div className="build-tree-search">
       <TuffSearchField aria-label="Buscar passivas" placeholder="Buscar passivas por nome ou efeito"
         value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery("")} />

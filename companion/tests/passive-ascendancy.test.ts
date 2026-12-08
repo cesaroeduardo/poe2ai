@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { centerBuildAscendancy } from "../shared/passive-ascendancy";
+import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
 
 describe("ascendancy placement", () => {
   const nodes = [{ id: "base", x: 2000, y: 100 }, { id: "a1", x: 15000, y: 5000, ascendancyId: "Monk2" },
@@ -15,5 +15,15 @@ describe("ascendancy placement", () => {
     expect(centerBuildAscendancy(nodes, classes, new Set(["b"])).selected?.id).toBe("Monk3");
     expect(centerBuildAscendancy(nodes, classes, new Set(), undefined, "Invoker").selected?.id).toBe("Monk2");
     expect(centerBuildAscendancy(nodes, classes, new Set(["b"]), "", "Invoker").branch).toHaveLength(0);
+  });
+
+  it("returns no class start when Shadow or Duelist are absent from the published tree", () => {
+    const tree = [{ name: "Monk" }, { name: "Huntress" }];
+    expect(findTreeClassStartIndex(tree, "Shadow")).toBe(-1);
+    expect(findTreeClassStartIndex(tree, "Duelist")).toBe(-1);
+    expect(findTreeClassStartIndex(tree, "Infiltrator")).toBe(-1);
+    expect(findTreeClassStartIndex(tree, "Monk")).toBe(0);
+    expect(findTreeClassStartIndex(undefined, "Shadow")).toBe(-1);
+    expect(findTreeClassStartIndex([], "Duelist")).toBe(-1);
   });
 });

@@ -4,6 +4,7 @@ import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
 import { EmptyState } from "./EmptyState";
 import { TuffTextField } from "./FormControls";
 import skillsSeed from "../vendor/guia/skills-seed.json";
+import { launchSkillEntries } from "../shared/poe2-launch-gems";
 import { findPoe2Class, POE2_CLASSES } from "../shared/poe2-classes";
 import { type CompanionSlot, type CompanionSnapshot } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
@@ -24,7 +25,12 @@ import { playUiSound, setSoundsEnabled } from "./ui-sounds";
 import "./auth-screen.css";
 
 type SkillEntry = { en: string; pt: string };
-const ALL_SKILLS = (skillsSeed as { skills: SkillEntry[] }).skills ?? [];
+const seededSkills = (skillsSeed as { skills: SkillEntry[] }).skills ?? [];
+const seededNames = new Set(seededSkills.map((skill) => skill.en.toLowerCase()));
+const ALL_SKILLS = [
+  ...seededSkills,
+  ...launchSkillEntries().filter((skill) => !seededNames.has(skill.en.toLowerCase()))
+];
 
 function formatTime(iso: string | null) {
   if (!iso) return "—";

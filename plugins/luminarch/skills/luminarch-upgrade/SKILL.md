@@ -21,6 +21,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 If GGG is not connected, first check `list_companion_characters` and `get_companion_gear` to see if the player already saved a manual character or synced gear from Luminarch Companion. If none exist, do not invent gear — ask for class, ascendancy, level, main skill, weapon, defenses, resistances, current content, and budget, then call `prepare_upgrade_path` with `manualContext` and no `characterId`.
 
+Shadow and Duelist are base classes. Shadow ascendancies are Assassin and Infiltrator. Duelist ascendancies are Knight and Master of Arms. Infiltrator is not a base class. Do not invent a passive-tree start for Shadow or Duelist, and do not invent gem stats that are not in the tool response.
+
 ## Campaign companion and pasted items
 
 - When the user asks about campaign quests, what to do next, or permanent bonuses, call `get_companion_context`. If `area` is `null` or `stale` is `true`, ask which area they are in and call `get_catalog_area`.

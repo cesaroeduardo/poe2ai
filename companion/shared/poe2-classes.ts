@@ -8,6 +8,8 @@ export type Poe2ClassInfo = {
   accent: string;
   portraitUrl: string;
   ascendancies: string[];
+  /** Alternate published spellings that should resolve to this class, but are not shown in pickers. */
+  ascendancyAliases?: string[];
   ascendancyPortraits: Record<string, string>;
 };
 
@@ -130,7 +132,11 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     attr: "Str/Dex",
     accent: "#f87171",
     portraitUrl: `${CDN}/IconStrDexFour.webp`,
-    ascendancies: ["Knight", "Master-at-Arms"],
+    ascendancies: ["Knight", "Master of Arms"],
+    // TODO(art): no Knight or Master of Arms portraits are published. GGG's 11 Nov 2026
+    // press release names the second ascendancy Master of Arms and said it arrives later;
+    // poe2db also spells it Master-at-Arms and Master at Arms.
+    ascendancyAliases: ["Master-at-Arms", "Master at Arms"],
     ascendancyPortraits: {}
   },
   {
@@ -141,6 +147,8 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     accent: "#818cf8",
     portraitUrl: `${CDN}/IconDexIntFour.webp`,
     ascendancies: ["Assassin", "Infiltrator"],
+    // TODO(art): no Assassin or Infiltrator portraits are published. Infiltrator is an
+    // ascendancy of Shadow, not a base class.
     ascendancyPortraits: {}
   }
 ];
@@ -154,7 +162,8 @@ export function findPoe2Class(name: string | null | undefined): Poe2ClassInfo | 
         c.id.toLowerCase() === q ||
         c.nameEn.toLowerCase() === q ||
         c.namePt.toLowerCase() === q ||
-        c.ascendancies.some((a) => a.toLowerCase() === q)
+        c.ascendancies.some((a) => a.toLowerCase() === q) ||
+        (c.ascendancyAliases ?? []).some((a) => a.toLowerCase() === q)
     ) ?? null
   );
 }

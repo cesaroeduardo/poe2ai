@@ -5,6 +5,8 @@ import { Plus, Shield, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
+import { findPoe2Class, POE2_CLASSES } from "@/lib/poe2-classes";
+import { launchSkillEntries } from "@/lib/poe2-launch-gems";
 import { Inset, Panel, Shell, ShellHeader } from "@/components/ui/surface";
 import {
   BannerStack,
@@ -43,6 +45,8 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
   const [rawText, setRawText] = useState("");
   const [banners, setBanners] = useState<StackBanner[]>([]);
   const [saving, setSaving] = useState(false);
+  const classInfo = findPoe2Class(charClass);
+  const skillOptions = launchSkillEntries();
 
   const pushBanner = useCallback((text: string, type: StackBanner["type"]) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -182,16 +186,35 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
                 onChange={(e) => setName(e.target.value)}
                 required
               />
-              <Input
-                placeholder={dictionary.dashboard.manualCharClass}
+              <Select
+                aria-label={dictionary.dashboard.manualCharClass}
                 value={charClass}
-                onChange={(e) => setCharClass(e.target.value)}
-              />
-              <Input
-                placeholder={dictionary.dashboard.manualCharAscendancy}
+                onChange={(e) => {
+                  setCharClass(e.target.value);
+                  setAscendancy("");
+                }}
+              >
+                <option value="">{dictionary.dashboard.manualCharClass}</option>
+                {POE2_CLASSES.map((cls) => (
+                  <option key={cls.id} value={cls.id}>
+                    {cls.nameEn}
+                    {cls.namePt !== cls.nameEn ? ` (${cls.namePt})` : ""}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                aria-label={dictionary.dashboard.manualCharAscendancy}
                 value={ascendancy}
+                disabled={!classInfo}
                 onChange={(e) => setAscendancy(e.target.value)}
-              />
+              >
+                <option value="">{dictionary.dashboard.manualCharAscendancy}</option>
+                {classInfo?.ascendancies.map((asc) => (
+                  <option key={asc} value={asc}>
+                    {asc}
+                  </option>
+                ))}
+              </Select>
               <Input
                 type="number"
                 min={1}
@@ -200,11 +223,19 @@ export function ManualCharacterPanel({ dictionary }: { dictionary: Dictionary })
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
               />
-              <Input
-                placeholder={dictionary.dashboard.manualCharSkill}
-                value={mainSkill}
-                onChange={(e) => setMainSkill(e.target.value)}
-              />
+              <div>
+                <Input
+                  placeholder={dictionary.dashboard.manualCharSkill}
+                  value={mainSkill}
+                  list="luminarch-skill-suggestions"
+                  onChange={(e) => setMainSkill(e.target.value)}
+                />
+                <datalist id="luminarch-skill-suggestions">
+                  {skillOptions.map((skill) => (
+                    <option key={skill.en} value={skill.en} />
+                  ))}
+                </datalist>
+              </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <Input
                   placeholder={dictionary.dashboard.manualCharLeague}
