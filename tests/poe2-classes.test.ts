@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { findPoe2Class, POE2_CLASSES } from "@/lib/poe2-classes";
+import { findPoe2Class, getPoe2PortraitUrl, POE2_CLASSES } from "@/lib/poe2-classes";
 import { launchSkillEntries, POE2_LAUNCH_GEMS } from "@/lib/poe2-launch-gems";
 
 describe("PoE2 classes", () => {
@@ -16,6 +16,12 @@ describe("PoE2 classes", () => {
     expect(findPoe2Class("Master of Arms")?.id).toBe("Duelist");
     expect(findPoe2Class("Master-at-Arms")?.id).toBe("Duelist");
     expect(findPoe2Class("Master at Arms")?.id).toBe("Duelist");
+    expect(findPoe2Class("Duelist")?.portraitUrl).toContain("DuelistBaseIllustration.webp");
+    expect(findPoe2Class("Shadow")?.portraitUrl).toContain("ShadowBaseIllustration.webp");
+    expect(getPoe2PortraitUrl("Duelist", "Knight")).toContain("DuelistBaseIllustration.webp");
+    expect(getPoe2PortraitUrl("Shadow", "Assassin")).toContain("ShadowBaseIllustration.webp");
+    expect(getPoe2PortraitUrl("Shadow", "Infiltrator")).toContain("ShadowBaseIllustration.webp");
+    expect(getPoe2PortraitUrl("Duelist", "Master of Arms")).toContain("DuelistBaseIllustration.webp");
   });
 });
 

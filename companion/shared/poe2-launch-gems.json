@@ -827,7 +827,7 @@
     "Infiltrator is a Shadow ascendancy in the GGG 11 Nov 2026 press release and on poe2db, not a base class. No separate ascendancy list exists for it.",
     "Master of Arms is the name in the GGG press release, which also said it arrives later. poe2db Version_1.0.0 lists The Master at Arms, and the Duelist page titles it The Master-at-Arms. The picker uses Master of Arms and still recognizes the other two spellings.",
     "Passive tree start positions for Shadow and Duelist are not in the published skill-tree export. The tree view keeps showing allocated nodes and does not invent a start.",
-    "Ascendancy portrait art for Knight, Master of Arms, Assassin, and Infiltrator is not on the poe2db CDN. Class icons fall back to the existing attribute art, then to initials.",
+    "Class portraits use the published poe2db base illustrations (DuelistBaseIllustration, ShadowBaseIllustration). The Common IconStrDexFour and IconDexIntFour files are still the unknown-character silhouette. Knight, Master of Arms, Assassin, and Infiltrator have no KnightAscendancy/MasterOfArmsAscendancy/AssassinAscendancy/InfiltratorAscendancy files, so those portraits fall back to the class illustration.",
     "Portuguese gem names are not published. Suggestion lists repeat the English name.",
     "Seething Metal is named as a Duelist spirit skill, but https://poe2db.tw/Seething_Metal is 404.",
     "Liberator's Chariot is named on the Knight section of the Duelist page, but https://poe2db.tw/Liberator%27s_Chariot is 404.",

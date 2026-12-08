@@ -1,4 +1,5 @@
 const CDN = "https://cdn.poe2db.tw/image/Art/2DArt/UIImages/Common";
+const CLASS_ART = "https://cdn.poe2db.tw/image/Art/2DArt/BaseClassIllustrations";
 
 export type Poe2ClassInfo = {
   id: string;
@@ -131,11 +132,12 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     namePt: "Duelista",
     attr: "Str/Dex",
     accent: "#f87171",
-    portraitUrl: `${CDN}/IconStrDexFour.webp`,
+    portraitUrl: `${CLASS_ART}/DuelistBaseIllustration.webp`,
     ascendancies: ["Knight", "Master of Arms"],
-    // TODO(art): no Knight or Master of Arms portraits are published. GGG's 11 Nov 2026
-    // press release names the second ascendancy Master of Arms and said it arrives later;
-    // poe2db also spells it Master-at-Arms and Master at Arms.
+    // TODO(art): KnightAscendancy.webp and MasterOfArmsAscendancy.webp are not on the CDN.
+    // IconStrDexFour.webp is still the unknown-character silhouette, so the class uses the
+    // published base illustration. GGG's 11 Nov 2026 press release names the second
+    // ascendancy Master of Arms; poe2db also spells it Master-at-Arms and Master at Arms.
     ascendancyAliases: ["Master-at-Arms", "Master at Arms"],
     ascendancyPortraits: {}
   },
@@ -145,9 +147,10 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     namePt: "Sombra",
     attr: "Dex/Int",
     accent: "#818cf8",
-    portraitUrl: `${CDN}/IconDexIntFour.webp`,
+    portraitUrl: `${CLASS_ART}/ShadowBaseIllustration.webp`,
     ascendancies: ["Assassin", "Infiltrator"],
-    // TODO(art): no Assassin or Infiltrator portraits are published. Infiltrator is an
+    // TODO(art): AssassinAscendancy.webp and InfiltratorAscendancy.webp are not on the CDN.
+    // IconDexIntFour.webp is still the unknown-character silhouette. Infiltrator is an
     // ascendancy of Shadow, not a base class.
     ascendancyPortraits: {}
   }
