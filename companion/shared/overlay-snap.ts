@@ -23,6 +23,18 @@ export function anchoredHudPoint(
   };
 }
 
+/** Keep a window wholly reachable in the chosen monitor's work area. */
+export function clampOverlayPoint(area: Area, size: { width: number; height: number }, point: HudPoint): HudPoint {
+  return {
+    x: area.x + Math.max(0, Math.min(Math.max(0, area.width - size.width), Math.round(point.x - area.x))),
+    y: area.y + Math.max(0, Math.min(Math.max(0, area.height - size.height), Math.round(point.y - area.y)))
+  };
+}
+
+export function containsOverlayPoint(area: Area, point: HudPoint): boolean {
+  return point.x >= area.x && point.x < area.x + area.width && point.y >= area.y && point.y < area.y + area.height;
+}
+
 export function nearestHudTarget(
   point: HudPoint, targets: readonly HudTarget[], maxDistance = Infinity
 ): HudTarget | undefined {

@@ -56,6 +56,9 @@ export const COMPANION_SLOTS = [
 
 export type CompanionSlot = (typeof COMPANION_SLOTS)[number];
 
+export type OverlayPanelKind = "regex" | "item-tip" | "build";
+export type OverlayPanelPositions = Partial<Record<OverlayPanelKind, { x: number; y: number }>>;
+
 export type OverlayHudAnchor =
   | "top-left"
   | "top-center"
@@ -88,6 +91,7 @@ export type CompanionSettings = {
   overlayLocked: boolean;
   overlayHudAnchor: OverlayHudAnchor;
   overlayHudPos: { x: number; y: number } | null;
+  overlayPanelPositions?: OverlayPanelPositions;
 };
 
 export type CompanionCharacter = {

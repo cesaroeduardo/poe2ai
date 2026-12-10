@@ -18,12 +18,16 @@ class MockWindow extends EventEmitter {
   loadURL = vi.fn();
   setAlwaysOnTop = vi.fn();
   setVisibleOnAllWorkspaces = vi.fn();
-  setBounds = vi.fn();
+  bounds: { x: number; y: number; width: number; height: number };
+  setBounds = vi.fn((bounds: MockWindow["bounds"]) => { this.bounds = bounds; });
+  setPosition = vi.fn((x: number, y: number) => { this.bounds = { ...this.bounds, x, y }; });
+  getBounds = () => this.bounds;
   focus = vi.fn();
   isDestroyed = () => this.destroyed;
   isVisible = () => this.visible;
-  constructor(readonly options: unknown) {
+  constructor(readonly options: MockWindow["bounds"]) {
     super();
+    this.bounds = { ...options };
     state.windows.push(this);
   }
   show() { this.visible = true; }
@@ -39,7 +43,9 @@ vi.mock("electron", () => ({
   },
   screen: {
     getCursorScreenPoint: () => ({ x: 100, y: 100 }),
-    getDisplayNearestPoint: () => ({ workArea: { x: -800, y: 100, width: 800, height: 640 } })
+    getDisplayNearestPoint: () => ({ workArea: { x: -800, y: 100, width: 800, height: 640 } }),
+    getDisplayMatching: () => ({ workArea: { x: -800, y: 100, width: 800, height: 640 } }),
+    getAllDisplays: () => [{ workArea: { x: -800, y: 100, width: 800, height: 640 } }]
   }
 }));
 
@@ -80,6 +86,55 @@ describe("build overlay", () => {
     expect(state.keys.has("Alt+B")).toBe(false);
     manager.destroy();
     expect(overlay.destroyed).toBe(true);
+  });
+
+  it("restores separately dragged panel positions after settings changes and clamps to the monitor", () => {
+    let persisted = settings;
+    const onMove = vi.fn(patch => { persisted = { ...persisted, ...patch }; });
+    const manager = new OverlayManager(settings, "preload.js", "index.html", onMove, vi.fn());
+    manager.setAccountLinked(true);
+    manager.toggleBuildOverlay();
+    const build = state.windows[0]!;
+    build.emit("ready-to-show");
+    build.setPosition(-760, 131);
+    build.emit("moved");
+
+    manager.toggleRegexOverlay();
+    const regex = state.windows[1]!;
+    regex.emit("ready-to-show");
+    regex.setPosition(-990, 387);
+    regex.emit("moved");
+    expect(regex.getBounds()).toMatchObject({ x: -800, y: 340 });
+
+    manager.showItemTip(true);
+    const item = state.windows[2]!;
+    item.emit("ready-to-show");
+    item.setPosition(-700, 160);
+    item.emit("moved");
+    expect(persisted.overlayPanelPositions).toEqual({
+      build: { x: -760, y: 131 }, regex: { x: -800, y: 340 }, "item-tip": { x: -700, y: 160 }
+    });
+    manager.applySettings({ ...persisted, overlayOpacity: 0.72 });
+
+    for (const kind of ["build", "regex", "item-tip"] as const) manager.hide(kind);
+    manager.toggleBuildOverlay();
+    manager.toggleRegexOverlay();
+    manager.showItemTip(true);
+    expect(build.getBounds()).toMatchObject({ x: -760, y: 131 });
+    expect(regex.getBounds()).toMatchObject({ x: -800, y: 340 });
+    expect(item.getBounds()).toMatchObject({ x: -700, y: 160 });
+    for (const win of [build, regex, item]) win.emit("moved");
+    expect(onMove).toHaveBeenCalledTimes(3);
+    manager.destroy();
+  });
+
+  it("falls back to a connected monitor when a saved position is unplugged", () => {
+    const manager = new OverlayManager({ ...settings, overlayPanelPositions: { build: { x: 5000, y: 900 } } },
+      "preload.js", "index.html", vi.fn(), vi.fn());
+    manager.setAccountLinked(true);
+    manager.toggleBuildOverlay();
+    expect(state.windows[0]!.getBounds()).toMatchObject({ x: -444, y: 170 });
+    manager.destroy();
   });
 
   it("does not show a pending overlay after a quick second press or when disabled", () => {

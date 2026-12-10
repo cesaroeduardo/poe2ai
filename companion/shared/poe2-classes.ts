@@ -1,5 +1,5 @@
 const CDN = "https://cdn.poe2db.tw/image/Art/2DArt/UIImages/Common";
-const CLASS_ART = "https://cdn.poe2db.tw/image/Art/2DArt/BaseClassIllustrations";
+const CLASS_PORTRAITS = "./class-portraits";
 
 export type Poe2ClassInfo = {
   id: string;
@@ -132,14 +132,13 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     namePt: "Duelista",
     attr: "Str/Dex",
     accent: "#f87171",
-    portraitUrl: `${CLASS_ART}/DuelistBaseIllustration.webp`,
+    portraitUrl: `${CLASS_PORTRAITS}/duelist.jpg`,
     ascendancies: ["Knight", "Master of Arms"],
-    // TODO(art): KnightAscendancy.webp and MasterOfArmsAscendancy.webp are not on the CDN.
-    // IconStrDexFour.webp is still the unknown-character silhouette, so the class uses the
-    // published base illustration. GGG's 11 Nov 2026 press release names the second
-    // ascendancy Master of Arms; poe2db also spells it Master-at-Arms and Master at Arms.
     ascendancyAliases: ["Master-at-Arms", "Master at Arms"],
-    ascendancyPortraits: {}
+    ascendancyPortraits: {
+      Knight: `${CLASS_PORTRAITS}/knight.jpg`,
+      "Master of Arms": `${CLASS_PORTRAITS}/master-at-arms.jpg`
+    }
   },
   {
     id: "Shadow",
@@ -147,12 +146,12 @@ export const POE2_CLASSES: Poe2ClassInfo[] = [
     namePt: "Sombra",
     attr: "Dex/Int",
     accent: "#818cf8",
-    portraitUrl: `${CLASS_ART}/ShadowBaseIllustration.webp`,
+    portraitUrl: `${CLASS_PORTRAITS}/shadow.jpg`,
     ascendancies: ["Assassin", "Infiltrator"],
-    // TODO(art): AssassinAscendancy.webp and InfiltratorAscendancy.webp are not on the CDN.
-    // IconDexIntFour.webp is still the unknown-character silhouette. Infiltrator is an
-    // ascendancy of Shadow, not a base class.
-    ascendancyPortraits: {}
+    ascendancyPortraits: {
+      Assassin: `${CLASS_PORTRAITS}/assassin.jpg`,
+      Infiltrator: `${CLASS_PORTRAITS}/infiltrator.jpg`
+    }
   }
 ];
 
@@ -178,9 +177,8 @@ export function getPoe2PortraitUrl(
   const info = findPoe2Class(ascendancy) ?? findPoe2Class(className);
   if (!info) return null;
   if (ascendancy) {
-    const ascKey = Object.keys(info.ascendancyPortraits).find(
-      (k) => k.toLowerCase() === ascendancy.trim().toLowerCase()
-    );
+    const normalize = (name: string) => name.trim().toLowerCase().replace(/master(?:-| )at(?:-| )arms/g, "master of arms");
+    const ascKey = Object.keys(info.ascendancyPortraits).find((k) => normalize(k) === normalize(ascendancy));
     if (ascKey) return info.ascendancyPortraits[ascKey];
   }
   return info.portraitUrl;

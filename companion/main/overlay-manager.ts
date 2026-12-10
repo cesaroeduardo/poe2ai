@@ -2,10 +2,11 @@ import { BrowserWindow, globalShortcut, screen, type WebContents } from "electro
 import path from "node:path";
 import { getShortcutBindings, type ShortcutBindings, type ShortcutId } from "../shared/shortcuts";
 import { ShortcutRegistry } from "./shortcut-registry";
-import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
-import { anchoredHudPoint, HUD_ANCHORS, nearestHudTarget } from "../shared/overlay-snap";
+import type { CompanionSettings, CompanionSnapshot, OverlayPanelKind } from "../shared/types";
+import { anchoredHudPoint, clampOverlayPoint, containsOverlayPoint, HUD_ANCHORS, nearestHudTarget } from "../shared/overlay-snap";
 
-export type OverlayKind = "hud" | "regex" | "item-tip" | "build";
+export type OverlayKind = "hud" | OverlayPanelKind;
+type Bounds = { x: number; y: number; width: number; height: number };
 
 export class OverlayManager {
   private hudWin: BrowserWindow | null = null;
@@ -17,6 +18,8 @@ export class OverlayManager {
   private itemTipTimer: NodeJS.Timeout | null = null;
   private pointerTimer: NodeJS.Timeout | null = null;
   private hudIgnoring = false;
+  private hudDragUntil = 0;
+  private panelPlacement = new WeakMap<BrowserWindow, Bounds>();
   private hudSuppressMoveEvent = false;
   private itemTipPinned = false;
   private settings: CompanionSettings;
@@ -41,7 +44,7 @@ export class OverlayManager {
     initialSettings: CompanionSettings,
     private preloadPath: string,
     private rendererIndexPath: string,
-    private onHudMoved: (position: Pick<CompanionSettings, "overlayHudPos" | "overlayHudAnchor">) => void,
+    private onPositionChanged: (position: Partial<Pick<CompanionSettings, "overlayHudPos" | "overlayHudAnchor" | "overlayPanelPositions">>) => void,
     private onShortcut: (id: Exclude<ShortcutId, "quickRegex" | "itemComparison" | "buildOverlay">) => void
   ) {
     this.settings = initialSettings;
@@ -98,17 +101,8 @@ export class OverlayManager {
     const saved = this.settings.overlayHudPos;
 
     if (anchor === "custom" && saved) {
-      const displays = screen.getAllDisplays();
-      const insideAny = displays.some((d) => {
-        const b = d.workArea;
-        return (
-          saved.x >= b.x - width + 60 &&
-          saved.x <= b.x + b.width - 60 &&
-          saved.y >= b.y &&
-          saved.y <= b.y + b.height - 30
-        );
-      });
-      if (insideAny) return saved;
+      const display = screen.getAllDisplays().find(({ workArea }) => containsOverlayPoint(workArea, saved));
+      if (display) return clampOverlayPoint(display.workArea, { width, height }, saved);
     }
 
     const isOnConnectedDisplay = saved && screen.getAllDisplays().some(({ workArea }) =>
@@ -176,7 +170,11 @@ export class OverlayManager {
         y: targetPos.y,
         focusable: true
       });
+      win.on("will-move", () => {
+        this.hudDragUntil = process.platform === "win32" ? Infinity : Date.now() + 350;
+      });
       win.on("moved", () => {
+        if (process.platform === "win32") this.hudDragUntil = 0;
         if (this.hudSuppressMoveEvent || win.isDestroyed()) return;
         const bounds = win.getBounds();
         const area = screen.getDisplayMatching(bounds).workArea;
@@ -185,9 +183,9 @@ export class OverlayManager {
           point: anchoredHudPoint(area, bounds, anchor)
         }));
         const target = nearestHudTarget(bounds, targets, 56);
-        const point = target?.point ?? { x: bounds.x, y: bounds.y };
+        const point = target?.point ?? clampOverlayPoint(area, bounds, bounds);
         const position = { overlayHudAnchor: target?.anchor ?? ("custom" as const), overlayHudPos: point };
-        if (target && (point.x !== bounds.x || point.y !== bounds.y)) {
+        if (point.x !== bounds.x || point.y !== bounds.y) {
           this.hudSuppressMoveEvent = true;
           win.setPosition(point.x, point.y);
           setTimeout(() => { this.hudSuppressMoveEvent = false; }, 80);
@@ -195,7 +193,7 @@ export class OverlayManager {
         if (this.settings.overlayHudAnchor !== position.overlayHudAnchor ||
             this.settings.overlayHudPos?.x !== point.x || this.settings.overlayHudPos?.y !== point.y) {
           this.settings = { ...this.settings, ...position };
-          this.onHudMoved(position);
+          this.onPositionChanged(position);
         }
       });
       win.once("ready-to-show", () => {
@@ -251,7 +249,7 @@ export class OverlayManager {
         const inside = pt.x >= b.x && pt.x <= b.x + b.width && pt.y >= b.y && pt.y <= b.y + b.height;
         const dragBarH = Math.round(30 * (this.settings.overlayScale ?? 1));
         const onDragBar = inside && pt.y - b.y <= dragBarH;
-        this.applyHudIgnore(win, !onDragBar);
+        this.applyHudIgnore(win, !onDragBar && Date.now() >= this.hudDragUntil);
       }
       this.pointerTimer = setTimeout(tick, near ? 20 : 120);
     };
@@ -259,10 +257,61 @@ export class OverlayManager {
   }
 
   private stopPointerLoop() {
+    this.hudDragUntil = 0;
     if (this.pointerTimer) {
       clearTimeout(this.pointerTimer);
       this.pointerTimer = null;
     }
+  }
+
+  private getPanelBounds(kind: OverlayPanelKind): Bounds {
+    const cursor = screen.getCursorScreenPoint();
+    const saved = this.settings.overlayPanelPositions?.[kind];
+    const savedDisplay = saved && screen.getAllDisplays().find(({ workArea }) => containsOverlayPoint(workArea, saved));
+    const area = (savedDisplay || screen.getDisplayNearestPoint(cursor)).workArea;
+    const scale = this.settings.overlayScale ?? 1;
+    const sizes = { regex: { width: 460, height: 400 }, "item-tip": { width: 415, height: 470 },
+      build: { width: Math.round(432 * scale), height: Math.round(500 * scale) } };
+    const size = { width: Math.max(1, Math.min(sizes[kind].width, area.width - 24)),
+      height: Math.max(1, Math.min(sizes[kind].height, area.height - 24)) };
+    const point = savedDisplay && saved ? saved : kind === "regex"
+      ? { x: Math.max(area.x + 12, Math.min(area.x + area.width - size.width - 12, cursor.x - size.width / 2)),
+          y: Math.max(area.y + 12, Math.min(area.y + area.height - size.height - 12, cursor.y - 40)) }
+      : { x: kind === "build" ? area.x + Math.max(0, area.width - size.width - 12) : area.x + (area.width - size.width) / 2,
+          y: area.y + Math.floor((area.height - size.height) / 2) };
+    return { ...size, ...clampOverlayPoint(area, size, point) };
+  }
+
+  private bindPanelPlacement(win: BrowserWindow, kind: OverlayPanelKind, initial: Bounds) {
+    this.panelPlacement.set(win, initial);
+    const persist = () => {
+      if (!this.overlaysEnabled || win.isDestroyed() || !win.isVisible()) return;
+      const bounds = win.getBounds();
+      const previous = this.panelPlacement.get(win);
+      if (previous && bounds.x === previous.x && bounds.y === previous.y) return;
+      const point = clampOverlayPoint(screen.getDisplayMatching(bounds).workArea, bounds, bounds);
+      this.panelPlacement.set(win, { ...bounds, ...point });
+      if (point.x !== bounds.x || point.y !== bounds.y) win.setPosition(point.x, point.y);
+      const saved = this.settings.overlayPanelPositions?.[kind];
+      if (saved?.x === point.x && saved.y === point.y) return;
+      const patch = { overlayPanelPositions: { ...this.settings.overlayPanelPositions, [kind]: point } };
+      this.settings = { ...this.settings, ...patch };
+      this.onPositionChanged(patch);
+    };
+    win.on("moved", persist);
+    if (process.platform === "linux") {
+      let timer: NodeJS.Timeout | undefined;
+      win.on("move", () => {
+        clearTimeout(timer);
+        timer = setTimeout(persist, 250);
+      });
+      win.on("closed", () => clearTimeout(timer));
+    }
+  }
+
+  private placePanel(win: BrowserWindow, bounds: Bounds) {
+    this.panelPlacement.set(win, bounds);
+    win.setBounds(bounds);
   }
 
   toggleRegexOverlay() {
@@ -273,27 +322,11 @@ export class OverlayManager {
       return;
     }
 
-    const width = 460;
-    const height = 400;
-    const cursor = screen.getCursorScreenPoint();
-    const display = screen.getDisplayNearestPoint(cursor).workArea;
-    const x = Math.max(
-      display.x + 12,
-      Math.min(display.x + display.width - width - 12, Math.round(cursor.x - width / 2))
-    );
-    const y = Math.max(
-      display.y + 12,
-      Math.min(display.y + display.height - height - 12, Math.round(cursor.y - 40))
-    );
+    const bounds = this.getPanelBounds("regex");
 
     if (!this.regexWin || this.regexWin.isDestroyed()) {
-      const win = this.createTransparentWindow({
-        width,
-        height,
-        x,
-        y,
-        focusable: true
-      });
+      const win = this.createTransparentWindow({ ...bounds, focusable: true });
+      this.bindPanelPlacement(win, "regex", bounds);
       win.on("blur", () => {
         if (!win.isDestroyed()) win.hide();
       });
@@ -306,7 +339,7 @@ export class OverlayManager {
       this.loadOverlayUrl(win, "regex");
       this.regexWin = win;
     } else {
-      this.regexWin.setPosition(x, y);
+      this.placePanel(this.regexWin, bounds);
       this.regexWin.show();
       this.regexWin.focus();
     }
@@ -323,17 +356,12 @@ export class OverlayManager {
       return;
     }
 
-    const cursor = screen.getCursorScreenPoint();
-    const area = screen.getDisplayNearestPoint(cursor).workArea;
-    const scale = this.settings.overlayScale ?? 1;
-    const width = Math.max(1, Math.min(Math.round(432 * scale), area.width - 24));
-    const height = Math.max(1, Math.min(Math.round(500 * scale), area.height - 24));
-    const x = area.x + Math.max(0, area.width - width - 12);
-    const y = area.y + Math.max(0, Math.floor((area.height - height) / 2));
+    const bounds = this.getPanelBounds("build");
     this.buildRequested = true;
 
     if (!this.buildWin || this.buildWin.isDestroyed()) {
-      const win = this.createTransparentWindow({ width, height, x, y, focusable: true });
+      const win = this.createTransparentWindow({ ...bounds, focusable: true });
+      this.bindPanelPlacement(win, "build", bounds);
       this.buildWin = win;
       this.buildReady = false;
       win.on("blur", () => {
@@ -351,7 +379,7 @@ export class OverlayManager {
       });
       this.loadOverlayUrl(win, "build");
     } else {
-      this.buildWin.setBounds({ x, y, width, height });
+      this.placePanel(this.buildWin, bounds);
       this.showRequestedBuild(this.buildWin);
     }
   }
@@ -375,27 +403,11 @@ export class OverlayManager {
   showItemTip(force = false) {
     if (!this.overlaysEnabled || (!force && !this.settings.overlayItemTip)) return;
 
-    const width = 415;
-    const height = 470;
-    const cursor = screen.getCursorScreenPoint();
-    const display = screen.getDisplayNearestPoint(cursor).workArea;
-    const x = Math.max(
-      display.x + 12,
-      Math.round(display.x + (display.width - width) / 2)
-    );
-    const y = Math.max(
-      display.y + 12,
-      Math.round(display.y + (display.height - height) / 2)
-    );
+    const bounds = this.getPanelBounds("item-tip");
 
     if (!this.itemTipWin || this.itemTipWin.isDestroyed()) {
-      const win = this.createTransparentWindow({
-        width,
-        height,
-        x,
-        y,
-        focusable: true
-      });
+      const win = this.createTransparentWindow({ ...bounds, focusable: true });
+      this.bindPanelPlacement(win, "item-tip", bounds);
       win.on("blur", () => {
         if (!win.isDestroyed() && win.isVisible()) {
           win.hide();
@@ -410,7 +422,7 @@ export class OverlayManager {
       this.loadOverlayUrl(win, "item-tip");
       this.itemTipWin = win;
     } else {
-      this.itemTipWin.setPosition(x, y);
+      this.placePanel(this.itemTipWin, bounds);
       this.itemTipWin.show();
       this.itemTipWin.focus();
     }
@@ -433,7 +445,12 @@ export class OverlayManager {
     if (this.itemTipTimer) clearTimeout(this.itemTipTimer);
     this.itemTipTimer = setTimeout(() => {
       if (!this.itemTipPinned) {
-        this.hide("item-tip");
+        const win = this.itemTipWin;
+        if (win && !win.isDestroyed() && win.isVisible() && containsOverlayPoint(win.getBounds(), screen.getCursorScreenPoint())) {
+          this.scheduleItemTipHide();
+        } else {
+          this.hide("item-tip");
+        }
       }
     }, 9_000);
   }

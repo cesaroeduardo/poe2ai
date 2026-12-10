@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { POE2_LAUNCH_GEMS, launchSkillEntries } from "../shared/poe2-launch-gems";
 import { findPoe2Class, getPoe2PortraitUrl, POE2_CLASSES } from "../shared/poe2-classes";
@@ -7,20 +8,21 @@ describe("companion class and gem catalog", () => {
     expect(POE2_CLASSES.some((entry) => entry.id === "Infiltrator")).toBe(false);
     expect(findPoe2Class("Infiltrator")?.ascendancies).toEqual(["Assassin", "Infiltrator"]);
     expect(findPoe2Class("Master-at-Arms")?.ascendancies).toContain("Master of Arms");
-
   });
 
   it.each([
-    ["Duelist", undefined, "Duelist"],
-    ["Duelist", "Knight", "Duelist"],
-    ["Duelist", "Master of Arms", "Duelist"],
-    ["Duelist", "Master at Arms", "Duelist"],
-    [undefined, "Master-at-Arms", "Duelist"],
-    ["Shadow", undefined, "Shadow"],
-    ["Shadow", "Assassin", "Shadow"],
-    ["Shadow", "Infiltrator", "Shadow"]
-  ])("uses the published class portrait fallback for %s / %s", (className, ascendancy, name) => {
-    expect(getPoe2PortraitUrl(className, ascendancy)).toBe(`https://cdn.poe2db.tw/image/Art/2DArt/BaseClassIllustrations/${name}BaseIllustration.webp`);
+    ["Duelist", undefined, "duelist"],
+    ["Duelist", "Knight", "knight"],
+    ["Duelist", "Master of Arms", "master-at-arms"],
+    ["Duelist", "Master at Arms", "master-at-arms"],
+    [undefined, "Master-at-Arms", "master-at-arms"],
+    ["Shadow", undefined, "shadow"],
+    ["Shadow", "Assassin", "assassin"],
+    ["Shadow", "Infiltrator", "infiltrator"]
+  ])("uses the matching avatar for %s / %s", (className, ascendancy, name) => {
+    expect(getPoe2PortraitUrl(className, ascendancy)).toBe(`./class-portraits/${name}.jpg`);
+    const image = readFileSync(new URL(`../public/class-portraits/${name}.jpg`, import.meta.url));
+    expect(Array.from(image.subarray(0, 3))).toEqual([0xff, 0xd8, 0xff]);
   });
 
   it("preserves verified new skills and distinguishes granted skills from gems", () => {

@@ -1875,6 +1875,30 @@ body.is-overlay {
   overflow: hidden !important;
 }
 
+/* Native Electron drag regions swallow pointer events; leave interactive controls live. */
+html.is-overlay :is(.quick-regex, .build-hud) .tuff-header,
+html.is-overlay .ov-tip .ov-popup-head {
+  -webkit-app-region: drag;
+  cursor: grab;
+  user-select: none;
+}
+
+html.is-overlay :is(.quick-regex .tuff-header, .build-hud .tuff-header, .ov-tip .ov-popup-head)::before {
+  content: "";
+  flex: 0 0 8px;
+  height: 12px;
+  margin-inline-end: -4px;
+  opacity: .55;
+  background: radial-gradient(circle, currentColor 0.75px, transparent 1px) 0 0 / 4px 4px;
+}
+html.is-overlay .ov-tip .ov-popup-title { margin-inline-end: auto; }
+
+html.is-overlay :is(.quick-regex .tuff-header, .build-hud .tuff-header, .ov-tip .ov-popup-head)
+  :is(button, input, select, a, [role="button"]) {
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+}
+
 .ov-hud {
   display: flex;
   align-items: center;
