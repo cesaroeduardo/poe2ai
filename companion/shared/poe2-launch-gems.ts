@@ -12,6 +12,11 @@ export type LaunchGem = {
   persistent?: boolean;
   requirements?: Record<string, LaunchGemRequirements>;
   note?: string;
+  className?: "Duelist" | "Shadow";
+  ascendancy?: "Knight" | "Infiltrator";
+  grant?: "ascendancy" | "weapon";
+  iconUrl?: string;
+  previewOnly?: boolean;
   source: string;
 };
 
@@ -22,7 +27,7 @@ type LaunchFile = {
 
 const data = launchGems as LaunchFile;
 
-/** Skill and support gems published for Shadow and Duelist. Portuguese names are not published yet. */
+/** Verified preview data for the 1.0 Shadow and Duelist family, not a complete export. */
 export const POE2_LAUNCH_GEMS: LaunchGem[] = data.gems;
 
 export function launchSkillEntries(): { en: string; pt: string }[] {

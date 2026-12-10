@@ -1,3 +1,4 @@
+import { RefreshActionButton } from "./RefreshActionButton";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { SurfaceNotice } from "./SurfaceNotice";
 import { EmptyState } from "./EmptyState";
@@ -842,14 +843,15 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                         · Catálogo <span className="mono">{syncStatus.catalogVersion ?? "local"}</span>
                       </div>
                     </div>
-                    <button
+                    <RefreshActionButton
                       type="button"
-                      className="btn"
+                      className="btn build-btn-icon"
+                      aria-busy={syncStatus.syncing}
                       disabled={syncStatus.syncing || !linkStatus.linked}
                       onClick={() => void window.luminarch.syncNow()}
                     >
                       {syncStatus.syncing ? "Sincronizando..." : "Sincronizar agora"}
-                    </button>
+                    </RefreshActionButton>
                   </div>
                   {syncStatus.lastError && (
                     <SurfaceNotice tone="error" className="surface-notice-spaced">

@@ -17,7 +17,13 @@ import companionPackage from "../package.json";
 import areasSeed from "../vendor/guia/areas-seed.json";
 import { getShortcutBindings, validateShortcutBindings } from "../shared/shortcuts";
 import { parseCompanionItem } from "../shared/item-adapter";
-import { parseDotBuildText } from "../shared/dotbuild";
+import {
+  deriveBuildSkillsSummary,
+  exportBuildToJson,
+  exportBuildToPobXml,
+  parseDotBuildText
+} from "../shared/dotbuild";
+import { encodePob2ShareCode } from "./pob2-exporter";
 import { checkWaystoneText, type WaystoneCheckResult } from "../shared/poe2-tools";
 import type {
   CompanionAuthInput,
@@ -26,7 +32,9 @@ import type {
   CompanionSettings,
   CompanionSlot,
   CompanionSnapshot,
-  CreateOrUpdateCharacterInput
+  CreateOrUpdateCharacterInput,
+  ImportedDotBuild,
+  PriceCheckRequest
 } from "../shared/types";
 import { PassiveClipboardWatcher } from "./clipboard-watcher";
 import { CompanionDatabase, type CachedArea } from "./db";
@@ -557,6 +565,16 @@ function registerIpc() {
     return { ok: true };
   });
 
+  ipcMain.handle("companion:delete-character", (_event, characterId: unknown) => {
+    if (typeof characterId !== "string" || !db.deleteCharacter(characterId)) {
+      return { ok: false, error: "Personagem não encontrado." };
+    }
+    logWatcher.setCharacter(db.getActiveCharacter()?.name ?? "");
+    syncEngine.scheduleAfterEvent();
+    broadcastSnapshot();
+    return { ok: true };
+  });
+
   ipcMain.handle("companion:select-character", (_event, characterId: string) => {
     const char = db.setActiveCharacter(characterId);
     if (char) {
@@ -647,8 +665,25 @@ function registerIpc() {
     overlayManager?.toggleRegexOverlay();
   });
 
+  ipcMain.handle("companion:toggle-build-overlay", (event) => {
+    if (event.sender === mainWindow?.webContents) overlayManager?.toggleBuildOverlay();
+  });
+
   ipcMain.handle("companion:set-item-tip-pinned", (_event, pinned: boolean) => {
     overlayManager?.setItemTipPinned(Boolean(pinned));
+  });
+
+  ipcMain.handle("companion:open-build-overview", (event) => {
+    if (!overlayManager?.ownsBuildOverlay(event.sender)) return;
+    overlayManager.hide("build");
+    showMainWindow();
+    const win = mainWindow;
+    if (!win || win.isDestroyed()) return;
+    const navigate = () => {
+      if (!win.isDestroyed()) win.webContents.send("companion:navigate", "build-overview");
+    };
+    if (win.webContents.isLoadingMainFrame()) win.webContents.once("did-finish-load", navigate);
+    else navigate();
   });
 
   ipcMain.handle("companion:open-pob-comparator", () => {
@@ -699,18 +734,7 @@ function registerIpc() {
 
   ipcMain.handle(
     "companion:price-check",
-    async (
-      _event,
-      input?: {
-        rawText?: string;
-        name?: string;
-        baseType?: string;
-        rarity?: string;
-        itemLevel?: number;
-        corrupted?: boolean;
-        league?: string;
-      }
-    ) => {
+    async (_event, input?: PriceCheckRequest) => {
       try {
         let name = input?.name;
         let baseType = input?.baseType;
@@ -718,7 +742,7 @@ function registerIpc() {
         let itemLevel = input?.itemLevel;
         let corrupted = input?.corrupted;
 
-        if (!name && !baseType) {
+        if (!input?.filters && !name && !baseType) {
           const text = input?.rawText || (await clipboard.readText());
           const parsed = parseCompanionItem(text);
           if (!parsed) {
@@ -740,7 +764,9 @@ function registerIpc() {
           rarity,
           itemLevel,
           corrupted,
-          league: input?.league
+          league: input?.league,
+          filters: input?.filters,
+          forceRefresh: input?.forceRefresh
         });
       } catch (err) {
         return {
@@ -806,6 +832,7 @@ function registerIpc() {
       if (buildCharacterError(characterId) || !db.setCharacterBuild(characterId, parsed)) {
         return { ok: false, error: "O personagem ativo mudou. Abra a build novamente." };
       }
+      db.saveBuildToLibrary(parsed);
       broadcastSnapshot();
       return { ok: true, name: parsed.name };
     } catch (err) {
@@ -821,6 +848,7 @@ function registerIpc() {
       if (buildCharacterError(characterId) || !db.setCharacterBuild(characterId, parsed)) {
         return { ok: false, error: "O personagem ativo mudou. Abra a build novamente." };
       }
+      db.saveBuildToLibrary(parsed);
       broadcastSnapshot();
       return {
         ok: true,
@@ -850,6 +878,106 @@ function registerIpc() {
     if (ok) broadcastSnapshot();
     return { ok, error: ok ? undefined : "Não foi possível vincular a build anterior." };
   });
+
+  ipcMain.handle(
+    "companion:save-build",
+    (_event, characterId: string, rawBuild: ImportedDotBuild, saveToLibrary = true) => {
+      const error = buildCharacterError(characterId);
+      if (error) return { ok: false, error };
+      if (!rawBuild || typeof rawBuild !== "object" || typeof rawBuild.name !== "string") {
+        return { ok: false, error: "Dados da build inválidos." };
+      }
+      try {
+        const now = new Date().toISOString();
+        const summary = deriveBuildSkillsSummary(rawBuild);
+        const normalized: ImportedDotBuild = {
+          ...rawBuild,
+          id: rawBuild.id?.trim() || `build-${Date.now().toString(36)}`,
+          name: rawBuild.name.trim() || "Build sem nome",
+          mainSkill: summary.mainSkill,
+          skills: summary.skills,
+          source: rawBuild.source ?? "created",
+          updatedAt: now
+        };
+        if (!db.setCharacterBuild(characterId, normalized)) {
+          return { ok: false, error: "Não foi possível salvar a build para o personagem ativo." };
+        }
+        if (saveToLibrary) {
+          db.saveBuildToLibrary(normalized);
+        }
+        broadcastSnapshot();
+        return { ok: true, build: normalized };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Não foi possível salvar a build." };
+      }
+    }
+  );
+
+  ipcMain.handle("companion:list-saved-builds", () => {
+    try {
+      return { ok: true, builds: db.listSavedBuilds() };
+    } catch (err) {
+      return { ok: false, builds: [], error: err instanceof Error ? err.message : "Erro ao listar builds salvas." };
+    }
+  });
+
+  ipcMain.handle("companion:load-saved-build", (_event, buildId: string, characterId: string) => {
+    const error = buildCharacterError(characterId);
+    if (error) return { ok: false, error };
+    const saved = db.getSavedBuild(buildId);
+    if (!saved) return { ok: false, error: "Build salva não encontrada." };
+    if (!db.setCharacterBuild(characterId, saved)) {
+      return { ok: false, error: "Não foi possível vincular a build ao personagem ativo." };
+    }
+    broadcastSnapshot();
+    return { ok: true, name: saved.name };
+  });
+
+  ipcMain.handle("companion:duplicate-saved-build", (_event, buildId: string) => {
+    const copy = db.duplicateSavedBuild(buildId);
+    if (!copy) return { ok: false, error: "Não foi possível duplicar a build." };
+    return { ok: true, build: copy };
+  });
+
+  ipcMain.handle("companion:delete-saved-build", (_event, buildId: string) => {
+    const ok = db.deleteSavedBuild(buildId);
+    return { ok, error: ok ? undefined : "Build não encontrada." };
+  });
+
+  ipcMain.handle(
+    "companion:export-build",
+    async (_event, build: ImportedDotBuild, format: "json" | "pob-code" | "file-json" | "file-xml") => {
+      try {
+        if (format === "json") {
+          const content = exportBuildToJson(build);
+          clipboard.writeText(content);
+          return { ok: true, content };
+        }
+        if (format === "pob-code") {
+          const content = encodePob2ShareCode(build);
+          clipboard.writeText(content);
+          return { ok: true, content };
+        }
+        const safeName = (build.name || "build").replace(/[^a-zA-Z0-9-_ ]+/g, "").trim() || "build";
+        const isXml = format === "file-xml";
+        const result = await dialog.showSaveDialog({
+          title: isXml ? "Exportar build como XML (PoB2)" : "Exportar build (.build)",
+          defaultPath: `${safeName}.${isXml ? "xml" : "build"}`,
+          filters: isXml
+            ? [{ name: "Path of Building XML", extensions: ["xml"] }]
+            : [{ name: "Luminarch Build", extensions: ["build", "json"] }]
+        });
+        if (result.canceled || !result.filePath) {
+          return { ok: false, error: "Exportação cancelada." };
+        }
+        const content = isXml ? exportBuildToPobXml(build) : exportBuildToJson(build);
+        fs.writeFileSync(result.filePath, content, "utf8");
+        return { ok: true, filePath: result.filePath };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Não foi possível exportar a build." };
+      }
+    }
+  );
 
   ipcMain.handle("companion:open-dashboard", async () => {
     const base = db.getSettings().apiBaseUrl.replace(/\/+$/, "");

@@ -10,7 +10,8 @@ import type {
   CompanionSettings,
   CompanionSlot,
   CreateOrUpdateCharacterInput,
-  ImportedDotBuild
+  ImportedDotBuild,
+  SavedBuildSummary
 } from "../shared/types";
 
 export type OutboxRow = {
@@ -84,6 +85,19 @@ create table if not exists characters (
 create table if not exists character_builds (
   character_id text primary key references characters(id) on delete cascade,
   build_json text not null
+);
+
+create table if not exists saved_builds (
+  id text primary key,
+  name text not null,
+  class_name text,
+  ascendancy text,
+  level integer,
+  main_skill text,
+  source text not null default 'created',
+  build_json text not null,
+  created_at text not null,
+  updated_at text not null
 );
 
 create table if not exists gear (
@@ -228,6 +242,118 @@ export class CompanionDatabase {
       this.setMeta("imported_build", null);
       return true;
     });
+  }
+
+  saveBuildToLibrary(build: ImportedDotBuild): SavedBuildSummary {
+    const now = new Date().toISOString();
+    const id = build.id?.trim() || randomUUID();
+    const normalized: ImportedDotBuild = {
+      ...build,
+      id,
+      source: build.source ?? "created",
+      updatedAt: now
+    };
+    const existing = this.db
+      .prepare("select created_at from saved_builds where id = ?")
+      .get(id) as { created_at: string } | undefined;
+    const createdAt = existing?.created_at ?? build.importedAt ?? now;
+
+    this.db
+      .prepare(
+        `insert into saved_builds (id, name, class_name, ascendancy, level, main_skill, source, build_json, created_at, updated_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         on conflict(id) do update set
+           name = excluded.name,
+           class_name = excluded.class_name,
+           ascendancy = excluded.ascendancy,
+           level = excluded.level,
+           main_skill = excluded.main_skill,
+           source = excluded.source,
+           build_json = excluded.build_json,
+           updated_at = excluded.updated_at`
+      )
+      .run(
+        id,
+        normalized.name || "Build sem nome",
+        normalized.className ?? null,
+        normalized.ascendancy ?? null,
+        typeof normalized.level === "number" ? normalized.level : null,
+        normalized.mainSkill ?? null,
+        normalized.source ?? "created",
+        JSON.stringify(normalized),
+        createdAt,
+        now
+      );
+
+    return this.toSavedBuildSummary(normalized, id, createdAt, now);
+  }
+
+  listSavedBuilds(): SavedBuildSummary[] {
+    const rows = this.db
+      .prepare(
+        `select id, build_json, created_at, updated_at
+         from saved_builds
+         order by updated_at desc`
+      )
+      .all() as Array<{ id: string; build_json: string; created_at: string; updated_at: string }>;
+
+    const out: SavedBuildSummary[] = [];
+    for (const row of rows) {
+      const build = this.readBuild(row.build_json);
+      if (!build) continue;
+      out.push(this.toSavedBuildSummary(build, row.id, row.created_at, row.updated_at));
+    }
+    return out;
+  }
+
+  getSavedBuild(buildId: string): ImportedDotBuild | null {
+    const row = this.db
+      .prepare("select build_json from saved_builds where id = ?")
+      .get(buildId) as { build_json: string } | undefined;
+    return this.readBuild(row?.build_json);
+  }
+
+  duplicateSavedBuild(buildId: string): SavedBuildSummary | null {
+    const existing = this.getSavedBuild(buildId);
+    if (!existing) return null;
+    const now = new Date().toISOString();
+    const copy: ImportedDotBuild = {
+      ...existing,
+      id: randomUUID(),
+      name: `${existing.name} (cópia)`,
+      source: "created",
+      importedAt: now,
+      updatedAt: now
+    };
+    return this.saveBuildToLibrary(copy);
+  }
+
+  deleteSavedBuild(buildId: string): boolean {
+    const res = this.db.prepare("delete from saved_builds where id = ?").run(buildId);
+    return Number(res.changes ?? 0) > 0;
+  }
+
+  private toSavedBuildSummary(
+    build: ImportedDotBuild,
+    id: string,
+    createdAt: string,
+    updatedAt: string
+  ): SavedBuildSummary {
+    const activeSpecIndex = build.activePassiveSpec ?? 0;
+    const spec = build.passiveSpecs?.[activeSpecIndex] ?? build.passiveSpecs?.[0];
+    return {
+      id,
+      name: build.name || "Build sem nome",
+      className: build.className ?? null,
+      ascendancy: build.ascendancy ?? null,
+      level: typeof build.level === "number" ? build.level : null,
+      mainSkill: build.mainSkill ?? null,
+      source: build.source === "created" ? "created" : "imported",
+      slotCount: Object.values(build.targetSlots ?? {}).filter(Boolean).length,
+      passiveCount: spec?.nodes?.length ?? 0,
+      createdAt,
+      updatedAt
+    };
   }
 
   getSettings(): CompanionSettings {
@@ -452,105 +578,132 @@ export class CompanionDatabase {
   }
 
   upsertCharacter(input: CreateOrUpdateCharacterInput): CompanionCharacter {
+    return this.runInTransaction(() => this.writeCharacter(input));
+  }
+
+  private writeCharacter(input: CreateOrUpdateCharacterInput): CompanionCharacter {
     const now = new Date().toISOString();
     const id = input.id ?? randomUUID();
 
-    return this.runInTransaction(() => {
-      const existing = this.db
-        .prepare("select * from characters where id = ?")
-        .get(id) as Record<string, unknown> | undefined;
+    const existing = this.db
+      .prepare("select * from characters where id = ?")
+      .get(id) as Record<string, unknown> | undefined;
 
-      const isActive = input.isActive !== undefined ? input.isActive : true;
-      if (isActive) {
-        this.db.prepare("update characters set is_active = 0 where id != ? and is_active = 1").run(id);
-      }
+    const isActive = input.isActive !== undefined ? input.isActive : true;
+    if (isActive) {
+      this.db.prepare("update characters set is_active = 0 where id != ? and is_active = 1").run(id);
+    }
 
-      const baseRevision = existing ? Number(existing.revision ?? 1) : 0;
-      const nextRevision = baseRevision + 1;
-      const record: CompanionCharacter = {
-        id,
-        name: input.name.trim(),
-        class: input.class !== undefined ? input.class : (existing?.class as string | null) ?? null,
-        ascendancy:
-          input.ascendancy !== undefined ? input.ascendancy : (existing?.ascendancy as string | null) ?? null,
-        level: input.level !== undefined ? input.level : (existing?.level as number | null) ?? null,
-        mainSkill:
-          input.mainSkill !== undefined ? input.mainSkill : (existing?.main_skill as string | null) ?? null,
-        supportGems: parseJsonArray(existing?.support_gems),
-        league: input.league !== undefined ? input.league : (existing?.league as string | null) ?? "Standard",
-        isActive,
-        revision: nextRevision,
-        updatedAt: now,
-        deletedAt: null
-      };
+    const baseRevision = existing ? Number(existing.revision ?? 1) : 0;
+    const nextRevision = baseRevision + 1;
+    const record: CompanionCharacter = {
+      id,
+      name: input.name.trim(),
+      class: input.class !== undefined ? input.class : (existing?.class as string | null) ?? null,
+      ascendancy:
+        input.ascendancy !== undefined ? input.ascendancy : (existing?.ascendancy as string | null) ?? null,
+      level: input.level !== undefined ? input.level : (existing?.level as number | null) ?? null,
+      mainSkill:
+        input.mainSkill !== undefined ? input.mainSkill : (existing?.main_skill as string | null) ?? null,
+      supportGems: parseJsonArray(existing?.support_gems),
+      league: input.league !== undefined ? input.league : (existing?.league as string | null) ?? "Standard",
+      isActive,
+      revision: nextRevision,
+      updatedAt: now,
+      deletedAt: null
+    };
 
+    this.db
+      .prepare(
+        `insert into characters (id, name, class, ascendancy, level, main_skill, support_gems, league, is_active, revision, updated_at, deleted_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null)
+         on conflict(id) do update set
+           name = excluded.name,
+           class = excluded.class,
+           ascendancy = excluded.ascendancy,
+           level = excluded.level,
+           main_skill = excluded.main_skill,
+           support_gems = excluded.support_gems,
+           league = excluded.league,
+           is_active = excluded.is_active,
+           revision = excluded.revision,
+           updated_at = excluded.updated_at,
+           deleted_at = null`
+      )
+      .run(
+        record.id,
+        record.name,
+        record.class,
+        record.ascendancy,
+        record.level,
+        record.mainSkill,
+        JSON.stringify(record.supportGems),
+        record.league,
+        record.isActive ? 1 : 0,
+        record.revision,
+        record.updatedAt
+      );
+
+    if (record.isActive) {
       this.db
         .prepare(
-          `insert into characters (id, name, class, ascendancy, level, main_skill, support_gems, league, is_active, revision, updated_at, deleted_at)
-           values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, null)
+          `insert into current_state (id, area_id, area_level, active_character_id, updated_at)
+           values (1, (select area_id from current_state where id = 1), (select area_level from current_state where id = 1), ?, ?)
            on conflict(id) do update set
-             name = excluded.name,
-             class = excluded.class,
-             ascendancy = excluded.ascendancy,
-             level = excluded.level,
-             main_skill = excluded.main_skill,
-             support_gems = excluded.support_gems,
-             league = excluded.league,
-             is_active = excluded.is_active,
-             revision = excluded.revision,
-             updated_at = excluded.updated_at,
-             deleted_at = null`
+             active_character_id = excluded.active_character_id`
         )
-        .run(
-          record.id,
-          record.name,
-          record.class,
-          record.ascendancy,
-          record.level,
-          record.mainSkill,
-          JSON.stringify(record.supportGems),
-          record.league,
-          record.isActive ? 1 : 0,
-          record.revision,
-          record.updatedAt
-        );
+        .run(record.id, now);
+    }
 
-      if (record.isActive) {
-        this.db
-          .prepare(
-            `insert into current_state (id, area_id, area_level, active_character_id, updated_at)
-             values (1, (select area_id from current_state where id = 1), (select area_level from current_state where id = 1), ?, ?)
-             on conflict(id) do update set
-               active_character_id = excluded.active_character_id`
-          )
-          .run(record.id, now);
+    this.db
+      .prepare(
+        `insert into outbox (op_id, entity, entity_id, op, payload, base_revision, created_at)
+         values (?, 'character', ?, 'upsert', ?, ?, ?)`
+      )
+      .run(
+        randomUUID(),
+        record.id,
+        JSON.stringify({
+          id: record.id,
+          name: record.name,
+          class: record.class,
+          ascendancy: record.ascendancy,
+          level: record.level,
+          mainSkill: record.mainSkill,
+          supportGems: record.supportGems,
+          league: record.league,
+          isActive: record.isActive,
+          updatedAt: record.updatedAt
+        }),
+        baseRevision,
+        now
+      );
+
+    return record;
+  }
+
+  deleteCharacter(characterId: string): boolean {
+    return this.runInTransaction(() => {
+      const character = this.listCharacters().find((entry) => entry.id === characterId);
+      if (!character) return false;
+
+      const now = new Date().toISOString();
+      this.db.prepare(
+        "update characters set deleted_at = ?, updated_at = ?, revision = ?, is_active = 0 where id = ?"
+      ).run(now, now, character.revision + 1, characterId);
+      this.db.prepare(
+        `insert into outbox (op_id, entity, entity_id, op, payload, base_revision, created_at)
+         values (?, 'character', ?, 'delete', ?, ?, ?)`
+      ).run(randomUUID(), characterId, JSON.stringify({ id: characterId, updatedAt: now }), character.revision, now);
+
+      if (character.isActive) {
+        const remaining = this.listCharacters();
+        const replacement = remaining.find((entry) => entry.isActive) ?? remaining[0];
+        if (replacement) this.writeCharacter({ id: replacement.id, name: replacement.name, isActive: true });
+        else this.db.prepare("update current_state set active_character_id = null where id = 1").run();
       }
 
-      this.db
-        .prepare(
-          `insert into outbox (op_id, entity, entity_id, op, payload, base_revision, created_at)
-           values (?, 'character', ?, 'upsert', ?, ?, ?)`
-        )
-        .run(
-          randomUUID(),
-          record.id,
-          JSON.stringify({
-            id: record.id,
-            name: record.name,
-            class: record.class,
-            ascendancy: record.ascendancy,
-            level: record.level,
-            mainSkill: record.mainSkill,
-            supportGems: record.supportGems,
-            league: record.league,
-            isActive: record.isActive,
-            updatedAt: record.updatedAt
-          }),
-          baseRevision,
-          now
-        );
-
-      return record;
+      return true;
     });
   }
 

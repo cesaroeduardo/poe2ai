@@ -6,12 +6,13 @@ import campaignBonusesData from "../vendor/guia/campaign-bonuses.json";
 import campaignGuideData from "../vendor/guia/guide.json";
 import { compareItemForUpgrade, SLOT_LABELS_PT } from "../shared/pob2-compare";
 import { RegexOverlay } from "./RegexOverlay";
+import { BuildOverlay } from "./BuildOverlay";
 import { COMPANION_SLOTS, type CompanionSlot, type CompanionSnapshot, type PriceCheckResponse } from "../shared/types";
 import { CurrencyAmount } from "./CurrencyIcon";
 import { StatusPill } from "./StatusPill";
 import { playUiSound, setSoundsEnabled } from "./ui-sounds";
 
-export type OverlayMode = "hud" | "regex" | "item-tip";
+export type OverlayMode = "hud" | "regex" | "item-tip" | "build";
 
 function formatClockSec(sec: number): string {
   const totalSec = Math.max(0, Math.floor(sec));
@@ -572,5 +573,6 @@ export function OverlayRoot({ mode }: { mode: OverlayMode }) {
 
   if (mode === "hud") return <HudOverlay snapshot={snapshot} />;
   if (mode === "regex") return <RegexOverlay snapshot={snapshot} />;
+  if (mode === "build") return <BuildOverlay snapshot={snapshot} />;
   return <ItemTipOverlay snapshot={snapshot} />;
 }

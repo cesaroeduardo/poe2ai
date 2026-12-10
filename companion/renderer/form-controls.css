@@ -60,11 +60,12 @@ input.tuff-field::-webkit-inner-spin-button, input.tuff-field::-webkit-outer-spi
 .tuff-search-action:active { scale: .92; }
 
 .tuff-select {
+  --tuff-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   appearance: none;
   color-scheme: dark;
   padding-inline-end: 28px;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--tuff-select-chevron);
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 14px;
@@ -73,7 +74,14 @@ input.tuff-field::-webkit-inner-spin-button, input.tuff-field::-webkit-outer-spi
 @supports (appearance: base-select) and selector(select::picker(select)) {
   .tuff-select, .tuff-select::picker(select) { appearance: base-select; }
   .tuff-select { align-items: center; gap: 8px; padding-inline-end: 10px; background-image: none; }
-  .tuff-select::picker-icon { color: var(--text-muted); }
+  .tuff-select::picker-icon {
+    content: "";
+    inline-size: 14px;
+    block-size: 14px;
+    flex-shrink: 0;
+    background-color: var(--text-muted);
+    mask: var(--tuff-select-chevron) center / contain no-repeat;
+  }
   .tuff-select::picker(select) {
     margin-block: 4px;
     border: 0;

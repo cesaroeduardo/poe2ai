@@ -1,0 +1,19 @@
+.build-workspace, .build-workspace-content { min-width: 0; }
+.build-workspace-content[hidden] { display: none; }
+.build-workspace .build-workspace-nav-panel { padding: 5px; }
+.build-workspace-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.build-workspace-nav button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 34px; padding: 5px 12px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--muted, #a1a1aa); font: inherit;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.build-workspace-nav button:hover, .build-workspace-nav button[aria-pressed="true"] {
+  color: inherit; background: rgba(255, 255, 255, .06);
+}
+.build-workspace-nav button[aria-pressed="true"] { border-color: rgba(255, 255, 255, .11); }
+.build-workspace-nav button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (max-width: 540px) {
+  .build-workspace .tuff-header { flex-wrap: wrap; }
+  .build-workspace-nav button { flex: 1 1 auto; }
+}

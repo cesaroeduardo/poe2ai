@@ -7,7 +7,7 @@
 .league-economy-table :is(td, th) { padding: 7px 12px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
 .league-economy-table thead th { color: var(--text-muted); background: var(--surface); font-size: 11.5px; font-weight: 600; text-align: end; }
 .league-economy-table thead th:first-child { text-align: start; }
-.league-economy-table thead th[aria-sort] { color: var(--text-primary); background: var(--surface-raised); }
+.league-economy-table thead th[aria-sort] { color: var(--text-primary); }
 .league-economy-table thead th[aria-sort] span { margin-inline-start: 3px; color: var(--text-muted); }
 .league-economy-table tbody td { text-align: end; font-variant-numeric: tabular-nums; }
 .league-economy-table tbody th { width: 32%; text-align: start; font-weight: 550; }

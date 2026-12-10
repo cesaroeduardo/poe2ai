@@ -4,15 +4,23 @@ import { TuffSearchField, TuffSelect } from "./FormControls";
 import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
 import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
 import { findPoe2Class } from "../shared/poe2-classes";
+import { resolvePassiveTreeSource } from "../shared/passive-tree-source";
 import { buildPassiveRoutes, type PassiveRouteLink } from "../shared/passive-route";
+import {
+  aggregatePassiveStats,
+  allocatePassiveRoute,
+  deallocatePassiveNode,
+  extractTreeAttributes
+} from "../shared/passive-tree-edit";
+import { requiredLevelForPassives } from "../shared/build-validation";
 import { StatusPill } from "./StatusPill";
+import { CopyIcon, PlusIcon, SigmaIcon, TrashIcon, XIcon } from "./BuildIcons";
 import { TuffInset } from "./Surface";
 import { EmptyState } from "./EmptyState";
 import { makeAscendancyDisc, paintPassiveTree, roundTreeAtlas, treeTransform, type SpriteFrame, type TreeAtlas, type TreeBox as Box, type TreeEdgeTile, type TreePaintLayer } from "./passive-tree-canvas";
 
 const ZOOM_IN_STEP = .77;
 const MIN_ZOOM_WIDTH = Math.round(350 / ZOOM_IN_STEP ** 5);
-const DATA_TAGS: Record<string, string> = { "0_4": "0.4.0", "0_5": "0.5.2" };
 type Node = { x?: number; y?: number; out?: string[]; in?: string[]; name?: string; icon?: string; ascendancyId?: string; stats?: string[]; isKeystone?: boolean; isNotable?: boolean; isJewelSocket?: boolean; isBlighted?: boolean; isAscendancyStart?: boolean; isMastery?: boolean; activeEffectImage?: string; hideConnection?: boolean; classStartIndex?: number[]; isFree?: boolean; isMultipleChoiceOption?: boolean; };
 type Point = Node & { id: string; x: number; y: number };
 type Edge = { from: number | string; to: number | string; orbitX?: number; orbitY?: number };
@@ -125,13 +133,46 @@ function frameFor(atlas: NodeAtlas | null, node: Node, active: boolean) {
   return atlas?.frames.get(name.toLowerCase());
 }
 
-function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; ascendancy?: string | null; className?: string | null }) {
-  const tag = spec.version && Object.hasOwn(DATA_TAGS, spec.version) ? DATA_TAGS[spec.version] : null;
+type WeaponSetMode = "all" | "set1" | "set2";
+
+function PassiveMap({
+  spec,
+  specIndex,
+  buildVersion,
+  ascendancy,
+  className,
+  editable = false,
+  weaponSetMode = "all",
+  onWeaponSetModeChange,
+  onNodesChange,
+  onTreeAttributes
+}: {
+  spec: PobPassiveSpec;
+  specIndex: number;
+  buildVersion?: string | null;
+  ascendancy?: string | null;
+  className?: string | null;
+  editable?: boolean;
+  weaponSetMode?: WeaponSetMode;
+  onWeaponSetModeChange?: (mode: WeaponSetMode) => void;
+  onNodesChange?: (nextNodes: number[], added: number[], removed: number[], mode: WeaponSetMode) => void;
+  onTreeAttributes?: (attrs: { str: number; dex: number; int: number }) => void;
+}) {
+  const { tag, unavailable } = resolvePassiveTreeSource({
+    version: spec.version,
+    buildVersion,
+    specAscendancy: spec.ascendancyId,
+    className,
+    ascendancy,
+    editable
+  });
   const [data, setData] = useState<MapData | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   const view = useRef<Box | null>(null);
   const [selected, setSelected] = useState<Point | null>(null);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [statsFilter, setStatsFilter] = useState("");
   const drag = useRef<{ x: number; y: number; view: Box; scale: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -153,7 +194,7 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
   const circleAtlas = useNodeAtlas(tag, Boolean(data), "group-background");
 
   useEffect(() => {
-    if (!tag || !spec.nodes.length) return;
+    if (!tag || (!editable && !spec.nodes.length)) return;
     const cached = mapCache.get(tag);
     if (cached) { setData(cached); return; }
     const controller = new AbortController();
@@ -172,7 +213,7 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
       }
     })();
     return () => { window.clearTimeout(timeout); controller.abort(); };
-  }, [tag, retry, spec.nodes.length]);
+  }, [tag, retry, spec.nodes.length, editable, specIndex]);
 
   // IPC snapshots may recreate the spec object even when the allocation is unchanged.
   const allocationKey = spec.nodes.join(",");
@@ -246,7 +287,7 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
     if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
     if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
     return {
-      layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, missingClassStart, missingClassName: resolvedClass?.nameEn
+      layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, routeLinks, missingClassStart, missingClassName: resolvedClass?.nameEn
     };
   }, [data, allocationKey, spec.ascendancyId, ascendancy, className]);
 
@@ -332,8 +373,54 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
     schedule();
   }, [geometry, paintLayers, disc, matchedIds, selected, routePaint, schedule]);
 
-  if (!spec.nodes.length) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
-  if (!tag) return <EmptyState compact title="Versão da árvore indisponível" description={`${spec.nodes.length} nós importados. Ainda não há um mapa compatível para ${spec.version?.replaceAll("_", ".") || "a versão deste arquivo"}.`} />;
+  const aggregatedStats = useMemo(
+    () => (geometry ? aggregatePassiveStats(geometry.visible) : []),
+    [geometry]
+  );
+
+  useEffect(() => {
+    if (!onTreeAttributes) return;
+    if (!tag) {
+      onTreeAttributes({ str: 0, dex: 0, int: 0 });
+      return;
+    }
+    if (geometry) onTreeAttributes(extractTreeAttributes(geometry.visible));
+  }, [tag, geometry, onTreeAttributes]);
+
+  const filteredStats = useMemo(() => {
+    const q = statsFilter.trim().toLowerCase();
+    if (!q) return aggregatedStats;
+    return aggregatedStats.filter((item) => item.text.toLowerCase().includes(q));
+  }, [aggregatedStats, statsFilter]);
+
+  function toggleAllocateNode(node: Point) {
+    if (!editable || !geometry || !onNodesChange) return;
+    if (geometry.starterIds.has(node.id) || node.isMastery) return;
+    const numericId = Number(node.id);
+    if (!Number.isFinite(numericId)) return;
+
+    if (geometry.allocated.has(node.id)) {
+      const { nextNodes, removedNodes } = deallocatePassiveNode(
+        spec.nodes,
+        numericId,
+        geometry.routeLinks,
+        geometry.starterIds
+      );
+      if (removedNodes.length) onNodesChange(nextNodes, [], removedNodes, weaponSetMode);
+      return;
+    }
+
+    const route = geometry.routeFor(node.id);
+    if (!route) return;
+    const { nextNodes, addedNodes } = allocatePassiveRoute(spec.nodes, route.nodes, geometry.starterIds);
+    if (addedNodes.length) onNodesChange(nextNodes, addedNodes, [], weaponSetMode);
+  }
+
+  if (unavailable === "class") return <EmptyState compact title="Árvore desta classe indisponível"
+    description="A árvore 1.0 desta classe ainda não está disponível no catálogo. Os pontos importados continuam salvos." />;
+  if (!editable && !spec.nodes.length && !spec.version && !buildVersion) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
+  if (!tag) return <EmptyState compact title="Versão da árvore indisponível" description={`${spec.nodes.length} nós importados. Ainda não há um mapa compatível para ${(spec.version || buildVersion)?.replaceAll("_", ".") || "a versão deste arquivo"}.`} />;
+  if (!editable && !spec.nodes.length) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
   if (!geometry) return failed || data ? (
     <div>
       <EmptyState compact title="Não foi possível carregar a árvore" description="As passivas da build continuam salvas. Tente carregar o mapa novamente."/>
@@ -361,6 +448,33 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
       {terms.length > 0 && <span className="muted" role="status">{matches.length === 1 ? "1 nó encontrado" : `${matches.length} nós encontrados`}</span>}
       {matches.length > 0 && <button type="button" className="btn" onClick={() => setView(bounds(matches, 700))}>Centralizar resultados</button>}
     </div>
+    <div className="build-tree-edit-bar">
+      {editable && onWeaponSetModeChange && (
+        <div className="build-tree-weapon-sets" role="group" aria-label="Conjunto de armas das passivas">
+          <button type="button" className={`build-tree-ws-btn${weaponSetMode === "all" ? " is-active" : ""}`} onClick={() => onWeaponSetModeChange("all")}>Todos</button>
+          <button type="button" className={`build-tree-ws-btn is-set1${weaponSetMode === "set1" ? " is-active" : ""}`} onClick={() => onWeaponSetModeChange("set1")}>Set I</button>
+          <button type="button" className={`build-tree-ws-btn is-set2${weaponSetMode === "set2" ? " is-active" : ""}`} onClick={() => onWeaponSetModeChange("set2")}>Set II</button>
+        </div>
+      )}
+      <button type="button" className="btn build-btn-icon" aria-pressed={statsOpen} onClick={() => setStatsOpen((open) => !open)}>
+        <SigmaIcon size={13} />
+        Atributos ({aggregatedStats.length})
+      </button>
+    </div>
+    {statsOpen && (
+      <aside className="build-tree-stats-drawer" aria-label="Resumo dos atributos da árvore">
+        <div className="build-editor-topbar">
+          <strong className="build-btn-icon"><SigmaIcon size={14} /> Atributos da árvore</strong>
+          <button type="button" className="stg-close-btn" aria-label="Fechar resumo de atributos" onClick={() => setStatsOpen(false)}><XIcon size={14} /></button>
+        </div>
+        <TuffSearchField compact placeholder="Filtrar atributos..." value={statsFilter} onChange={(e) => setStatsFilter(e.target.value)} onClear={() => setStatsFilter("")} />
+        <div className="build-tree-stats-list">
+          {filteredStats.length ? filteredStats.map((stat, i) => (
+            <div key={i}>{stat.text}</div>
+          )) : <p className="muted">Nenhum atributo alocado.</p>}
+        </div>
+      </aside>
+    )}
     <div className="build-tree-toolbar">
       <span className="muted build-tree-count" title="Arraste o mapa e use a roda para dar zoom">{geometry.visible.length} alocadas</span>
       <div className="row">
@@ -401,6 +515,9 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
           }
         }
         setSelected(nearest);
+        if (editable && nearest && !e.shiftKey) {
+          toggleAllocateNode(nearest);
+        }
       }}
       onPointerDown={e => {
         if (e.button !== 0) return;
@@ -449,21 +566,132 @@ function PassiveMap({ spec, ascendancy, className }: { spec: PobPassiveSpec; asc
           {selected.stats?.length ? <ul className="build-passive-stats">
             {selected.stats.map((stat, index) => <li key={index}>{tidyStat(stat)}</li>)}
           </ul> : <p className="muted">Sem descrição adicional no mapa.</p>}
+          {editable && !geometry.starterIds.has(selected.id) && (
+            <div className="character-build-actions" style={{ marginTop: 8 }}>
+              {geometry.allocated.has(selected.id) ? (
+                <button type="button" className="btn" onClick={() => toggleAllocateNode(selected)}>
+                  Desalocar nó
+                </button>
+              ) : selectedRoute ? (
+                <button type="button" className="btn primary" onClick={() => toggleAllocateNode(selected)}>
+                  Alocar (+{selectedRoute.points} {selectedRoute.points === 1 ? "ponto" : "pontos"})
+                </button>
+              ) : null}
+            </div>
+          )}
       </TuffInset>
     </aside>}
     </div>
   </>;
 }
 
-export function BuildPassives({ build }: { build: ImportedDotBuild }) {
-  const specs = build.passiveSpecs ?? [];
+export function BuildPassives({
+  build,
+  onChange,
+  onTreeAttributes
+}: {
+  build: ImportedDotBuild;
+  onChange?: (updater: (current: ImportedDotBuild) => ImportedDotBuild) => void;
+  onTreeAttributes?: (attrs: { str: number; dex: number; int: number }) => void;
+}) {
+  const editable = Boolean(onChange);
+  const specs = build.passiveSpecs?.length
+    ? build.passiveSpecs
+    : editable
+      ? [{ title: "Principal", version: build.treeVersion ?? "0_5", ascendancyId: build.ascendancy ?? undefined, nodes: [] }]
+      : [];
   const [index, setIndex] = useState(build.activePassiveSpec ?? 0);
-  const spec = specs[index] ?? specs[0];
+  const [weaponSetMode, setWeaponSetMode] = useState<WeaponSetMode>("all");
+  const safeIndex = Math.max(0, Math.min(index, specs.length - 1));
+  const spec = specs[safeIndex] ?? specs[0];
   if (!spec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
+
+  function handleNodesChange(nextNodes: number[], added: number[], removed: number[], mode: WeaponSetMode) {
+    if (!onChange) return;
+    onChange((current) => {
+      const currentSpecs = current.passiveSpecs?.length
+        ? [...current.passiveSpecs]
+        : [{ title: "Principal", version: current.treeVersion ?? "0_5", ascendancyId: current.ascendancy ?? undefined, nodes: [] }];
+      const targetSpec = currentSpecs[safeIndex] ?? currentSpecs[0];
+      currentSpecs[safeIndex] = { ...targetSpec, nodes: nextNodes };
+
+      const prevWs = current.weaponSetSpecs?.[safeIndex] ?? { set1: [], set2: [] };
+      const removedSet = new Set(removed);
+      let set1 = prevWs.set1.filter((id) => !removedSet.has(id));
+      let set2 = prevWs.set2.filter((id) => !removedSet.has(id));
+      if (mode === "set1") set1 = [...new Set([...set1, ...added])];
+      if (mode === "set2") set2 = [...new Set([...set2, ...added])];
+
+      const nextLevel = current.levelFromPassives
+        ? requiredLevelForPassives(nextNodes.length)
+        : current.level;
+
+      return {
+        ...current,
+        level: nextLevel,
+        passiveSpecs: currentSpecs,
+        activePassiveSpec: safeIndex,
+        weaponSetSpecs: { ...(current.weaponSetSpecs ?? {}), [safeIndex]: { set1, set2 } }
+      };
+    });
+  }
+
+  function addSpec(duplicate: boolean) {
+    if (!onChange) return;
+    onChange((current) => {
+      const currentSpecs = current.passiveSpecs?.length ? [...current.passiveSpecs] : [spec];
+      const base = duplicate ? currentSpecs[safeIndex] : { title: "", version: current.treeVersion ?? "0_5", ascendancyId: current.ascendancy ?? undefined, nodes: [] };
+      const nextSpec: PobPassiveSpec = {
+        ...base,
+        title: duplicate ? `${base.title} (cópia)` : `Árvore ${currentSpecs.length + 1}`,
+        nodes: [...base.nodes]
+      };
+      const nextSpecs = [...currentSpecs, nextSpec];
+      setIndex(nextSpecs.length - 1);
+      return { ...current, passiveSpecs: nextSpecs, activePassiveSpec: nextSpecs.length - 1 };
+    });
+  }
+
+  function removeCurrentSpec() {
+    if (!onChange || specs.length <= 1) return;
+    onChange((current) => {
+      const currentSpecs = [...(current.passiveSpecs ?? specs)];
+      currentSpecs.splice(safeIndex, 1);
+      const nextIndex = Math.max(0, safeIndex - 1);
+      setIndex(nextIndex);
+      return { ...current, passiveSpecs: currentSpecs, activePassiveSpec: nextIndex };
+    });
+  }
+
   return <div className="build-passives-frame">
-    {specs.length > 1 && <TuffSelect className="build-tree-spec" aria-label="Árvore da build" value={index} onChange={e => setIndex(Number(e.target.value))}>
-      {specs.map((s, i) => <option key={i} value={i}>{s.title}</option>)}
-    </TuffSelect>}
-    <PassiveMap key={index} spec={spec} ascendancy={build.ascendancy} className={build.className} />
+    {(specs.length > 1 || editable) && (
+      <div className="build-tree-spec-controls">
+        <TuffSelect className="build-tree-spec" aria-label="Árvore da build" value={safeIndex} onChange={e => {
+          const next = Number(e.target.value);
+          setIndex(next);
+          onChange?.((current) => ({ ...current, activePassiveSpec: next }));
+        }}>
+          {specs.map((s, i) => <option key={i} value={i}>{s.title} ({s.nodes.length} pts)</option>)}
+        </TuffSelect>
+        {editable && <>
+          <button type="button" className="btn build-btn-icon" title="Nova árvore vazia" onClick={() => addSpec(false)}><PlusIcon size={13} />Árvore</button>
+          <button type="button" className="btn build-btn-icon" title="Duplicar árvore atual" onClick={() => addSpec(true)}><CopyIcon size={13} />Duplicar</button>
+          {specs.length > 1 && <button type="button" className="btn build-btn-icon" title="Remover árvore atual" onClick={removeCurrentSpec}><TrashIcon size={13} />Remover</button>}
+        </>}
+      </div>
+    )}
+    <PassiveMap
+      key={JSON.stringify([safeIndex, spec.version, build.treeVersion, build.className, spec.ascendancyId, build.ascendancy])}
+      spec={spec}
+      specIndex={safeIndex}
+      buildVersion={build.treeVersion}
+      ascendancy={build.ascendancy}
+      className={build.className}
+      editable={editable}
+      weaponSetMode={weaponSetMode}
+      onWeaponSetModeChange={setWeaponSetMode}
+      onNodesChange={handleNodesChange}
+      onTreeAttributes={onTreeAttributes}
+    />
   </div>;
 }

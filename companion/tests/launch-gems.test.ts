@@ -7,8 +7,31 @@ describe("companion class and gem catalog", () => {
     expect(POE2_CLASSES.some((entry) => entry.id === "Infiltrator")).toBe(false);
     expect(findPoe2Class("Infiltrator")?.ascendancies).toEqual(["Assassin", "Infiltrator"]);
     expect(findPoe2Class("Master-at-Arms")?.ascendancies).toContain("Master of Arms");
-    expect(getPoe2PortraitUrl("Duelist")?.endsWith("DuelistBaseIllustration.webp")).toBe(true);
-    expect(getPoe2PortraitUrl("Shadow", "Infiltrator")?.endsWith("ShadowBaseIllustration.webp")).toBe(true);
+
+  });
+
+  it.each([
+    ["Duelist", undefined, "Duelist"],
+    ["Duelist", "Knight", "Duelist"],
+    ["Duelist", "Master of Arms", "Duelist"],
+    ["Duelist", "Master at Arms", "Duelist"],
+    [undefined, "Master-at-Arms", "Duelist"],
+    ["Shadow", undefined, "Shadow"],
+    ["Shadow", "Assassin", "Shadow"],
+    ["Shadow", "Infiltrator", "Shadow"]
+  ])("uses the published class portrait fallback for %s / %s", (className, ascendancy, name) => {
+    expect(getPoe2PortraitUrl(className, ascendancy)).toBe(`https://cdn.poe2db.tw/image/Art/2DArt/BaseClassIllustrations/${name}BaseIllustration.webp`);
+  });
+
+  it("preserves verified new skills and distinguishes granted skills from gems", () => {
+    const byName = new Map(POE2_LAUNCH_GEMS.map((gem) => [gem.name, gem]));
+    expect(byName.get("Seething Metal")).toMatchObject({ className: "Duelist", tier: 4, persistent: true });
+    expect(byName.get("Heavy Swing")).toMatchObject({ className: "Duelist", type: "Support" });
+    expect(byName.get("Liberator's Chariot")).toMatchObject({ ascendancy: "Knight", grant: "ascendancy", requirements: { "13": { level: 52 } } });
+    expect(byName.get("Kalguuran Standard")).toMatchObject({ ascendancy: "Knight", grant: "ascendancy" });
+    expect(byName.get("Dart Traps")).toMatchObject({ className: "Shadow", ascendancy: "Infiltrator", grant: "ascendancy" });
+    expect(byName.get("Sword Slash")).toMatchObject({ grant: "weapon" });
+    expect(byName.get("Cyclone")?.requirements?.["1"]).toBeUndefined();
   });
 
   it("adds only gems that have a published page and keeps names unique", () => {

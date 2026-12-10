@@ -16,10 +16,12 @@ const ATTRIBUTE_GROUPS = [
 const percentage = (match: Pick<BuildGearSlotMatch, "matched" | "total">) => Math.round(match.matched * 100 / match.total);
 const tone = (match: BuildGearSlotMatch) => !match.matched ? "neutral" : match.matched === match.total ? "positive" : "warning";
 
-export function BuildGearMatch({ build, gear, onOpen }: {
+export function BuildGearMatch({ build, gear, onOpen, onEditSlot, onClearSlot }: {
   build: ImportedDotBuild;
   gear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
   onOpen?: () => void;
+  onEditSlot?: (slot: CompanionSlot) => void;
+  onClearSlot?: (slot: CompanionSlot) => void;
 }) {
   const slots = useMemo(() => getBuildGearMatches(build, gear), [build, gear]);
   const { matched, different, missing, total } = slots.reduce((sum, match) => ({
@@ -29,7 +31,7 @@ export function BuildGearMatch({ build, gear, onOpen }: {
     total: sum.total + match.total
   }), { matched: 0, different: 0, missing: 0, total: 0 });
 
-  if (!total && !onOpen) return (
+  if (!total && !onOpen && !onEditSlot) return (
     <div className="build-match-empty">
       <EmptyState compact title="Sem equipamento-alvo" description="Esta build não tem itens ou mods de referência pra comparar."/>
     </div>
@@ -83,15 +85,24 @@ export function BuildGearMatch({ build, gear, onOpen }: {
           </ul>
         </div>
       </div>
-      <BuildEquipmentBoard key={build.importedAt} build={build} slots={slots} gear={gear} />
+      <BuildEquipmentBoard
+        key={build.id ?? build.importedAt}
+        build={build}
+        slots={slots}
+        gear={gear}
+        onEditSlot={onEditSlot}
+        onClearSlot={onClearSlot}
+      />
     </section>
   );
 }
 
-function BuildEquipmentBoard({ build, slots, gear }: {
+function BuildEquipmentBoard({ build, slots, gear, onEditSlot, onClearSlot }: {
   build: ImportedDotBuild;
   slots: BuildGearSlotMatch[];
   gear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
+  onEditSlot?: (slot: CompanionSlot) => void;
+  onClearSlot?: (slot: CompanionSlot) => void;
 }) {
   const first = slots[0]?.slot ?? "Weapon";
   const [selected, setSelected] = useState<CompanionSlot>(first);
@@ -163,6 +174,18 @@ function BuildEquipmentBoard({ build, slots, gear }: {
           <strong>{gear[selected]?.name || gear[selected]?.base}</strong></div>}
         <span className="muted">Este slot não entra no match.</span>
       </div>}
+      {onEditSlot && (
+        <div className="character-build-actions" style={{ marginTop: 10 }}>
+          {detail && onClearSlot && (
+            <button type="button" className="btn" onClick={() => onClearSlot(selected)}>
+              Limpar slot
+            </button>
+          )}
+          <button type="button" className="btn primary" onClick={() => onEditSlot(selected)}>
+            {detail ? "Editar item alvo" : "Definir item alvo"}
+          </button>
+        </div>
+      )}
     </div>
   </div>;
 }

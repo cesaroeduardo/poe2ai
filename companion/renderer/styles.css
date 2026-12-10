@@ -1090,16 +1090,6 @@ body {
   cursor: not-allowed;
 }
 
-@keyframes spin360 {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.icon-spin {
-  animation: spin360 0.9s linear infinite;
-}
-
 /* Sharper, squarer borders across the app */
 .card,
 .stg-group-card,

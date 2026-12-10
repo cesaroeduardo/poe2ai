@@ -1,15 +1,18 @@
-import { BrowserWindow, globalShortcut, screen } from "electron";
+import { BrowserWindow, globalShortcut, screen, type WebContents } from "electron";
 import path from "node:path";
 import { getShortcutBindings, type ShortcutBindings, type ShortcutId } from "../shared/shortcuts";
 import { ShortcutRegistry } from "./shortcut-registry";
 import type { CompanionSettings, CompanionSnapshot } from "../shared/types";
 import { anchoredHudPoint, HUD_ANCHORS, nearestHudTarget } from "../shared/overlay-snap";
 
-export type OverlayKind = "hud" | "regex" | "item-tip";
+export type OverlayKind = "hud" | "regex" | "item-tip" | "build";
 
 export class OverlayManager {
   private hudWin: BrowserWindow | null = null;
   private regexWin: BrowserWindow | null = null;
+  private buildWin: BrowserWindow | null = null;
+  private buildReady = false;
+  private buildRequested = false;
   private itemTipWin: BrowserWindow | null = null;
   private itemTipTimer: NodeJS.Timeout | null = null;
   private pointerTimer: NodeJS.Timeout | null = null;
@@ -21,6 +24,7 @@ export class OverlayManager {
   private capturingShortcut = false;
   private shortcuts = new ShortcutRegistry(globalShortcut, (id) => {
     if (id === "quickRegex") this.toggleRegexOverlay();
+    else if (id === "buildOverlay") this.toggleBuildOverlay();
     else if (id === "itemComparison") this.toggleItemTip();
     else this.onShortcut(id);
   });
@@ -38,7 +42,7 @@ export class OverlayManager {
     private preloadPath: string,
     private rendererIndexPath: string,
     private onHudMoved: (position: Pick<CompanionSettings, "overlayHudPos" | "overlayHudAnchor">) => void,
-    private onShortcut: (id: Exclude<ShortcutId, "quickRegex" | "itemComparison">) => void
+    private onShortcut: (id: Exclude<ShortcutId, "quickRegex" | "itemComparison" | "buildOverlay">) => void
   ) {
     this.settings = initialSettings;
   }
@@ -124,6 +128,7 @@ export class OverlayManager {
     if (!this.overlaysEnabled || !getShortcutBindings(next).quickRegex) {
       this.hide("regex");
     }
+    if (!this.overlaysEnabled) this.hide("build");
     if (!this.overlaysEnabled || !next.overlayItemTip) {
       this.hide("item-tip");
     }
@@ -307,6 +312,57 @@ export class OverlayManager {
     }
   }
 
+  ownsBuildOverlay(contents: WebContents) {
+    return Boolean(this.buildWin && !this.buildWin.isDestroyed() && this.buildWin.webContents === contents);
+  }
+
+  toggleBuildOverlay() {
+    if (!this.overlaysEnabled) return;
+    if (this.buildRequested || this.buildWin?.isVisible()) {
+      this.hide("build");
+      return;
+    }
+
+    const cursor = screen.getCursorScreenPoint();
+    const area = screen.getDisplayNearestPoint(cursor).workArea;
+    const scale = this.settings.overlayScale ?? 1;
+    const width = Math.max(1, Math.min(Math.round(432 * scale), area.width - 24));
+    const height = Math.max(1, Math.min(Math.round(500 * scale), area.height - 24));
+    const x = area.x + Math.max(0, area.width - width - 12);
+    const y = area.y + Math.max(0, Math.floor((area.height - height) / 2));
+    this.buildRequested = true;
+
+    if (!this.buildWin || this.buildWin.isDestroyed()) {
+      const win = this.createTransparentWindow({ width, height, x, y, focusable: true });
+      this.buildWin = win;
+      this.buildReady = false;
+      win.on("blur", () => {
+        if (!win.isDestroyed() && win.isVisible()) this.hide("build");
+      });
+      win.on("closed", () => {
+        if (this.buildWin !== win) return;
+        this.buildWin = null;
+        this.buildReady = this.buildRequested = false;
+      });
+      win.once("ready-to-show", () => {
+        if (win.isDestroyed() || this.buildWin !== win) return;
+        this.buildReady = true;
+        this.showRequestedBuild(win);
+      });
+      this.loadOverlayUrl(win, "build");
+    } else {
+      this.buildWin.setBounds({ x, y, width, height });
+      this.showRequestedBuild(this.buildWin);
+    }
+  }
+
+  private showRequestedBuild(win: BrowserWindow) {
+    if (!this.buildReady || !this.buildRequested || !this.overlaysEnabled) return;
+    this.buildRequested = false;
+    win.show();
+    win.focus();
+  }
+
   toggleItemTip() {
     if (!this.overlaysEnabled) return;
     if (this.itemTipWin && !this.itemTipWin.isDestroyed() && this.itemTipWin.isVisible()) {
@@ -383,7 +439,9 @@ export class OverlayManager {
   }
 
   hide(kind: OverlayKind) {
-    const win = kind === "hud" ? this.hudWin : kind === "regex" ? this.regexWin : this.itemTipWin;
+    if (kind === "build") this.buildRequested = false;
+    const win = kind === "hud" ? this.hudWin : kind === "regex" ? this.regexWin
+      : kind === "build" ? this.buildWin : kind === "item-tip" ? this.itemTipWin : null;
     if (win && !win.isDestroyed() && win.isVisible()) {
       win.hide();
     }
@@ -392,7 +450,7 @@ export class OverlayManager {
   broadcastSnapshot(snapshot: CompanionSnapshot) {
     this.setAccountLinked(snapshot.linkStatus.linked);
     if (!this.accountLinked) return;
-    for (const win of [this.hudWin, this.regexWin, this.itemTipWin]) {
+    for (const win of [this.hudWin, this.regexWin, this.itemTipWin, this.buildWin]) {
       if (win && !win.isDestroyed()) {
         win.webContents.send("companion:snapshot", snapshot);
       }
@@ -407,7 +465,7 @@ export class OverlayManager {
     this.shortcuts.clear();
     this.stopPointerLoop();
     if (this.itemTipTimer) clearTimeout(this.itemTipTimer);
-    for (const win of [this.hudWin, this.regexWin, this.itemTipWin]) {
+    for (const win of [this.hudWin, this.regexWin, this.itemTipWin, this.buildWin]) {
       if (win && !win.isDestroyed()) {
         win.destroy();
       }
@@ -415,6 +473,8 @@ export class OverlayManager {
     this.hudWin = null;
     this.regexWin = null;
     this.itemTipWin = null;
+    this.buildWin = null;
+    this.buildReady = this.buildRequested = false;
   }
 }
 

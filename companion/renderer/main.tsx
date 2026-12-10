@@ -151,6 +151,7 @@ function installBrowserPreviewShim() {
     },
     onNavigate: () => () => {},
     openPobComparator: async () => {},
+    openBuildOverview: async () => {},
     openCraftWithItem: async () => {},
     detectClientLog: async () => ({ found: settings.clientLogPath, candidates: [] }),
     pickClientLog: async () => ({ selected: null }),
@@ -160,6 +161,21 @@ function installBrowserPreviewShim() {
     unlinkDevice: async () => ({ ok: true }),
     syncNow: async () => ({ ok: true }),
     saveCharacter: async () => ({ ok: true }),
+    deleteCharacter: async (id) => {
+      const existing = snapshot.characters.find((character) => character.id === id);
+      if (!existing) return { ok: false, error: "Personagem não encontrado." };
+      const remaining = snapshot.characters.filter((character) => character.id !== id);
+      const wasActive = snapshot.activeCharacter?.id === id;
+      const nextId = wasActive ? remaining[0]?.id : snapshot.activeCharacter?.id;
+      const characters = remaining.map((character) => ({ ...character, isActive: character.id === nextId }));
+      snapshot = {
+        ...snapshot, characters,
+        activeCharacter: characters.find((character) => character.isActive) ?? null,
+        ...(wasActive ? { equippedGear: {}, importedBuild: null, hasUnassignedBuild: false } : {})
+      };
+      emit();
+      return { ok: true };
+    },
     selectActiveCharacter: async () => ({ ok: true }),
     assignLastItemSlot: async () => ({ ok: true }),
     pasteItemToSlot: async () => ({ ok: false, error: "Modo preview no navegador" }),
@@ -172,6 +188,7 @@ function installBrowserPreviewShim() {
     },
     hideOverlay: async () => {},
     toggleRegexOverlay: async () => {},
+    toggleBuildOverlay: async () => {},
     setItemTipPinned: async () => {},
     checkForUpdates: async () => {},
     downloadUpdate: async () => ({ ok: false, error: "Modo preview no navegador" }),
@@ -190,8 +207,22 @@ function installBrowserPreviewShim() {
     resetSession: async () => {},
     importDotBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
     importPob2: async () => ({ ok: false, error: "Disponível no app Electron" }),
-    clearImportedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    clearImportedBuild: async () => {
+      snapshot = { ...snapshot, importedBuild: null };
+      emit();
+      return { ok: true };
+    },
     assignUnassignedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    saveBuild: async (_characterId, nextBuild) => {
+      snapshot = { ...snapshot, importedBuild: nextBuild };
+      emit();
+      return { ok: true, build: nextBuild };
+    },
+    listSavedBuilds: async () => ({ ok: true, builds: [] }),
+    loadSavedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    duplicateSavedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    deleteSavedBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    exportBuild: async () => ({ ok: false, error: "Disponível no app Electron" }),
     openDashboard: async () => {
       window.open(settings.apiBaseUrl, "_blank", "noopener,noreferrer");
     }
@@ -201,7 +232,7 @@ function installBrowserPreviewShim() {
 installBrowserPreviewShim();
 
 function parseOverlayMode(): OverlayMode | null {
-  const match = window.location.hash.match(/overlay=(hud|regex|item-tip)/);
+  const match = window.location.hash.match(/overlay=(hud|regex|item-tip|build)/);
   return match ? (match[1] as OverlayMode) : null;
 }
 

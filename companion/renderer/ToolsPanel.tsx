@@ -1,3 +1,4 @@
+import { RefreshActionButton } from "./RefreshActionButton";
 import { shortcutLabel } from "../shared/shortcuts";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
@@ -13,6 +14,7 @@ import {
 import type { CompanionCopiedItem, EconomySnapshot, PriceCheckResponse } from "../shared/types";
 import { CurrencyAmount } from "./CurrencyIcon";
 import { LeagueEconomyTable } from "./LeagueEconomyTable";
+import { PriceCheckPanel } from "./PriceCheckPanel";
 import { KeyCombo } from "./KeyHint";
 import { TuffInset, TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
 import { playUiSound } from "./ui-sounds";
@@ -73,8 +75,6 @@ export function EconomyAndPricePanel({
   lastItem: CompanionCopiedItem | null;
   onNotify: (text: string, type: NoticeTone) => void;
 }) {
-  const [priceRes, setPriceRes] = useState<PriceCheckResponse | null>(null);
-  const [checking, setChecking] = useState(false);
   const [economy, setEconomy] = useState<EconomySnapshot | null>(null);
   const [econType, setEconType] = useState("Currency");
   const [loadingEcon, setLoadingEcon] = useState(false);
@@ -105,130 +105,9 @@ export function EconomyAndPricePanel({
     return () => { economyRequest.current++; };
   }, [econType]);
 
-  async function runCheckFromClipboard() {
-    setChecking(true);
-    const res = await window.luminarch.priceCheck(
-      lastItem
-        ? {
-            name: lastItem.name || undefined,
-            baseType: lastItem.base || undefined,
-            rarity: lastItem.rarity,
-            itemLevel: lastItem.itemLevel,
-            corrupted: lastItem.corrupted
-          }
-        : undefined
-    );
-    setChecking(false);
-    if (!res.ok) {
-      onNotify(res.error ?? "Falha no price check.", "error");
-      return;
-    }
-    setPriceRes(res);
-  }
-
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <TuffShell>
-        <TuffShellHeader
-          icon={
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          }
-          title="Price Check"
-          subtitle="Consulta direta no Trade Oficial do PoE2"
-          aside={
-            <button
-              type="button"
-              className="btn primary"
-              disabled={checking}
-              onClick={() => void runCheckFromClipboard()}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <span>{checking ? "Consultando..." : "Checar item"}</span>
-              {!checking && <KeyCombo keys="Ctrl+Alt+C" size="xs" tone="on-primary" />}
-            </button>
-          }
-        />
-        <TuffPanel>
-          {lastItem ? <p className="muted" style={{ margin: 0, fontSize: 12 }}>Pronto para consultar: <strong>{lastItem.name || lastItem.base}</strong> ({lastItem.rarity})</p> :
-            <EmptyState compact title="Nenhum item para consultar" description={<>Copie um item no jogo com <KeyCombo keys="Ctrl+Alt+C" size="xs" /> e clique em Checar item.</>}/>}
-
-          {priceRes && (
-            <TuffInset className="tuff-build-inset">
-              <div className="row space-between">
-                <div>
-                  <strong>{priceRes.queryLabel}</strong>
-                  <div className="muted" style={{ fontSize: 11.5 }}>
-                    Liga: {priceRes.league} · {priceRes.totalListings ?? 0} anúncio(s)
-                    {priceRes.exaltedPerDivine ? (
-                      <>
-                        {" · "}
-                        <CurrencyAmount amount={1} currency="divine" size={13} /> ≈{" "}
-                        <CurrencyAmount amount={priceRes.exaltedPerDivine} currency="exalted" size={13} />
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-                {priceRes.tradeUrl && (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => void window.luminarch.openExternalUrl(priceRes.tradeUrl!)}
-                  >
-                    Abrir no Trade
-                  </button>
-                )}
-              </div>
-
-              {priceRes.medianPrice ? (
-                <div className="row" style={{ marginTop: 10 }}>
-                  <span className="badge ok">
-                    <CurrencyAmount
-                      prefix="Mediana:"
-                      amount={priceRes.medianPrice.amount}
-                      currency={priceRes.medianPrice.currency}
-                    />
-                  </span>
-                  {priceRes.minPrice && (
-                    <span className="badge">
-                      <CurrencyAmount
-                        prefix="Mínimo:"
-                        amount={priceRes.minPrice.amount}
-                        currency={priceRes.minPrice.currency}
-                      />
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <p className="muted" style={{ marginTop: 8 }}>
-                  {priceRes.note ?? "Nenhum preço encontrado."}
-                </p>
-              )}
-
-              {priceRes.listings && priceRes.listings.length > 0 && (
-                <ul className="mod-list" style={{ marginTop: 10 }}>
-                  {priceRes.listings.map((l, i) => (
-                    <li className="mod-item" key={i}>
-                      <span>
-                        {l.itemName}
-                        {l.itemLevel ? ` (iLvl ${l.itemLevel})` : ""}
-                      </span>
-                      <span className="mod-meta">
-                        <CurrencyAmount amount={l.priceAmount} currency={l.priceCurrency} size={14} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </TuffInset>
-          )}
-        </TuffPanel>
-      </TuffShell>
+      <PriceCheckPanel lastItem={lastItem} onNotify={onNotify} />
 
       <TuffShell>
         <TuffShellHeader
@@ -250,15 +129,9 @@ export function EconomyAndPricePanel({
                 <option value="Runes">Runes</option>
                 <option value="Ritual">Ritual / Omens</option>
               </TuffSelect>
-              <button type="button" className="btn" disabled={loadingEcon} onClick={() => void loadEconomy(econType)}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 16h5v5" />
-                </svg>
+              <RefreshActionButton size={13} aria-busy={loadingEcon} type="button" className="btn" disabled={loadingEcon} onClick={() => void loadEconomy(econType)}>
                 <span>{loadingEcon ? "..." : "Atualizar"}</span>
-              </button>
+              </RefreshActionButton>
             </>
           }
         />

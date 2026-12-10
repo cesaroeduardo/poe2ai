@@ -6,6 +6,7 @@ import skillNames from "../vendor/guia/skills-seed.json";
 import { launchSkillEntries, POE2_LAUNCH_GEMS } from "../shared/poe2-launch-gems";
 import { EmptyState } from "./EmptyState";
 import { resolveItemIconUrl } from "../shared/item-icons";
+import { getSupportGemIconUrl } from "../shared/support-gem-icons";
 import { TuffSearchField, TuffSelect } from "./FormControls";
 import "./build-skills.css";
 
@@ -15,6 +16,12 @@ type Gem = {
   id: string; name: string; tier?: number; type?: string;
   tags?: string; weapon?: string; persistent?: boolean; icon?: number;
   requirements?: Record<string, SkillRequirements>;
+  className?: "Duelist" | "Shadow";
+  ascendancy?: "Knight" | "Infiltrator";
+  grant?: "ascendancy" | "weapon";
+  iconUrl?: string;
+  partialRequirements?: boolean;
+  previewOnly?: boolean;
 };
 type Entry = {
   key: string; name: string; heading?: string; meta?: Gem; stats?: ImportedGem;
@@ -40,7 +47,13 @@ const gems: Gem[] = [
     tags: gem.tags,
     weapon: gem.weapon,
     persistent: gem.persistent,
-    requirements: gem.requirements
+    requirements: gem.requirements,
+    className: gem.className,
+    ascendancy: gem.ascendancy,
+    grant: gem.grant,
+    iconUrl: gem.iconUrl,
+    partialRequirements: true,
+    previewOnly: gem.previewOnly
   }))
 ];
 const gemsById = new Map(gems.map(gem => [normalized(gem.id), gem]));
@@ -58,6 +71,8 @@ function findGem(name: string) {
 }
 const cleanCatalogName = (name: string) => name.replace(/:\s*\{0\}$/, "");
 const CATEGORIES = [
+  ["Duelist", "Duelista", "⚔"], ["Shadow", "Sombra", "↗"],
+  ["Ascendancy", "Ascendência", "✦"], ["Trap", "Armadilha", "◇"],
   ["Spear", "Lança", "↗"], ["Bow", "Arco", "⌁"], ["Quarterstaff", "Bastão", "╱"],
   ["Dagger", "Adaga", "†"], ["Elemental", "Elemental", "✧"], ["Occult", "Oculta", "✦"],
   ["Primal", "Primal", "❋"], ["Flail", "Mangual", "⚒"], ["Mace", "Maça", "⚒"],
@@ -71,15 +86,15 @@ const WEAPON_ART: Partial<Record<Category, string>> = {
   Flail: "Splintered Flail", Mace: "Lumen Mace", Axe: "Battle Axe", Crossbow: "Makeshift Crossbow", Sword: "Shortsword",
   Spirit: "Uncut Spirit Gem", Support: "Uncut Support Gem", Other: "Uncarved Gemstone"
 };
-const SKILL_ART: Partial<Record<Category, string>> = { Elemental: "Fireball", Occult: "Contagion", Primal: "Pounce" };
+const SKILL_ART: Partial<Record<Category, string>> = { Duelist: "Cyclone", Shadow: "Ethereal Knives", Elemental: "Fireball", Occult: "Contagion", Primal: "Pounce" };
 
 
-function classify(gem?: Gem): Category[] {
+function classifyByKind(gem?: Gem): Category[] {
   if (!gem) return ["Other"];
   if (gem.type === "Support") return ["Support"];
   if (gem.persistent) return ["Spirit"];
   const categories = CATEGORIES.filter(([key]) =>
-    !["Elemental", "Occult", "Primal", "Spirit", "Other", "Support"].includes(key) &&
+    !["Elemental", "Occult", "Primal", "Spirit", "Other", "Support", "Duelist", "Shadow", "Ascendancy"].includes(key) &&
     gem.weapon?.toLowerCase().includes(key.toLowerCase())
   ).map(([key]) => key);
   if (categories.length) return categories;
@@ -88,7 +103,13 @@ function classify(gem?: Gem): Category[] {
   if (gem.type === "Spell" && /\b(fire|cold|lightning|elemental)\b/i.test(gem.tags ?? "")) return ["Elemental"];
   return ["Other"];
 }
-const affinity = (gem?: Gem): string => classify(gem)[0] ?? "Other";
+function classify(gem?: Gem): Category[] {
+  const categories = classifyByKind(gem);
+  if (gem?.className) categories.push(gem.className);
+  if (gem?.ascendancy) categories.push("Ascendancy");
+  return categories;
+}
+const affinity = (gem?: Gem): string => classifyByKind(gem)[0] ?? "Other";
 const allEntries: Entry[] = gems.map(meta => ({ key: meta.id, name: cleanCatalogName(meta.name), meta }))
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
@@ -109,7 +130,7 @@ function importedEntries(set?: PobSkillSet): Entry[] {
 
 function titlePT(entry: Entry) { return entry.meta ? translated.get(normalized(entry.meta.name)) ?? entry.name : entry.name; }
 function match(entry: Entry, query: string) {
-  return !query || normalized([entry.name, entry.heading, titlePT(entry), entry.meta?.name, entry.meta?.tags,
+  return !query || normalized([entry.name, entry.heading, titlePT(entry), entry.meta?.name, entry.meta?.tags, entry.meta?.ascendancy, entry.meta?.className,
     entry.sockets?.map(gem => gem.name).join(" ")].filter(Boolean).join(" ")).includes(query);
 }
 function tierLabel(tier: number) {
@@ -122,6 +143,8 @@ const supportIconUrl = resolveItemIconUrl({ base: "Uncut Support Gem" });
 const GemIcon = memo(function GemIcon({ gem, small = false }: { gem?: Gem; small?: boolean }) {
   const index = gem?.icon;
   const [fallbackFailed, setFallbackFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const iconUrl = gem?.type === "Support" ? getSupportGemIconUrl(gem.id) ?? gem.iconUrl : gem?.iconUrl;
   const pos = index === undefined ? undefined : {
     backgroundImage: "url(" + iconSheet + ")",
     backgroundSize: (columns * 100) + "% " + (rows * 100) + "%",
@@ -130,12 +153,18 @@ const GemIcon = memo(function GemIcon({ gem, small = false }: { gem?: Gem; small
   };
   return <span aria-hidden="true" className={"gem-gallery-icon" + (small ? " is-small" : "")} data-affinity={affinity(gem)}>
     {pos ? <span className="gem-gallery-sprite" style={pos} />
+      : iconUrl && failedUrl !== iconUrl
+        ? <img className="gem-gallery-launch-art" src={iconUrl} loading="lazy" referrerPolicy="no-referrer" alt="" onError={() => setFailedUrl(iconUrl)} />
       : gem?.type === "Support" && supportIconUrl && !fallbackFailed
         ? <img className="gem-gallery-support-art" src={supportIconUrl} loading="lazy" referrerPolicy="no-referrer"
             alt="" title="Arte genérica de gema de suporte" onError={() => setFallbackFailed(true)} />
         : <span className="gem-gallery-fallback">{gem?.type === "Support" ? "◇" : "✦"}</span>}
   </span>;
 });
+
+export function BuildGemIcon({ name }: { name: string }) {
+  return <GemIcon gem={findGem(name)} small />;
+}
 
 const WEAPON_REQUIREMENT_NAMES: Record<string, string> = {
   "Any Martial Weapon": "Qualquer arma marcial",
@@ -144,6 +173,8 @@ const WEAPON_REQUIREMENT_NAMES: Record<string, string> = {
   "Any non-Talisman Melee Martial Weapon": "Qualquer arma marcial corpo a corpo, exceto talismãs",
   "Any Melee Martial Weapon or Unarmed": "Arma marcial corpo a corpo ou desarmado",
   "One Hand Mace": "Maça de uma mão", "Two Hand Mace": "Maça de duas mãos",
+  Swords: "Espadas", Daggers: "Adagas", "Dual Swords": "Duas espadas", "Dual Daggers": "Duas adagas",
+  "One Hand Sword": "Espada de uma mão", "Two Hand Sword": "Espada de duas mãos",
   "Armoured Shield": "Escudo blindado", "Any Shield": "Qualquer escudo",
   Talisman: "Talismã", Unarmed: "Desarmado"
 };
@@ -186,15 +217,54 @@ function GalleryNavIcon({ base, skill, fallback }: { base?: string; skill?: stri
   const gem = skill ? findGem(skill) : undefined;
   return <span className="gem-gallery-nav-art" aria-hidden="true">
     {url && !failed ? <img src={url} alt="" width={22} height={22} referrerPolicy="no-referrer" onError={() => setFailed(true)} />
-      : gem?.icon !== undefined ? <GemIcon gem={gem} small /> : fallback}
+      : gem?.icon !== undefined || gem?.iconUrl ? <GemIcon gem={gem} small /> : fallback}
   </span>;
 }
 
-export default function BuildSkills({ build, onClose }: { build: ImportedDotBuild; onClose: () => void }) {
+export function lookupGemRequirement(name: string, level = 1) {
+  const gem = findGem(name);
+  if (!gem) return null;
+  const rows = gem.requirements;
+  if (!rows) return { persistent: Boolean(gem.persistent) };
+  const exact = rows[String(level)];
+  if (exact) return { ...exact, persistent: Boolean(gem.persistent) };
+  if (gem.partialRequirements) return { persistent: Boolean(gem.persistent) };
+  const levels = Object.keys(rows).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+  const nearest = levels.find((l) => l >= level) ?? levels[levels.length - 1];
+  const stats = nearest !== undefined ? rows[String(nearest)] : undefined;
+  return { ...(stats ?? {}), persistent: Boolean(gem.persistent) };
+}
+
+export function getGemDisplayTitle(name: string): string {
+  const gem = findGem(name);
+  return gem ? translated.get(normalized(gem.name)) ?? cleanCatalogName(gem.name) : name;
+}
+
+export function isGemSupport(name: string): boolean {
+  return findGem(name)?.type === "Support";
+}
+
+export function isGemPersistent(name: string): boolean {
+  return Boolean(findGem(name)?.persistent);
+}
+
+export default function BuildSkills({
+  build,
+  onClose,
+  pickMode
+}: {
+  build: ImportedDotBuild;
+  onClose: () => void;
+  pickMode?: {
+    kind: "skill" | "support";
+    heading?: string;
+    onPick: (gemName: string) => void;
+  };
+}) {
   const sets = build.skillSets ?? [];
   const [id, setId] = useState(() => sets.find(s => s.id === build.activeSkillSet)?.id ?? sets[0]?.id ?? "");
-  const [scope, setScope] = useState<"build" | "catalog">("build");
-  const [category, setCategory] = useState<Category | null>(null);
+  const [scope, setScope] = useState<"build" | "catalog">(pickMode ? "catalog" : "build");
+  const [category, setCategory] = useState<Category | null>(pickMode?.kind === "support" ? "Support" : null);
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(72);
   const [selected, setSelected] = useState<string | null>(null);
@@ -219,8 +289,10 @@ export default function BuildSkills({ build, onClose }: { build: ImportedDotBuil
     })
   )), [built]);
   const filtered = useMemo(() => (scope === "build" ? built : allEntries).filter(entry =>
+    (!pickMode || (!entry.meta?.grant && !entry.meta?.previewOnly)) &&
+    (!pickMode || (pickMode.kind === "support" ? entry.meta?.type === "Support" : entry.meta?.type !== "Support")) &&
     (!category || classify(entry.meta).includes(category)) && match(entry, normalized(query))
-  ).slice().sort((a, b) => (a.meta?.tier || Infinity) - (b.meta?.tier || Infinity)), [scope, built, category, query]);
+  ).slice().sort((a, b) => (a.meta?.tier || Infinity) - (b.meta?.tier || Infinity)), [scope, built, category, query, pickMode]);
   const bands = useMemo(() => {
     const map = new Map<number, Entry[]>();
     for (const entry of filtered.slice(0, limit)) {
@@ -245,7 +317,10 @@ export default function BuildSkills({ build, onClose }: { build: ImportedDotBuil
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="gem-gallery tuff-shell" aria-label="Visão das gemas">
       <header className="gem-gallery-header">
-        <div><h2 id={titleId}>Skills e gemas</h2><p>{build.name}</p></div>
+        <div>
+          <h2 id={titleId}>{pickMode ? (pickMode.kind === "support" ? "Lapidar gema de suporte" : "Lapidar gema de habilidade") : "Skills e gemas"}</h2>
+          <p>{pickMode?.heading ?? build.name}</p>
+        </div>
         <TuffSearchField aria-label="Buscar gemas" placeholder="Buscar gemas" value={query}
           onChange={event => changeQuery(event.target.value)} onClear={() => changeQuery("")} />
         <button ref={closeButton} type="button" className="stg-close-btn" aria-label="Fechar skills e gemas" onClick={onClose}>×</button>
@@ -279,7 +354,13 @@ export default function BuildSkills({ build, onClose }: { build: ImportedDotBuil
                   const isUsed = scope === "catalog" && used.has(entry.meta?.id ?? normalized(entry.name));
                   return <button key={entry.key} type="button" className="gem-gallery-card"
                     data-affinity={affinity(entry.meta)} data-muted={entry.active === false || undefined}
-                    aria-pressed={entry.key === selected} onClick={() => setSelected(entry.key === selected ? null : entry.key)}>
+                    aria-pressed={entry.key === selected}
+                    onClick={() => setSelected(entry.key === selected ? null : entry.key)}
+                    onDoubleClick={() => {
+                      if (pickMode) {
+                        pickMode.onPick(entry.meta?.name ? cleanCatalogName(entry.meta.name) : entry.name);
+                      }
+                    }}>
                     {isUsed && <span className="gem-gallery-card-badge" title="Na build" aria-label="Na build">✓</span>}
                     {entry.active === false && <span className="gem-gallery-card-badge is-disabled" title="Desativada na build" aria-label="Desativada na build">–</span>}
                     <GemIcon gem={entry.meta} />
@@ -300,6 +381,9 @@ export default function BuildSkills({ build, onClose }: { build: ImportedDotBuil
             <div className="gem-gallery-detail-title"><GemIcon gem={detail.meta} /><div><strong>{titlePT(detail)}</strong>
               {detail.meta?.name && !detail.meta.name.includes("{0}") && titlePT(detail) !== detail.meta.name && <small>{detail.meta.name}</small>}
               {detail.heading && <small>Grupo: {detail.heading}</small>}
+              {detail.meta?.ascendancy && <small>Concedida por {detail.meta.ascendancy}</small>}
+              {detail.meta?.grant === "weapon" && <small>Habilidade concedida pela arma</small>}
+              {detail.meta?.previewOnly && <small>Prévia. Disponibilidade ainda não confirmada.</small>}
             </div></div>
             <p>{[
               detail.meta?.tier ? "Tier " + tierLabel(detail.meta.tier) : null,
@@ -308,6 +392,17 @@ export default function BuildSkills({ build, onClose }: { build: ImportedDotBuil
               detail.active === false ? "Desativada na build" : detail.stats ? "Na build" : null
             ].filter(Boolean).join(" · ")}</p>
             {detail.meta?.tags && <p>{detail.meta.tags}</p>}
+            {pickMode && (
+              <div className="character-build-actions" style={{ justifyContent: "flex-start", margin: "6px 0" }}>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => pickMode.onPick(detail.meta?.name ? cleanCatalogName(detail.meta.name) : detail.name)}
+                >
+                  {pickMode.kind === "support" ? "Adicionar suporte" : "Adicionar skill à build"}
+                </button>
+              </div>
+            )}
             <GemRequirements gem={detail.meta} importedLevel={detail.stats?.level} />
             {!!detail.sockets?.length && <ul className="gem-gallery-supports" aria-label="Gemas vinculadas">
               {detail.sockets.map((gem, index) => <li key={index} data-muted={!gem.enabled || undefined}>

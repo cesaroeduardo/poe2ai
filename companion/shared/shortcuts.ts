@@ -3,6 +3,7 @@ export const SHORTCUTS = [
   { id: "toggleOverlays", title: "Ativar ou desativar overlays", description: "Liga ou desliga os overlays do Companion.", initial: "Alt+Shift+O" },
   { id: "toggleMapHud", title: "Mostrar ou ocultar HUD de mapa", description: "Alterna o painel de tempo de mapa e progresso.", initial: null },
   { id: "quickRegex", title: "Abrir ou fechar Quick Regex", description: "Abre a lista rápida de regex favoritas.", initial: "Alt+R" },
+  { id: "buildOverlay", title: "Abrir ou fechar overlay da build", description: "Consulta gemas, equipamentos e notas da build ativa.", initial: "Alt+B" },
   { id: "itemComparison", title: "Abrir ou fechar comparador de itens", description: "Mostra a comparação e os controles para registrar o item copiado.", initial: null },
   { id: "lockHud", title: "Travar ou destravar HUD", description: "Alterna entre mover o HUD e deixar os cliques passarem.", initial: "Alt+Shift+L" }
 ] as const;
@@ -41,6 +42,11 @@ export function getShortcutBindings(settings: {
       const key = parseAccelerator(value);
       if (key) bindings[id] = key;
     }
+  }
+  // Migrate existing users without stealing an Alt+B they already configured.
+  if (settings.shortcutBindings?.buildOverlay === undefined &&
+      SHORTCUTS.some(({ id }) => id !== "buildOverlay" && bindings[id] === bindings.buildOverlay)) {
+    bindings.buildOverlay = null;
   }
   return bindings;
 }

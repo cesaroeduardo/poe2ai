@@ -32,11 +32,11 @@ describe("published 1.0 gems", () => {
       new URL("../companion/shared/poe2-launch-gems.json", import.meta.url),
       "utf8"
     );
-    expect(companion).toBe(web);
+    expect(JSON.parse(companion)).toEqual(JSON.parse(web));
     expect(POE2_LAUNCH_GEMS.map((gem) => gem.name)).toEqual(
-      expect.arrayContaining(["Shroud", "Bloodied Blade", "Conceal", "Volatile Shades", "Nightmare"])
+      expect.arrayContaining(["Shroud", "Bloodied Blade", "Conceal", "Volatile Shades", "Nightmare", "Seething Metal", "Liberator's Chariot"])
     );
-    for (const unpublished of ["Slicing Winds", "Seething Metal", "Infiltrator", "Liberator's Chariot"]) {
+    for (const unpublished of ["Slicing Winds", "Infiltrator"]) {
       expect(POE2_LAUNCH_GEMS.map((gem) => gem.name)).not.toContain(unpublished);
     }
     expect(POE2_LAUNCH_GEMS.find((gem) => gem.name === "Conceal")?.type).toBe("Support");

@@ -1,16 +1,19 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import type { CompanionCharacter } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
+import { TrashIcon } from "./BuildIcons";
 import { windowContentTop } from "./window-content-bounds";
 import "./character-switcher.css";
 
 export function CharacterSwitcher({
   characters,
   onSelect,
+  onDelete,
   onError
 }: {
   characters: CompanionCharacter[];
   onSelect: (id: string) => Promise<{ ok: boolean }>;
+  onDelete: (character: CompanionCharacter) => void;
   onError: () => void;
 }) {
   const id = useId();
@@ -96,14 +99,26 @@ export function CharacterSwitcher({
       className="char-switch-popover">
       <div className="char-switch-heading">Outros personagens</div>
       {characters.map((character) => (
-        <button type="button" key={character.id} className="char-switch-card" disabled={pending !== null}
+        <div key={character.id} className="char-switch-row">
+          <button type="button" className="char-switch-card" disabled={pending !== null}
           onClick={() => void select(character.id)}>
           <ClassCrest className={character.class} ascendancy={character.ascendancy} size={34} />
           <span>
             <strong>{character.name}</strong>
             <small>{[character.ascendancy || character.class, character.level != null ? "Nv. " + character.level : null].filter(Boolean).join(" · ")}</small>
           </span>
-        </button>
+          </button>
+          <button type="button" className="btn danger char-delete-icon char-delete-from-card"
+            aria-label={`Excluir ${character.name}`} title="Excluir personagem" aria-haspopup="dialog"
+            disabled={pending !== null}
+            onClick={() => {
+              panelRef.current?.hidePopover();
+              triggerRef.current?.focus({ preventScroll: true });
+              onDelete(character);
+            }}>
+            <TrashIcon />
+          </button>
+        </div>
       ))}
     </div>
   </>;

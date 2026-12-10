@@ -1,4 +1,5 @@
-import { getShortcutBindings } from "../shared/shortcuts";
+import { RefreshActionButton } from "./RefreshActionButton";
+import { getShortcutBindings, shortcutLabel } from "../shared/shortcuts";
 import React, { useEffect, useMemo, useState } from "react";
 import { SurfaceNotice, type NoticeTone } from "./SurfaceNotice";
 import { EmptyState } from "./EmptyState";
@@ -6,9 +7,10 @@ import { TuffTextField } from "./FormControls";
 import skillsSeed from "../vendor/guia/skills-seed.json";
 import { launchSkillEntries } from "../shared/poe2-launch-gems";
 import { findPoe2Class, POE2_CLASSES } from "../shared/poe2-classes";
-import { type CompanionSlot, type CompanionSnapshot } from "../shared/types";
+import { type CompanionCharacter, type CompanionSlot, type CompanionSnapshot } from "../shared/types";
 import { ClassCrest } from "./ClassCrest";
 import { CharacterSwitcher } from "./CharacterSwitcher";
+import { CharacterDeleteDialog } from "./CharacterDeleteDialog";
 import appIconUrl from "../build/tray-icon.png";
 import authLogoUrl from "../build/icon.png";
 import { CraftPanel } from "./CraftPanel";
@@ -17,6 +19,9 @@ import { BuildComparatorPanel } from "./PobComparatorPanel";
 import { SessionPanel } from "./SessionPanel";
 import { HomeSessionOverview } from "./HomeSessionOverview";
 import { BuildGearMatch } from "./BuildGearMatch";
+import { FileTextIcon, PlusIcon, SigmaIcon, TrashIcon } from "./BuildIcons";
+import { KeyCombo } from "./KeyHint";
+import "./build-workspace.css";
 import { CharacterBuildDialog } from "./CharacterBuildDialog";
 import { SettingsDialog } from "./SettingsDialog";
 import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
@@ -50,8 +55,10 @@ export function App() {
   const [notice, setNotice] = useState<{ text: string; type: NoticeTone } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "regex" | "craft" | "pob2">("main");
+  const [buildSection, setBuildSection] = useState<"overview" | "comparison">("overview");
   const [showCharModal, setShowCharModal] = useState(false);
-  const [buildDialog, setBuildDialog] = useState<"details" | "import" | null>(null);
+  const [characterToDelete, setCharacterToDelete] = useState<CompanionCharacter | null>(null);
+  const [buildDialog, setBuildDialog] = useState<"details" | "import" | "create" | null>(null);
   const [craftAutoLoad, setCraftAutoLoad] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -72,6 +79,12 @@ export function App() {
         setCraftAutoLoad((n) => n + 1);
         return;
       }
+      if (tab === "build-overview") {
+        setBuildSection("overview");
+        setActiveTab("pob2");
+        return;
+      }
+      if (tab === "pob2") setBuildSection("comparison");
       if (tab === "pob2" || tab === "main" || tab === "session" || tab === "economy" || tab === "regex" || tab === "craft") {
         setActiveTab(tab);
       }
@@ -111,6 +124,7 @@ export function App() {
     setShowLoginEntry(true);
     setShowSettings(false);
     setShowCharModal(false);
+    setCharacterToDelete(null);
     setBuildDialog(null);
     setActiveTab("main");
     setAuthMode("signin");
@@ -279,6 +293,7 @@ export function App() {
     updateStatus,
     settings
   } = snapshot;
+  const buildOverlayShortcut = getShortcutBindings(settings).buildOverlay;
 
 
   if (!linkStatus.linked) {
@@ -417,38 +432,25 @@ export function App() {
           <button
             type="button"
             className={`tab-btn ${activeTab === "pob2" ? "active" : ""}`}
-            onClick={() => setActiveTab("pob2")}
+            onClick={() => {
+              if (activeTab !== "pob2") setBuildSection("overview");
+              setActiveTab("pob2");
+            }}
           >
             Build
           </button>
         </nav>
 
         <div className="row" style={{ gap: 6 }}>
-          <button
+          <RefreshActionButton
             type="button"
             className="icon-btn"
             title={syncStatus.syncing ? "Sincronizando..." : "Sincronizar agora"}
             aria-label="Sincronizar agora"
+            aria-busy={syncStatus.syncing}
             onClick={() => void window.luminarch.syncNow()}
             disabled={syncStatus.syncing || !linkStatus.linked}
-          >
-            <svg
-              className={syncStatus.syncing ? "icon-spin" : ""}
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
-            </svg>
-          </button>
+          />
           <button
             type="button"
             className="icon-btn"
@@ -493,19 +495,58 @@ export function App() {
 
       {activeTab === "pob2" && (
         <div className="build-tab">
-          <BuildComparatorPanel lastItem={lastItem} equippedGear={equippedGear} importedBuild={importedBuild} />
-          {activeCharacter ? (
-            <CharacterBuildDialog key={activeCharacter.id} inline character={activeCharacter} build={importedBuild}
-              gear={equippedGear} hasUnassignedBuild={hasUnassignedBuild} initialMode="details" />
-          ) : (
-            <TuffShell>
-              <TuffShellHeader title="Detalhes da Build" />
-              <TuffPanel>
-                <EmptyState compact title="Nenhum personagem ativo" description="Crie um personagem para importar e acompanhar a build."
-                  action={{ label: "Criar personagem", onClick: openNewCharModal }} />
-              </TuffPanel>
-            </TuffShell>
+          <TuffShell className="build-workspace">
+            <TuffShellHeader
+              icon={<FileTextIcon size={16} />}
+              title="Build"
+              subtitle={activeCharacter ? "Planejamento e comparação para " + activeCharacter.name : "Monte e acompanhe a build do seu personagem."}
+              aside={
+                <button
+                  type="button"
+                  className="btn build-btn-icon"
+                  disabled={!settings.overlayEnabled || !importedBuild}
+                  title={!settings.overlayEnabled ? "Ative os overlays em Configurações." : !importedBuild ? "Vincule uma build ao personagem primeiro." : undefined}
+                  onClick={() => void window.luminarch.toggleBuildOverlay().catch(() =>
+                    setNotice({ text: "Não foi possível abrir o overlay da build.", type: "error" })
+                  )}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="14" rx="2" />
+                    <path d="M11 21h2M13 18v3M7 8h10M7 12h7" />
+                  </svg>
+                  Overlay da build
+                  {buildOverlayShortcut && <KeyCombo keys={shortcutLabel(buildOverlayShortcut)} size="xs" />}
+                </button>
+              }
+            />
+            <TuffPanel className="build-workspace-nav-panel">
+              <nav className="build-workspace-nav" aria-label="Áreas da build">
+                <button type="button" aria-pressed={buildSection === "overview"} onClick={() => setBuildSection("overview")}>
+                  <FileTextIcon /> Minha build
+                </button>
+                <button type="button" aria-pressed={buildSection === "comparison"} onClick={() => setBuildSection("comparison")}>
+                  <SigmaIcon /> Comparador
+                </button>
+              </nav>
+            </TuffPanel>
+          </TuffShell>
+          {buildSection === "comparison" && (
+            <BuildComparatorPanel lastItem={lastItem} equippedGear={equippedGear} importedBuild={importedBuild} />
           )}
+          <div className="build-workspace-content" hidden={buildSection !== "overview"}>
+            {activeCharacter ? (
+              <CharacterBuildDialog key={activeCharacter.id} inline character={activeCharacter} build={importedBuild}
+                gear={equippedGear} hasUnassignedBuild={hasUnassignedBuild} initialMode="details" active={buildSection === "overview"} />
+            ) : (
+              <TuffShell>
+                <TuffShellHeader title="Detalhes da Build" />
+                <TuffPanel>
+                  <EmptyState compact title="Nenhum personagem ativo" description="Crie um personagem para importar e acompanhar a build."
+                    action={{ label: "Criar personagem", onClick: openNewCharModal }} />
+                </TuffPanel>
+              </TuffShell>
+            )}
+          </div>
         </div>
       )}
 
@@ -563,6 +604,7 @@ export function App() {
                     {activeCharacter && (
                       <CharacterSwitcher characters={characters.filter((c) => c.id !== activeCharacter.id)}
                         onSelect={(id) => window.luminarch.selectActiveCharacter(id)}
+                        onDelete={setCharacterToDelete}
                         onError={() => setNotice({ text: "Não foi possível trocar o personagem.", type: "error" })} />
                     )}
                     {activeCharacter && (
@@ -610,7 +652,15 @@ export function App() {
                       {importedBuild ? (
                         <BuildGearMatch build={importedBuild} gear={equippedGear} onOpen={() => setBuildDialog("details")} />
                       ) : (
-                        <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setBuildDialog("import")}>Importar build</button>
+                        <>
+                          <button type="button" className="btn primary build-btn-icon" aria-haspopup="dialog" onClick={() => setBuildDialog("create")}>
+                            <PlusIcon size={13} />
+                            Criar build
+                          </button>
+                          <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setBuildDialog("import")}>
+                            Importar build
+                          </button>
+                        </>
                       )}
                       </div>
                     </div>
@@ -787,6 +837,18 @@ export function App() {
                   </div>
 
                   <div className="row" style={{ justifyContent: "flex-end", marginTop: 4 }}>
+                    {activeCharacter && editingCharId === activeCharacter.id && (
+                      <button
+                        type="button"
+                        className="btn danger char-delete-icon char-delete-edit"
+                        title="Excluir personagem"
+                        aria-label="Excluir personagem"
+                        aria-haspopup="dialog"
+                        onClick={() => setCharacterToDelete(activeCharacter)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    )}
                     <button className="btn" type="button" onClick={() => setShowCharModal(false)}>
                       Cancelar
                     </button>
@@ -799,6 +861,21 @@ export function App() {
             </TuffShell>
           </div>
         </div>
+      )}
+
+      {characterToDelete && (
+        <CharacterDeleteDialog
+          character={characterToDelete}
+          onClose={() => setCharacterToDelete(null)}
+          onDeleted={() => {
+            if (editingCharId === characterToDelete.id) {
+              setShowCharModal(false);
+              setEditingCharId(undefined);
+            }
+            setCharacterToDelete(null);
+            setNotice({ text: "Personagem excluído do Companion.", type: "success" });
+          }}
+        />
       )}
 
       <footer className="footer">

@@ -37,10 +37,46 @@
   background: var(--surface-inset);
   cursor: pointer;
 }
-.char-switch-card + .char-switch-card { margin-top: 4px; }
 .char-switch-card:hover:not(:disabled), .char-switch-card:focus-visible { background: var(--surface-raised); }
 .char-switch-card:focus-visible { outline: 1px solid var(--text-muted); outline-offset: -1px; }
 .char-switch-card:disabled { cursor: wait; }
 .char-switch-card strong, .char-switch-card small { display: block; overflow-wrap: anywhere; }
 .char-switch-card strong { line-height: 1.2; font-size: 12px; }
 .char-switch-card small { color: var(--text-muted); font-size: 11px; }
+
+.char-switch-row {
+  position: relative;
+}
+.char-switch-row + .char-switch-row { margin-top: 4px; }
+.char-switch-row .char-switch-card { padding-inline-end: 42px; }
+.char-delete-icon.btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.char-delete-edit { margin-inline-end: auto; }
+.char-delete-from-card {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.char-switch-row:is(:hover, :focus-within) .char-delete-from-card {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none), (any-pointer: coarse) {
+  .char-delete-from-card { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .char-delete-from-card { transition: none; }
+}
+.character-build-dialog.char-delete-dialog { width: min(410px, calc(100vw - 24px)); }
+.char-delete-dialog p { margin: 0; line-height: 1.55; }
+.char-delete-actions { justify-content: flex-end; margin-top: 16px; }

@@ -1,0 +1,549 @@
+/* Build Creator & Editor — aligned with official TUFFUI tokens in styles.css & form-controls.css */
+
+/* Fixed-size modal & stable tab stage so switching tabs never resizes the dialog */
+.character-build-dialog.has-build-details {
+  width: min(940px, calc(100vw - 32px));
+  height: min(760px, calc(100dvh - var(--app-titlebar-height) - 32px));
+  overflow: hidden;
+}
+
+.character-build-dialog.has-build-details > .tuff-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.character-build-dialog.has-build-details .character-build-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.build-editor-stage {
+  flex: 1;
+  min-height: 440px;
+  height: 440px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.character-build-dialog.has-build-details .build-editor-stage {
+  height: auto;
+  min-height: 0;
+}
+
+.build-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Setup modal */
+.build-setup-dialog {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.build-setup-form {
+  display: grid;
+  gap: 14px;
+}
+
+.build-setup-field {
+  display: grid;
+  gap: 6px;
+}
+
+.build-setup-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.character-build-dialog .status-label,
+.character-build-inline .status-label {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 12px;
+}
+
+.build-class-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.build-class-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.build-class-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.build-class-card.is-active {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.build-class-card-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.build-class-card-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.build-asc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.build-asc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.build-asc-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.build-asc-pill.is-active {
+  border-color: var(--button-edge);
+  background: var(--button);
+  background-origin: border-box;
+  color: var(--button-foreground);
+  font-weight: 600;
+  box-shadow: var(--button-shadow);
+}
+
+.build-setup-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.build-setup-inline-select {
+  display: grid;
+  gap: 4px;
+}
+
+.build-setup-checks {
+  display: grid;
+  gap: 8px;
+}
+
+/* Top bar */
+.build-editor-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.build-editor-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 240px;
+  flex-wrap: wrap;
+}
+
+.build-name-input {
+  font-weight: 650;
+  width: min(240px, 100%);
+}
+
+.build-char-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.build-char-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.build-warnings-trigger {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.build-warnings-list {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.build-warnings-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* TUFFUI Segmented Pill Tabs */
+.build-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.build-section-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface);
+}
+
+.build-section-tabs .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.build-section-count {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.build-section-tabs .tab-btn.active .build-section-count {
+  background: rgba(0, 0, 0, 0.14);
+}
+
+/* Bottom summary strip */
+.build-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.build-summary-metric {
+  display: grid;
+  gap: 2px;
+}
+
+.build-summary-metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.build-summary-metric-value {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.build-summary-metric-value.is-warn {
+  color: var(--negative);
+}
+
+/* Empty state actions */
+.build-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* Notes editor */
+.build-notes-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.build-notes-textarea {
+  flex: 1;
+  min-height: 340px;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.55;
+  resize: none;
+}
+
+/* Export bar */
+.build-export-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Slot editor */
+.build-slot-editor-dialog {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.build-slot-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--surface);
+}
+
+.build-slot-tabs .tab-btn {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.build-slot-mod-row {
+  display: grid;
+  grid-template-columns: 124px 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.build-slot-affix-picker {
+  display: grid;
+  gap: 4px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.build-slot-affix-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.build-slot-affix-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Library dialog */
+.build-library-dialog {
+  width: min(720px, calc(100vw - 32px));
+}
+
+.build-library-list {
+  display: grid;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.build-library-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.build-library-card-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.build-library-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Passive tree editor controls */
+.build-tree-edit-bar {
+  position: absolute;
+  z-index: 3;
+  inset: 72px var(--tree-margin) auto auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.build-tree-weapon-sets {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--surface);
+}
+
+.build-tree-ws-btn {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.build-tree-ws-btn.is-active {
+  background: var(--button);
+  color: var(--button-foreground);
+}
+
+.build-tree-ws-btn.is-set1.is-active {
+  background: rgba(255, 69, 58, 0.28);
+  color: #fca5a5;
+}
+
+.build-tree-ws-btn.is-set2.is-active {
+  background: rgba(48, 209, 88, 0.24);
+  color: #86efac;
+}
+
+.build-tree-stats-drawer {
+  position: absolute;
+  z-index: 4;
+  top: 120px;
+  right: var(--tree-margin);
+  width: min(320px, 84vw);
+  max-height: calc(100% - 190px);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+
+.build-tree-stats-list {
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.build-tree-spec-controls {
+  position: absolute;
+  z-index: 3;
+  inset: 72px auto auto var(--tree-margin);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.build-tree-spec-controls .build-tree-spec {
+  position: static;
+}
+
+/* Skills editor controls */
+.build-skills-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.build-skill-group-card {
+  display: grid;
+  gap: 8px;
+}
+
+.build-skill-group-card.is-main {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.build-skill-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.build-skill-gem-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-inset);
+}
+
+.build-skill-gem-name {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1 1 140px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

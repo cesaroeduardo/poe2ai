@@ -1,9 +1,38 @@
 import type { ShortcutBindings } from "./shortcuts";
 import type { WaystoneCheckResult } from "./poe2-tools";
-import type { ImportedDotBuild } from "./dotbuild";
+import type {
+  BuildWarning,
+  BuildWeaponSetNodes,
+  ImportedDotBuild,
+  PobPassiveSpec,
+  PobSkillSet,
+  PobTargetModKind,
+  SavedBuildSummary,
+  TargetSlotSpec
+} from "./dotbuild";
+import type {
+  PriceCheckFilters,
+  PriceCheckModFilter,
+  PriceCheckPreset,
+  PriceCheckRequest
+} from "./price-check";
 import type { SessionStatsSnapshot } from "../main/session-tracker";
 
-export type { ImportedDotBuild, SessionStatsSnapshot };
+export type {
+  BuildWarning,
+  BuildWeaponSetNodes,
+  ImportedDotBuild,
+  PobPassiveSpec,
+  PobSkillSet,
+  PobTargetModKind,
+  PriceCheckFilters,
+  PriceCheckModFilter,
+  PriceCheckPreset,
+  PriceCheckRequest,
+  SavedBuildSummary,
+  SessionStatsSnapshot,
+  TargetSlotSpec
+};
 
 export const COMPANION_SLOTS = [
   "Weapon",
@@ -168,9 +197,18 @@ export type PriceCheckResponse = {
     accountName: string | null;
     itemName: string;
     itemLevel: number | null;
+    indexedAt?: string | null;
+    corrupted?: boolean;
   }>;
   exaltedPerDivine?: number | null;
   note?: string;
+  cached?: boolean;
+  unresolvedMods?: string[];
+  rateLimit?: {
+    remaining: number | null;
+    limit: number | null;
+    waitSeconds: number;
+  };
 };
 
 export type ConflictNotice = {
