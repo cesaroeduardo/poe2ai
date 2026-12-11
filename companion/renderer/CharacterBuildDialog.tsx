@@ -9,6 +9,7 @@ import type {
 } from "../shared/types";
 import { EmptyState } from "./EmptyState";
 import { BuildGearMatch } from "./BuildGearMatch";
+import { BuildOverview } from "./BuildOverview";
 import { claimTreeEscape } from "../shared/tree-escape";
 import { BuildLibraryDialog } from "./BuildLibraryDialog";
 import { BuildSetupDialog } from "./BuildSetupDialog";
@@ -23,6 +24,7 @@ import {
   FileTextIcon,
   FolderIcon,
   GitBranchIcon,
+  LayoutIcon,
   PlusIcon,
   RedoIcon,
   SaveIcon,
@@ -42,7 +44,16 @@ import { useBuildDraft } from "./useBuildDraft";
 import "./character-build.css";
 import "./build-editor.css";
 
-type EditorSection = "equipment" | "skills" | "notes";
+type EditorSection = "overview" | "equipment" | "skills" | "notes";
+const SECTION_KEY = "luminarch.buildSection";
+const SECTIONS: readonly EditorSection[] = ["overview", "equipment", "skills", "notes"];
+/** The last section stays open for the session (so the Overview reopens as Overview). */
+function readSection(): EditorSection {
+  try {
+    const stored = window.sessionStorage.getItem(SECTION_KEY) as EditorSection | null;
+    return stored && SECTIONS.includes(stored) ? stored : "equipment";
+  } catch { return "equipment"; }
+}
 
 type KeyboardLock = { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void };
 function lockEscape() {
@@ -75,7 +86,11 @@ export function CharacterBuildDialog({
   const closeButton = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<"details" | "import">(initialMode === "import" ? "import" : "details");
-  const [section, setSection] = useState<EditorSection>("equipment");
+  const [section, setSectionState] = useState<EditorSection>(readSection);
+  const setSection = (next: EditorSection) => {
+    setSectionState(next);
+    try { window.sessionStorage.setItem(SECTION_KEY, next); } catch { /* storage unavailable */ }
+  };
   const [setupMode, setSetupMode] = useState<"create" | "edit" | null>(initialMode === "create" ? "create" : null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [editingSlot, setEditingSlot] = useState<CompanionSlot | null>(null);
@@ -287,6 +302,28 @@ export function CharacterBuildDialog({
         activeBuild.skills.length)
     : 0;
 
+  // Shared by the Notas tab and the Overview notes panel.
+  const notesEditor = activeBuild ? (
+    <div className="build-notes-editor">
+      <p className="muted character-build-caption">
+        Anote prioridades de leveling, metas de atributos, chefes ou observações da sua build.
+      </p>
+      <TuffTextArea
+        className="build-notes-textarea"
+        aria-label="Notas da build"
+        placeholder="Ex.: Atos 1–3 focar em resistência a Fogo e velocidade de movimento nas botas..."
+        value={activeBuild.notes.join("\n")}
+        onChange={(e) => {
+          const lines = e.target.value.split(/\r?\n/);
+          update((current) => ({
+            ...current,
+            notes: lines.length === 1 && lines[0] === "" ? [] : lines
+          }));
+        }}
+      />
+    </div>
+  ) : null;
+
   const card = (
     <TuffShell className={inline ? "character-build-inline" : undefined}>
       <TuffShellHeader
@@ -482,6 +519,17 @@ export function CharacterBuildDialog({
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={section === "overview"}
+                  className={`tab-btn${section === "overview" ? " active" : ""}`}
+                  onClick={() => setSection("overview")}
+                  title="Equipamento, skills e árvore lado a lado, sem comparação"
+                >
+                  <LayoutIcon size={13} />
+                  <span>Visão geral</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={section === "equipment"}
                   className={`tab-btn${section === "equipment" ? " active" : ""}`}
                   onClick={() => setSection("equipment")}
@@ -525,7 +573,18 @@ export function CharacterBuildDialog({
               </button>
             </div>
 
-            <div className="build-editor-stage">
+            <div className={`build-editor-stage${section === "overview" ? " is-overview" : ""}`}>
+              {section === "overview" && (
+                <BuildOverview
+                  build={activeBuild}
+                  spiritPool={metrics?.spiritPool ?? 100}
+                  notes={notesEditor}
+                  onChange={update}
+                  onEditSlot={(slot) => setEditingSlot(slot)}
+                  onClearSlot={handleClearSlot}
+                  onTreeAttributes={setTreeAttributes}
+                />
+              )}
               {section === "equipment" && (
                 <BuildGearMatch
                   build={activeBuild}
@@ -543,26 +602,7 @@ export function CharacterBuildDialog({
                 />
               )}
 
-              {section === "notes" && (
-                <div className="build-notes-editor">
-                  <p className="muted character-build-caption">
-                    Anote prioridades de leveling, metas de atributos, chefes ou observações da sua build.
-                  </p>
-                  <TuffTextArea
-                    className="build-notes-textarea"
-                    aria-label="Notas da build"
-                    placeholder="Ex.: Atos 1–3 focar em resistência a Fogo e velocidade de movimento nas botas..."
-                    value={activeBuild.notes.join("\n")}
-                    onChange={(e) => {
-                      const lines = e.target.value.split(/\r?\n/);
-                      update((current) => ({
-                        ...current,
-                        notes: lines.length === 1 && lines[0] === "" ? [] : lines
-                      }));
-                    }}
-                  />
-                </div>
-              )}
+              {section === "notes" && notesEditor}
             </div>
 
             {metrics && (

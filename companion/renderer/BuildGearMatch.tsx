@@ -16,14 +16,18 @@ const ATTRIBUTE_GROUPS = [
 const percentage = (match: Pick<BuildGearSlotMatch, "matched" | "total">) => Math.round(match.matched * 100 / match.total);
 const tone = (match: BuildGearSlotMatch) => !match.matched ? "neutral" : match.matched === match.total ? "positive" : "warning";
 
-export function BuildGearMatch({ build, gear, onOpen, onEditSlot, onClearSlot }: {
+const NO_GEAR: Partial<Record<CompanionSlot, CompanionEquippedGear>> = {};
+
+export function BuildGearMatch({ build, gear, compare = true, onOpen, onEditSlot, onClearSlot }: {
   build: ImportedDotBuild;
   gear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
+  /** Off: only the build's target items, without equipped gear or match percentages. */
+  compare?: boolean;
   onOpen?: () => void;
   onEditSlot?: (slot: CompanionSlot) => void;
   onClearSlot?: (slot: CompanionSlot) => void;
 }) {
-  const slots = useMemo(() => getBuildGearMatches(build, gear), [build, gear]);
+  const slots = useMemo(() => getBuildGearMatches(build, compare ? gear : NO_GEAR), [build, gear, compare]);
   const { matched, different, missing, total } = slots.reduce((sum, match) => ({
     matched: sum.matched + match.matched,
     different: sum.different + match.different,
@@ -58,6 +62,13 @@ export function BuildGearMatch({ build, gear, onOpen, onEditSlot, onClearSlot }:
       </svg>
       <strong className="mono">{percent}</strong>
     </div>
+  );
+
+  if (!compare) return (
+    <section className="build-match is-plain" aria-label="Equipamento da build">
+      <BuildEquipmentBoard key={build.id ?? build.importedAt} build={build} slots={slots} gear={NO_GEAR} compare={false}
+        onEditSlot={onEditSlot} onClearSlot={onClearSlot} />
+    </section>
   );
 
   if (onOpen) return (
@@ -97,10 +108,11 @@ export function BuildGearMatch({ build, gear, onOpen, onEditSlot, onClearSlot }:
   );
 }
 
-function BuildEquipmentBoard({ build, slots, gear, onEditSlot, onClearSlot }: {
+function BuildEquipmentBoard({ build, slots, gear, compare = true, onEditSlot, onClearSlot }: {
   build: ImportedDotBuild;
   slots: BuildGearSlotMatch[];
   gear: Partial<Record<CompanionSlot, CompanionEquippedGear>>;
+  compare?: boolean;
   onEditSlot?: (slot: CompanionSlot) => void;
   onClearSlot?: (slot: CompanionSlot) => void;
 }) {
@@ -120,13 +132,13 @@ function BuildEquipmentBoard({ build, slots, gear, onEditSlot, onClearSlot }: {
     const icon = recommendation ? resolveItemIconUrl(recommendation) : null;
     const base = getInventoryGhostBase(slot, build.className, build.ascendancy);
     const ghost = !icon && base ? resolveItemIconUrl({ base }) : null;
-    const tooltip = match ? label + ": " + name + " · " + percentage(match) + "% de match" : label + ": sem item recomendado";
+    const tooltip = match ? label + ": " + name + (compare ? " · " + percentage(match) + "% de match" : "") : label + ": sem item recomendado";
     return <button type="button" className={"pd-slot " + className + (recommendation ? " filled" : " empty") + (selected === slot ? " selected" : "")}
       data-slot={slot} aria-pressed={selected === slot} aria-controls={panelId} aria-label={tooltip} title={tooltip}
       onClick={() => setSelected(slot)}>
       {icon ? <img className="pd-slot-art" src={icon} alt="" referrerPolicy="no-referrer" loading="lazy" />
         : ghost && <img className="pd-slot-ghost-art" src={ghost} alt="" referrerPolicy="no-referrer" loading="lazy" />}
-      {match && <span className="build-gear-slot-match mono" data-tone={tone(match)} aria-hidden="true">{percentage(match)}%</span>}
+      {match && compare && <span className="build-gear-slot-match mono" data-tone={tone(match)} aria-hidden="true">{percentage(match)}%</span>}
     </button>;
   }
 
@@ -139,40 +151,40 @@ function BuildEquipmentBoard({ build, slots, gear, onEditSlot, onClearSlot }: {
     <div className="build-gear-inspector tuff-inset" id={panelId} aria-label={"Detalhes: " + SLOT_LABELS[selected]}>
       <header className="build-gear-inspector-head">
         <span className="muted">{SLOT_LABELS[selected]}</span>
-        {detail && <StatusPill tone={tone(detail)} size="sm">{percentage(detail)}% de match</StatusPill>}
+        {detail && compare && <StatusPill tone={tone(detail)} size="sm">{percentage(detail)}% de match</StatusPill>}
       </header>
       {detail ? <>
         <div className="build-gear-target">
           <strong>{detail.target.name || detail.target.base || "Item recomendado"}</strong>
           {detail.target.base && detail.target.base !== detail.target.name && <span className="muted">{detail.target.base}</span>}
         </div>
-        <div className="build-gear-equipped"><span className="muted">Equipado</span>
-          <strong>{detail.equipped ? detail.equipped.name || detail.equipped.base : "Slot vazio"}</strong></div>
+        {compare && <div className="build-gear-equipped"><span className="muted">Equipado</span>
+          <strong>{detail.equipped ? detail.equipped.name || detail.equipped.base : "Slot vazio"}</strong></div>}
         {detail.attributes.length ? <div className="build-gear-attributes">
           <div className="build-gear-inspector-head">
             <strong>Atributos recomendados</strong>
-            <span className="muted mono">{detail.matched}/{detail.total}</span>
+            {compare && <span className="muted mono">{detail.matched}/{detail.total}</span>}
           </div>
           {ATTRIBUTE_GROUPS.map(([kind, label]) => {
             const attributes = detail.attributes.filter(attr => (attr.kind ?? "other") === kind);
             if (!attributes.length) return null;
             return <section className="build-gear-attribute-group" key={label} aria-label={label}>
               <h4>{label}</h4>
-              <ul>{attributes.map((attribute, index) => <li key={index} data-matched={attribute.matched}>
-                <span className="build-gear-attribute-icon" title={attribute.matched ? "Encontrado" : "Não encontrado"}>
+              <ul>{attributes.map((attribute, index) => <li key={index} data-matched={compare ? attribute.matched : undefined}>
+                {compare && <span className="build-gear-attribute-icon" title={attribute.matched ? "Encontrado" : "Não encontrado"}>
                   <span aria-hidden="true">{attribute.matched ? "✓" : "–"}</span>
                   <span className="build-gear-sr-only">{attribute.matched ? "Encontrado: " : "Não encontrado: "}</span>
-                </span>
+                </span>}
                 <span>{attribute.text}</span>
               </li>)}</ul>
             </section>;
           })}
-        </div> : <p className="build-gear-inspector-note muted">A build não definiu atributos para este slot. O match usa o nome do item.</p>}
+        </div> : <p className="build-gear-inspector-note muted">{compare ? "A build não definiu atributos para este slot. O match usa o nome do item." : "A build não definiu atributos para este slot."}</p>}
       </> : <div className="build-gear-target">
         <strong>Nenhum item recomendado</strong>
         {gear[selected] && <div className="build-gear-equipped"><span className="muted">Equipado</span>
           <strong>{gear[selected]?.name || gear[selected]?.base}</strong></div>}
-        <span className="muted">Este slot não entra no match.</span>
+        {compare && <span className="muted">Este slot não entra no match.</span>}
       </div>}
       {onEditSlot && (
         <div className="character-build-actions" style={{ marginTop: 10 }}>
