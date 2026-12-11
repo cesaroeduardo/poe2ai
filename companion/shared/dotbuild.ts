@@ -1,6 +1,7 @@
 import { readBuildMod } from "./build-mod-text";
 import type { CompanionSlot } from "./types";
 import { DEFAULT_TREE_VERSION } from "./passive-tree-source";
+import { sanitizeCampaignSelection, type CampaignSelection } from "./campaign-bonuses-layout";
 
 export type PobTargetModKind = "implicit" | "explicit" | "rune" | "enchant" | "other";
 
@@ -54,6 +55,8 @@ export type SavedBuildSummary = {
 
 export type ImportedDotBuild = {
   id?: string;
+  /** Provisional campaign bonuses on the ascendancy ring: bonus id -> chosen option index. */
+  campaignBonuses?: CampaignSelection;
   source?: "imported" | "created";
   updatedAt?: string;
   treeVersion?: string;
@@ -177,6 +180,7 @@ export function exportBuildToJson(build: ImportedDotBuild): string {
     passiveSpecs: build.passiveSpecs ?? [],
     activePassiveSpec: build.activePassiveSpec ?? 0,
     weaponSetSpecs: build.weaponSetSpecs,
+    ...(build.campaignBonuses && Object.keys(build.campaignBonuses).length ? { campaignBonuses: build.campaignBonuses } : {}),
     skillSets: build.skillSets ?? [],
     activeSkillSet: build.activeSkillSet,
     items: Object.values(build.targetSlots)
@@ -381,6 +385,7 @@ export function parseDotBuildText(text: string, fallbackName = "Build Importada"
       const skillSets = Array.isArray(obj.skillSets)
         ? (obj.skillSets as PobSkillSet[]).filter((set) => set && Array.isArray(set.groups))
         : undefined;
+      const campaignBonuses = sanitizeCampaignSelection(obj.campaignBonuses);
       const weaponSetSpecs = obj.weaponSetSpecs && typeof obj.weaponSetSpecs === "object"
         ? (obj.weaponSetSpecs as Record<number, BuildWeaponSetNodes>)
         : undefined;
@@ -394,6 +399,7 @@ export function parseDotBuildText(text: string, fallbackName = "Build Importada"
         ...(passiveSpecs ? { passiveSpecs } : {}),
         ...(typeof obj.activePassiveSpec === "number" ? { activePassiveSpec: obj.activePassiveSpec } : {}),
         ...(weaponSetSpecs ? { weaponSetSpecs } : {}),
+        ...(campaignBonuses ? { campaignBonuses } : {}),
         ...(skillSets ? { skillSets } : {}),
         ...(typeof obj.activeSkillSet === "string" ? { activeSkillSet: obj.activeSkillSet } : {}),
         name: String(obj.name ?? obj.title ?? fallbackName),

@@ -6,6 +6,8 @@ type TreeSprite = { atlas: TreeAtlas; frame: SpriteFrame; width: number; alpha?:
 export type TreePaintNode = {
   id: string; x: number; y: number; radius: number; active: boolean;
   mastery?: TreeSprite; icon?: TreeSprite; rim?: TreeSprite;
+  /** Short label drawn in the medallion (provisional campaign nodes, e.g. "2" for passive points). */
+  glyph?: string;
 };
 type EdgePaths = { normal: Path2D; active: Path2D };
 export type TreeEdgeTile = EdgePaths & { left: number; top: number; right: number; bottom: number };
@@ -193,6 +195,16 @@ function paintMedallion(ctx: CanvasRenderingContext2D, n: TreePaintNode, coverCo
     }
   }
   if (n.icon) sprite(ctx, n.icon, n.x, n.y);
+  if (n.glyph) {
+    ctx.font = `700 ${Math.round(n.radius * 1.05)}px Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = n.radius * .16;
+    ctx.strokeStyle = "#0a0c10";
+    ctx.fillStyle = n.active ? "#f4d59f" : "#a08a66";
+    ctx.strokeText(n.glyph, n.x, n.y + n.radius * .05);
+    ctx.fillText(n.glyph, n.x, n.y + n.radius * .05);
+  }
   if (n.rim) sprite(ctx, n.rim, n.x, n.y);
 }
 

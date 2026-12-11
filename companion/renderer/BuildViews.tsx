@@ -4,7 +4,18 @@ import { TuffSearchField, TuffSelect } from "./FormControls";
 import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
 import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
 import { findPoe2Class } from "../shared/poe2-classes";
-import { DEFAULT_TREE_VERSION, resolvePassiveTreeSource } from "../shared/passive-tree-source";
+import { DEFAULT_TREE_VERSION, resolvePassiveTreeSource, TREE_1_0_REF } from "../shared/passive-tree-source";
+import {
+  CAMPAIGN_NODE_RADIUS,
+  campaignSelectionDiff,
+  campaignSelectionKey,
+  campaignSelectionStats,
+  chooseCampaignOption,
+  layoutCampaignBonuses,
+  toggleCampaignBonus,
+  type CampaignBonusPlacement,
+  type CampaignSelection
+} from "../shared/campaign-bonuses-layout";
 import { tidyTreeStat, treeEdgesFromNodes, variantEffectLabels, type TreeVariantEffect } from "../shared/passive-tree-data";
 import { buildPassiveRoutes, type PassiveRouteLink } from "../shared/passive-route";
 import {
@@ -151,9 +162,12 @@ function PassiveMap({
   onWeaponSetModeChange,
   onNodesChange,
   onTreeAttributes,
-  pending
+  pending,
+  campaign
 }: {
   pending?: { added: ReadonlySet<string>; removed: ReadonlySet<string> };
+  /** Provisional campaign bonuses on the ascendancy ring (1.0 trees only). */
+  campaign?: { selection: CampaignSelection; onChange?: (next: CampaignSelection) => void };
   spec: PobPassiveSpec;
   specIndex: number;
   buildVersion?: string | null;
@@ -178,6 +192,7 @@ function PassiveMap({
   const [retry, setRetry] = useState(0);
   const view = useRef<Box | null>(null);
   const [selected, setSelected] = useState<Point | null>(null);
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState("");
   const drag = useRef<{ x: number; y: number; view: Box; scale: number; moved: boolean } | null>(null);
@@ -294,9 +309,10 @@ function PassiveMap({
     if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
     if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
     return {
+      campaignPoints: tag === TREE_1_0_REF ? layoutCampaignBonuses(ascRadius) : [],
       layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, routeLinks, missingClassStart, missingClassName: resolvedClass?.nameEn
     };
-  }, [data, allocationKey, spec.ascendancyId, ascendancy, className]);
+  }, [data, allocationKey, spec.ascendancyId, ascendancy, className, tag]);
 
   const branchAtlas = useNodeAtlas(tag, Boolean(geometry?.ascBox), geometry?.classArt ? `background-${geometry.classArt}` : undefined);
 
@@ -326,7 +342,7 @@ function PassiveMap({
   const matches = useMemo(() => terms.length ? (geometry?.searchIndex ?? []).filter(entry => matchesPassive(terms, entry.haystack)).map(entry => entry.node) : [], [geometry, terms]);
   const matchedIds = useMemo(() => new Set(matches.map(n => n.id)), [matches]);
   // Build the drawing instructions once per atlas or preset, not once per pointer event.
-  const paintLayers = useMemo<TreePaintLayer[]>(() => (geometry?.layers ?? []).map(layer => ({
+  const paintLayers = useMemo<TreePaintLayer[]>(() => (geometry?.layers ?? []).map((layer): TreePaintLayer => ({
     branch: layer.isBranch, normal: layer.normal, active: layer.active, tiles: layer.tiles,
     nodes: layer.nodes.map(node => {
       const active = Boolean(geometry?.allocated.has(node.id));
@@ -347,7 +363,25 @@ function PassiveMap({
         rim: frames && rim ? { atlas: frames, frame: rim, width: radius * 2 } : undefined
       };
     })
-  })), [geometry, atlas, inactiveAtlas, frames, masteryAtlas, litMasteries]);
+  })).concat(geometry?.campaignPoints.length ? [{
+    // Provisional campaign ring: nodes only, drawn above the ascendancy disc.
+    branch: false, normal: new Path2D(), active: new Path2D(), tiles: [],
+    nodes: geometry.campaignPoints.map(bonus => {
+      const active = Boolean(campaign && bonus.id in campaign.selection);
+      const state = active ? "Allocated" : "Unallocated";
+      const rim = frames?.frames.get(((bonus.kind === "choice" ? "AscendancyFrameMultichoice" : "AscendancyFrameNormal") + state).toLowerCase())
+        ?? frames?.frames.get(("AscendancyFrameNormal" + state).toLowerCase());
+      return {
+        id: bonus.id, x: bonus.x, y: bonus.y, radius: CAMPAIGN_NODE_RADIUS, active, glyph: bonus.glyph,
+        rim: frames && rim ? { atlas: frames, frame: rim, width: CAMPAIGN_NODE_RADIUS * 2 } : undefined
+      };
+    })
+  } as TreePaintLayer] : []), [geometry, atlas, inactiveAtlas, frames, masteryAtlas, litMasteries, campaign]);
+  const selectedCampaign: CampaignBonusPlacement | null = useMemo(
+    () => geometry?.campaignPoints.find(bonus => bonus.id === selectedCampaignId) ?? null,
+    [geometry, selectedCampaignId]
+  );
+  const campaignStats = useMemo(() => campaign ? campaignSelectionStats(campaign.selection) : [], [campaign]);
 
   const selectedRoute = useMemo(() => selected && geometry ? geometry.routeFor(selected.id) : null, [selected, geometry]);
   const routePaint = useMemo(() => {
@@ -374,15 +408,16 @@ function PassiveMap({
       paintPassiveTree(canvas, box, {
         layers: paintLayers, radius: geometry.ascRadius, title: geometry.branchName, disc,
         matches: matchedIds, route: routePaint, pending,
-        selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) } : undefined
+        selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) }
+          : selectedCampaign ? { x: selectedCampaign.x, y: selectedCampaign.y, radius: CAMPAIGN_NODE_RADIUS } : undefined
       });
     };
     schedule();
-  }, [geometry, paintLayers, disc, matchedIds, selected, routePaint, pending, schedule]);
+  }, [geometry, paintLayers, disc, matchedIds, selected, selectedCampaign, routePaint, pending, schedule]);
 
   const aggregatedStats = useMemo(
-    () => (geometry ? aggregatePassiveStats(geometry.visible) : []),
-    [geometry]
+    () => (geometry ? aggregatePassiveStats([...geometry.visible, { stats: campaignStats }]) : []),
+    [geometry, campaignStats]
   );
 
   useEffect(() => {
@@ -391,8 +426,8 @@ function PassiveMap({
       onTreeAttributes({ str: 0, dex: 0, int: 0 });
       return;
     }
-    if (geometry) onTreeAttributes(extractTreeAttributes(geometry.visible));
-  }, [tag, geometry, onTreeAttributes]);
+    if (geometry) onTreeAttributes(extractTreeAttributes([...geometry.visible, { stats: campaignStats }]));
+  }, [tag, geometry, campaignStats, onTreeAttributes]);
 
   const filteredStats = useMemo(() => {
     const q = statsFilter.trim().toLowerCase();
@@ -511,6 +546,15 @@ function PassiveMap({
         const t = treeTransform(view.current ?? geometry.fit, r.width, r.height);
         if (!t.scale) return;
         const x = (e.clientX - r.left - t.x) / t.scale, y = (e.clientY - r.top - t.y) / t.scale;
+        const hitCampaign = geometry.campaignPoints.find(bonus =>
+          Math.hypot(bonus.x - x, bonus.y - y) <= Math.max(9 / t.scale, CAMPAIGN_NODE_RADIUS * 1.15));
+        if (hitCampaign) {
+          setSelected(null);
+          setSelectedCampaignId(hitCampaign.id);
+          if (editable && campaign?.onChange && !e.shiftKey) campaign.onChange(toggleCampaignBonus(campaign.selection, hitCampaign.id));
+          return;
+        }
+        setSelectedCampaignId(null);
         let nearest: Point | null = null;
         let threshold = Infinity;
         for (const node of geometry.points) {
@@ -546,6 +590,48 @@ function PassiveMap({
       onPointerUp={() => { drag.current = null; }}
       onPointerCancel={() => { drag.current = null; }}
       onLostPointerCapture={() => { drag.current = null; }} />
+    {!selected && selectedCampaign && (() => {
+      const bonus = selectedCampaign;
+      const allocated = Boolean(campaign && bonus.id in campaign.selection);
+      const choice = campaign?.selection[bonus.id];
+      const canEdit = editable && Boolean(campaign?.onChange);
+      return <aside className="build-passive-inspector" aria-label="Detalhes do bônus de campanha">
+        <TuffInset className="build-passive-info">
+          <button className="stg-close-btn build-passive-close" type="button" aria-label="Fechar detalhes do bônus" onClick={() => setSelectedCampaignId(null)}>×</button>
+          <div className="build-passive-info-head">
+            <strong>{bonus.title}</strong>
+            {pending?.added.has(bonus.id) ? <StatusPill size="sm" tone="brand">Alteração pendente</StatusPill>
+              : pending?.removed.has(bonus.id) ? <StatusPill size="sm" tone="negative">Remoção pendente</StatusPill>
+              : <StatusPill size="sm" tone={allocated ? "positive" : "neutral"}>{allocated ? "Alocado na build" : "Não alocado"}</StatusPill>}
+          </div>
+          <p className="muted">Bônus de campanha · Ato {bonus.act}{bonus.where ? ` · ${bonus.where}` : ""}</p>
+          {bonus.stats.length > 0 && <ul className="build-passive-stats">{bonus.stats.map((stat, i) => <li key={i}>{stat}</li>)}</ul>}
+          {bonus.points > 0 && <p className="muted">Concede pontos de passiva; não gasta pontos da árvore.</p>}
+          {bonus.options.length > 0 && <>
+            <p className="muted">Escolha uma opção:</p>
+            <ul className="build-campaign-options">
+              {bonus.options.map((option, i) => <li key={i}>
+                <button type="button" className={`btn build-campaign-option${choice === i ? " is-chosen" : ""}`} disabled={!canEdit}
+                  aria-pressed={choice === i}
+                  onClick={() => campaign?.onChange?.(chooseCampaignOption(allocated ? campaign.selection : toggleCampaignBonus(campaign.selection, bonus.id), bonus.id, i))}>
+                  <strong>{option.label}</strong>
+                  {option.stats.some(stat => stat !== option.label) && <span>{option.stats.join(" · ")}</span>}
+                </button>
+              </li>)}
+            </ul>
+            {allocated && choice == null && <p className="muted" role="status">Nenhuma opção escolhida: o bônus não soma atributos ainda.</p>}
+          </>}
+          {bonus.how && <p className="muted build-campaign-how">{bonus.how}</p>}
+          {bonus.warn && <p className="muted">{bonus.warn}</p>}
+          <p className="muted build-campaign-note">Provisório: dados do guia de campanha e posições aproximadas até a GGG publicar estes nós na árvore oficial.</p>
+          {canEdit && <div className="character-build-actions" style={{ marginTop: 8 }}>
+            <button type="button" className={`btn${allocated ? "" : " primary"}`} onClick={() => campaign?.onChange?.(toggleCampaignBonus(campaign.selection, bonus.id))}>
+              {allocated ? "Desalocar bônus" : "Alocar bônus"}
+            </button>
+          </div>}
+        </TuffInset>
+      </aside>;
+    })()}
     {selected && <aside className="build-passive-inspector" aria-label="Detalhes da passiva">
       <TuffInset className="build-passive-info">
           <button className="stg-close-btn build-passive-close" type="button" aria-label="Fechar detalhes da passiva" onClick={() => setSelected(null)}>×</button>
@@ -620,9 +706,10 @@ export function BuildPassives({
   const safeIndex = Math.max(0, Math.min(index, specs.length - 1));
   const spec = specs[safeIndex] ?? specs[0];
   // Tree clicks queue here first. Nothing reaches the build (or disk) until "Aplicar".
-  const [pendingState, setPendingState] = useState<{ key: string; changes: PassiveNodeChange[] }>({ key: "", changes: [] });
+  const [pendingState, setPendingState] = useState<{ key: string; changes: PassiveNodeChange[]; campaign?: CampaignSelection }>({ key: "", changes: [] });
   const savedNodes = spec?.nodes ?? [];
-  const pendingKey = `${safeIndex}|${savedNodes.join(",")}`;
+  const savedCampaign = useMemo(() => build.campaignBonuses ?? {}, [build.campaignBonuses]);
+  const pendingKey = `${safeIndex}|${savedNodes.join(",")}|${campaignSelectionKey(savedCampaign)}`;
   // Pending edits belong to one saved allocation of one tree; any other change drops them unapplied.
   useEffect(() => {
     setPendingState((prev) => prev.key && prev.key !== pendingKey ? { key: "", changes: [] } : prev);
@@ -630,22 +717,44 @@ export function BuildPassives({
   const pendingChanges = pendingState.key === pendingKey ? pendingState.changes : [];
   const pendingNodes = pendingChanges.length ? pendingChanges[pendingChanges.length - 1].nextNodes : savedNodes;
   const diff = useMemo(() => pendingPassiveDiff(savedNodes, pendingNodes), [savedNodes, pendingNodes]);
-  const pendingCount = diff.added.length + diff.removed.length;
-  const pendingPaint = useMemo(() => ({ added: new Set(diff.added.map(String)), removed: new Set(diff.removed.map(String)) }), [diff]);
+  const pendingCampaign = pendingState.key === pendingKey ? pendingState.campaign : undefined;
+  const campaignDiff = useMemo(() => campaignSelectionDiff(savedCampaign, pendingCampaign ?? savedCampaign), [savedCampaign, pendingCampaign]);
+  const addedCount = diff.added.length + campaignDiff.added.length;
+  const removedCount = diff.removed.length + campaignDiff.removed.length;
+  const pendingCount = addedCount + removedCount;
+  const pendingPaint = useMemo(() => ({
+    added: new Set([...diff.added.map(String), ...campaignDiff.added]),
+    removed: new Set([...diff.removed.map(String), ...campaignDiff.removed])
+  }), [diff, campaignDiff]);
+  const viewCampaign = pendingCampaign ?? savedCampaign;
+  const campaignProp = useMemo(() => ({
+    selection: viewCampaign,
+    onChange: onChange ? (next: CampaignSelection) => setPendingState((prev) => ({
+      key: pendingKey, changes: prev.key === pendingKey ? prev.changes : [], campaign: next
+    })) : undefined
+  }), [viewCampaign, onChange, pendingKey]);
   const viewSpec = useMemo(() => spec && pendingCount ? { ...spec, nodes: pendingNodes } : spec, [spec, pendingCount, pendingNodes]);
   if (!spec || !viewSpec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
 
   function handleNodesChange(nextNodes: number[], added: number[], removed: number[], mode: WeaponSetMode) {
     if (!onChange) return;
     const change: PassiveNodeChange = { nextNodes, added, removed, mode };
-    setPendingState((prev) => ({ key: pendingKey, changes: [...(prev.key === pendingKey ? prev.changes : []), change] }));
+    setPendingState((prev) => ({
+      key: pendingKey,
+      changes: [...(prev.key === pendingKey ? prev.changes : []), change],
+      campaign: prev.key === pendingKey ? prev.campaign : undefined
+    }));
   }
 
   function applyPending() {
     if (!onChange || !pendingCount) return;
     const changes = pendingChanges;
+    const campaignNext = pendingCampaign;
     setPendingState({ key: "", changes: [] });
-    onChange((current) => applyPendingPassiveChanges(current, safeIndex, changes));
+    onChange((current) => {
+      const next = applyPendingPassiveChanges(current, safeIndex, changes);
+      return campaignNext ? { ...next, campaignBonuses: campaignNext } : next;
+    });
   }
 
   function discardPending() {
@@ -700,8 +809,8 @@ export function BuildPassives({
       <div className="build-tree-pending-bar" role="status" aria-live="polite">
         <StatusPill size="sm" tone="warning">Alterações não aplicadas</StatusPill>
         <span className="build-tree-pending-counts">
-          {diff.added.length > 0 && <span className="is-added">+{diff.added.length} {diff.added.length === 1 ? "nó" : "nós"}</span>}
-          {diff.removed.length > 0 && <span className="is-removed">−{diff.removed.length} {diff.removed.length === 1 ? "nó" : "nós"}</span>}
+          {addedCount > 0 && <span className="is-added">+{addedCount} {addedCount === 1 ? "nó" : "nós"}</span>}
+          {removedCount > 0 && <span className="is-removed">−{removedCount} {removedCount === 1 ? "nó" : "nós"}</span>}
         </span>
         <span className="muted build-tree-pending-hint">Os atributos já mostram o teste. Nada é salvo até aplicar.</span>
         <div className="build-tree-pending-actions">
@@ -714,6 +823,7 @@ export function BuildPassives({
       key={JSON.stringify([safeIndex, spec.version, build.treeVersion, build.className, spec.ascendancyId, build.ascendancy])}
       spec={viewSpec}
       pending={editable ? pendingPaint : undefined}
+      campaign={campaignProp}
       specIndex={safeIndex}
       buildVersion={build.treeVersion}
       ascendancy={build.ascendancy}

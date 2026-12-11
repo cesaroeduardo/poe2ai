@@ -141,11 +141,11 @@ export function extractTreeAttributes(nodes: Array<{ stats?: string[] }>): { str
         int += v;
         continue;
       }
-      const mStr = stat.match(/\+(\d+)\s+to\s+strength/i);
+      const mStr = stat.match(/\+(\d+)\s+(?:to\s+)?strength\b/i);
       if (mStr) str += Number.parseInt(mStr[1], 10) || 0;
-      const mDex = stat.match(/\+(\d+)\s+to\s+dexterity/i);
+      const mDex = stat.match(/\+(\d+)\s+(?:to\s+)?dexterity\b/i);
       if (mDex) dex += Number.parseInt(mDex[1], 10) || 0;
-      const mInt = stat.match(/\+(\d+)\s+to\s+intelligence/i);
+      const mInt = stat.match(/\+(\d+)\s+(?:to\s+)?intelligence\b/i);
       if (mInt) int += Number.parseInt(mInt[1], 10) || 0;
     }
   }
