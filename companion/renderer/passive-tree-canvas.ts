@@ -16,7 +16,12 @@ type Scene = {
   matches: ReadonlySet<string>;
   route?: { path: Path2D; nodes: TreePaintNode[] };
   selected?: { x: number; y: number; radius: number };
+  /** Unapplied edits: nodes that would be allocated or removed by "Aplicar". */
+  pending?: { added: ReadonlySet<string>; removed: ReadonlySet<string> };
 };
+
+export const PENDING_ADD_COLOR = "#5ee09a";
+export const PENDING_REMOVE_COLOR = "#f87171";
 
 export function treeTransform(box: TreeBox, w: number, h: number) {
   const scale = Math.min(w / box.w, h / box.h);
@@ -142,6 +147,28 @@ export function paintPassiveTree(canvas: HTMLCanvasElement, box: TreeBox, scene:
       ctx.strokeStyle = "#a9adb5";
       ctx.lineWidth = 1.5 / scale;
       ctx.stroke();
+    }
+  }
+
+  if (scene.pending && (scene.pending.added.size || scene.pending.removed.size)) {
+    const { added, removed } = scene.pending;
+    for (const layer of scene.layers) {
+      if (layer.branch && (!radius || !inView(0, 0, radius * 1.32))) continue;
+      for (const n of layer.nodes) {
+        const isAdded = added.has(n.id), isRemoved = !isAdded && removed.has(n.id);
+        if (!isAdded && !isRemoved) continue;
+        const r = detailed && n.radius ? n.radius + 10 : 3.2 / scale;
+        if (!inView(n.x, n.y, r + 8 / scale)) continue;
+        circle(ctx, n.x, n.y, r);
+        ctx.setLineDash(isRemoved ? [7 / scale, 5 / scale] : []);
+        ctx.strokeStyle = "#0a0c10";
+        ctx.lineWidth = 5 / scale;
+        ctx.stroke();
+        ctx.strokeStyle = isAdded ? PENDING_ADD_COLOR : PENDING_REMOVE_COLOR;
+        ctx.lineWidth = 2.6 / scale;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
   }
 

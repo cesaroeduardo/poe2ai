@@ -547,3 +547,23 @@
   align-items: center;
   gap: 6px;
 }
+
+/* Passive tree: unapplied (test) allocations */
+.build-tree-pending-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #f5b54a55;
+  background: var(--surface, #11151c);
+  font-size: 12px;
+}
+.build-tree-pending-counts { display: inline-flex; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.build-tree-pending-counts .is-added { color: #5ee09a; }
+.build-tree-pending-counts .is-removed { color: #f87171; }
+.build-tree-pending-hint { font-size: 11px; }
+.build-tree-pending-actions { display: inline-flex; gap: 6px; margin-left: auto; }
+.build-tree-pending-actions .btn { min-height: 30px; padding: 4px 12px; font-size: 12px; }

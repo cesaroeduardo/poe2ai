@@ -13,11 +13,11 @@ import {
   deallocatePassiveNode,
   extractTreeAttributes
 } from "../shared/passive-tree-edit";
-import { requiredLevelForPassives } from "../shared/build-validation";
 import { StatusPill } from "./StatusPill";
 import { CopyIcon, PlusIcon, SigmaIcon, TrashIcon, XIcon } from "./BuildIcons";
 import { TuffInset } from "./Surface";
 import { EmptyState } from "./EmptyState";
+import { applyPendingPassiveChanges, pendingPassiveDiff, type PassiveNodeChange } from "../shared/passive-pending";
 import { makeAscendancyDisc, paintPassiveTree, roundTreeAtlas, treeTransform, type SpriteFrame, type TreeAtlas, type TreeBox as Box, type TreeEdgeTile, type TreePaintLayer } from "./passive-tree-canvas";
 
 const ZOOM_IN_STEP = .77;
@@ -150,8 +150,10 @@ function PassiveMap({
   weaponSetMode = "all",
   onWeaponSetModeChange,
   onNodesChange,
-  onTreeAttributes
+  onTreeAttributes,
+  pending
 }: {
+  pending?: { added: ReadonlySet<string>; removed: ReadonlySet<string> };
   spec: PobPassiveSpec;
   specIndex: number;
   buildVersion?: string | null;
@@ -371,12 +373,12 @@ function PassiveMap({
       if (zoomInButton.current) zoomInButton.current.disabled = box.w <= MIN_ZOOM_WIDTH;
       paintPassiveTree(canvas, box, {
         layers: paintLayers, radius: geometry.ascRadius, title: geometry.branchName, disc,
-        matches: matchedIds, route: routePaint,
+        matches: matchedIds, route: routePaint, pending,
         selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) } : undefined
       });
     };
     schedule();
-  }, [geometry, paintLayers, disc, matchedIds, selected, routePaint, schedule]);
+  }, [geometry, paintLayers, disc, matchedIds, selected, routePaint, pending, schedule]);
 
   const aggregatedStats = useMemo(
     () => (geometry ? aggregatePassiveStats(geometry.visible) : []),
@@ -555,9 +557,11 @@ function PassiveMap({
               </svg>
             )}
             <strong>{selected.name || `Nó ${selected.id}`}</strong>
-            <StatusPill size="sm" tone={geometry.allocated.has(selected.id) ? "positive" : "neutral"}>
-              {geometry.allocated.has(selected.id) ? "Alocada na build" : "Não alocada"}
-            </StatusPill>
+            {pending?.added.has(selected.id) ? <StatusPill size="sm" tone="brand">Alocação pendente</StatusPill>
+              : pending?.removed.has(selected.id) ? <StatusPill size="sm" tone="negative">Remoção pendente</StatusPill>
+              : <StatusPill size="sm" tone={geometry.allocated.has(selected.id) ? "positive" : "neutral"}>
+                {geometry.allocated.has(selected.id) ? "Alocada na build" : "Não alocada"}
+              </StatusPill>}
           </div>
           <div className="build-passive-route" role="status">
             {geometry.allocated.has(selected.id) ? "Nenhum ponto adicional"
@@ -615,36 +619,37 @@ export function BuildPassives({
   const [weaponSetMode, setWeaponSetMode] = useState<WeaponSetMode>("all");
   const safeIndex = Math.max(0, Math.min(index, specs.length - 1));
   const spec = specs[safeIndex] ?? specs[0];
-  if (!spec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
+  // Tree clicks queue here first. Nothing reaches the build (or disk) until "Aplicar".
+  const [pendingState, setPendingState] = useState<{ key: string; changes: PassiveNodeChange[] }>({ key: "", changes: [] });
+  const savedNodes = spec?.nodes ?? [];
+  const pendingKey = `${safeIndex}|${savedNodes.join(",")}`;
+  // Pending edits belong to one saved allocation of one tree; any other change drops them unapplied.
+  useEffect(() => {
+    setPendingState((prev) => prev.key && prev.key !== pendingKey ? { key: "", changes: [] } : prev);
+  }, [pendingKey]);
+  const pendingChanges = pendingState.key === pendingKey ? pendingState.changes : [];
+  const pendingNodes = pendingChanges.length ? pendingChanges[pendingChanges.length - 1].nextNodes : savedNodes;
+  const diff = useMemo(() => pendingPassiveDiff(savedNodes, pendingNodes), [savedNodes, pendingNodes]);
+  const pendingCount = diff.added.length + diff.removed.length;
+  const pendingPaint = useMemo(() => ({ added: new Set(diff.added.map(String)), removed: new Set(diff.removed.map(String)) }), [diff]);
+  const viewSpec = useMemo(() => spec && pendingCount ? { ...spec, nodes: pendingNodes } : spec, [spec, pendingCount, pendingNodes]);
+  if (!spec || !viewSpec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
 
   function handleNodesChange(nextNodes: number[], added: number[], removed: number[], mode: WeaponSetMode) {
     if (!onChange) return;
-    onChange((current) => {
-      const currentSpecs = current.passiveSpecs?.length
-        ? [...current.passiveSpecs]
-        : [{ title: "Principal", version: current.treeVersion ?? DEFAULT_TREE_VERSION, ascendancyId: current.ascendancy ?? undefined, nodes: [] }];
-      const targetSpec = currentSpecs[safeIndex] ?? currentSpecs[0];
-      currentSpecs[safeIndex] = { ...targetSpec, nodes: nextNodes };
+    const change: PassiveNodeChange = { nextNodes, added, removed, mode };
+    setPendingState((prev) => ({ key: pendingKey, changes: [...(prev.key === pendingKey ? prev.changes : []), change] }));
+  }
 
-      const prevWs = current.weaponSetSpecs?.[safeIndex] ?? { set1: [], set2: [] };
-      const removedSet = new Set(removed);
-      let set1 = prevWs.set1.filter((id) => !removedSet.has(id));
-      let set2 = prevWs.set2.filter((id) => !removedSet.has(id));
-      if (mode === "set1") set1 = [...new Set([...set1, ...added])];
-      if (mode === "set2") set2 = [...new Set([...set2, ...added])];
+  function applyPending() {
+    if (!onChange || !pendingCount) return;
+    const changes = pendingChanges;
+    setPendingState({ key: "", changes: [] });
+    onChange((current) => applyPendingPassiveChanges(current, safeIndex, changes));
+  }
 
-      const nextLevel = current.levelFromPassives
-        ? requiredLevelForPassives(nextNodes.length)
-        : current.level;
-
-      return {
-        ...current,
-        level: nextLevel,
-        passiveSpecs: currentSpecs,
-        activePassiveSpec: safeIndex,
-        weaponSetSpecs: { ...(current.weaponSetSpecs ?? {}), [safeIndex]: { set1, set2 } }
-      };
-    });
+  function discardPending() {
+    setPendingState({ key: "", changes: [] });
   }
 
   function addSpec(duplicate: boolean) {
@@ -691,9 +696,24 @@ export function BuildPassives({
         </>}
       </div>
     )}
+    {editable && pendingCount > 0 && (
+      <div className="build-tree-pending-bar" role="status" aria-live="polite">
+        <StatusPill size="sm" tone="warning">Alterações não aplicadas</StatusPill>
+        <span className="build-tree-pending-counts">
+          {diff.added.length > 0 && <span className="is-added">+{diff.added.length} {diff.added.length === 1 ? "nó" : "nós"}</span>}
+          {diff.removed.length > 0 && <span className="is-removed">−{diff.removed.length} {diff.removed.length === 1 ? "nó" : "nós"}</span>}
+        </span>
+        <span className="muted build-tree-pending-hint">Os atributos já mostram o teste. Nada é salvo até aplicar.</span>
+        <div className="build-tree-pending-actions">
+          <button type="button" className="btn" onClick={discardPending} title="Voltar para a árvore salva">Descartar</button>
+          <button type="button" className="btn primary" onClick={applyPending} title="Aplicar as alterações na build">Aplicar ({pendingCount})</button>
+        </div>
+      </div>
+    )}
     <PassiveMap
       key={JSON.stringify([safeIndex, spec.version, build.treeVersion, build.className, spec.ascendancyId, build.ascendancy])}
-      spec={spec}
+      spec={viewSpec}
+      pending={editable ? pendingPaint : undefined}
       specIndex={safeIndex}
       buildVersion={build.treeVersion}
       ascendancy={build.ascendancy}
