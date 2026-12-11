@@ -114,35 +114,96 @@ export const findCampaignBonus = (id: string) => BY_ID.get(id);
 export const isCampaignBonusId = (id: string) => id.startsWith("campaign:");
 
 /**
- * Approximate cluster centres, in clock degrees (0 = 12 o'clock, clockwise), read from GGG's
- * in-game screenshot: top-left, top-right, right, bottom-right, bottom-left, left.
- * Act order around the ring is our guess. Acts 5 and 6 have no guide data yet, so their
- * slots stay empty.
+ * Provisional layout, measured against the ascendancy disc that BuildViews draws:
+ * the art fills `ascRadius`, and the `maincircle` frame sprite is drawn 2.61 × `ascRadius` wide,
+ * so its dark band spans ≈0.88–1.06 × `ascRadius` with the six clover sockets (at 0°, 60°, …)
+ * bulging out of it. Bonuses sit on the inner edge of that band.
+ *
+ * Each act owns one arc between two sockets, in clock degrees (0 = 12 o'clock, clockwise), going
+ * clockwise from top-left like GGG's screenshot. Acts 5 and 6 have no guide data yet; their arcs stay empty.
  */
-export const CAMPAIGN_ACT_ANGLES: Readonly<Record<number, number>> = { 1: 315, 2: 45, 3: 90, 4: 135, 5: 225, 6: 270 };
-/** Ring radius as a multiple of the ascendancy radius: just inside the circle frame. Tune visually. */
-export const CAMPAIGN_RING_FACTOR = 1.17;
+export const CAMPAIGN_ACT_ANGLES: Readonly<Record<number, number>> = { 1: 330, 2: 30, 3: 90, 4: 150, 5: 210, 6: 270 };
+/** Ring radius as a multiple of the ascendancy radius: on the inner edge of the frame band. */
+export const CAMPAIGN_RING_FACTOR = 0.9;
 /** Distance between neighbouring nodes of a cluster, in tree units along the rim. */
-export const CAMPAIGN_NODE_SPACING = 150;
-export const CAMPAIGN_NODE_RADIUS = 51;
+export const CAMPAIGN_NODE_SPACING = 142;
+/** Extra rim distance between two clusters of the same act. */
+export const CAMPAIGN_GROUP_GAP = 90;
+/** Clusters hold at most this many nodes. */
+export const CAMPAIGN_GROUP_SIZE = 3;
+/** Same scale as the small ascendancy nodes (80), a bit smaller so three fit between sockets. */
+export const CAMPAIGN_NODE_RADIUS = 64;
+/** Frame sockets sit at these clock angles; keep nodes this many degrees clear of them. */
+export const CAMPAIGN_SOCKET_ANGLES = [0, 60, 120, 180, 240, 300] as const;
+export const CAMPAIGN_SOCKET_CLEARANCE = 9;
+/** Minimum free space between a campaign node and an ascendancy node. */
+export const CAMPAIGN_OBSTACLE_GAP = 10;
 
 export type CampaignBonusPlacement = CampaignTreeBonus & { x: number; y: number };
+export type CampaignObstacle = { x: number; y: number; r: number };
 
-/** Positions relative to the centre of the ascendancy circle (the tree's 0,0 when centred). */
-export function layoutCampaignBonuses(ascRadius: number, bonuses: readonly CampaignTreeBonus[] = CAMPAIGN_TREE_BONUSES): CampaignBonusPlacement[] {
+/**
+ * Radius of the ascendancy disc once the campaign ring is shown. Some ascendancies use almost
+ * the whole disc, so grow it just enough for the ring (on the frame's inner edge) to clear
+ * every one of the ascendancy's own nodes.
+ */
+export function campaignAscendancyRadius(baseRadius: number, obstacles: readonly CampaignObstacle[] = []): number {
+  if (!(baseRadius > 0)) return baseRadius;
+  const needed = Math.max(0, ...obstacles.map(o => Math.hypot(o.x, o.y) + o.r + CAMPAIGN_NODE_RADIUS + CAMPAIGN_OBSTACLE_GAP));
+  return Math.max(baseRadius, needed / CAMPAIGN_RING_FACTOR);
+}
+
+/** Splits n bonuses into balanced clusters of at most CAMPAIGN_GROUP_SIZE. */
+export function campaignClusterSizes(count: number): number[] {
+  if (count <= 0) return [];
+  const groups = Math.ceil(count / CAMPAIGN_GROUP_SIZE);
+  return Array.from({ length: groups }, (_, i) => Math.floor(count / groups) + (i < count % groups ? 1 : 0));
+}
+
+/**
+ * Positions relative to the centre of the ascendancy circle (the tree's 0,0 when centred).
+ * `obstacles` are the ascendancy's own nodes (same coordinates); a bonus never overlaps one,
+ * it slides along the rim to the next free spot.
+ */
+export function layoutCampaignBonuses(
+  ascRadius: number,
+  obstacles: readonly CampaignObstacle[] = [],
+  bonuses: readonly CampaignTreeBonus[] = CAMPAIGN_TREE_BONUSES
+): CampaignBonusPlacement[] {
   if (!(ascRadius > 0)) return [];
   const ring = ascRadius * CAMPAIGN_RING_FACTOR;
-  const step = (CAMPAIGN_NODE_SPACING / ring) * (180 / Math.PI);
+  const perDegree = (ring * Math.PI) / 180;
+  const at = (degrees: number) => {
+    const radians = (degrees * Math.PI) / 180;
+    return { x: ring * Math.sin(radians), y: -ring * Math.cos(radians) };
+  };
+  const clear = (degrees: number) => {
+    const delta = (angle: number) => Math.abs((((degrees - angle) % 360) + 540) % 360 - 180);
+    if (CAMPAIGN_SOCKET_ANGLES.some(angle => delta(angle) < CAMPAIGN_SOCKET_CLEARANCE)) return false;
+    const point = at(degrees);
+    return obstacles.every(o => Math.hypot(o.x - point.x, o.y - point.y) >= o.r + CAMPAIGN_NODE_RADIUS + CAMPAIGN_OBSTACLE_GAP);
+  };
   const byAct = new Map<number, CampaignTreeBonus[]>();
   for (const bonus of bonuses) byAct.set(bonus.act, [...(byAct.get(bonus.act) ?? []), bonus]);
   const placed: CampaignBonusPlacement[] = [];
-  for (const [act, group] of byAct) {
+  for (const [act, group] of [...byAct].sort((a, b) => a[0] - b[0])) {
     const centre = CAMPAIGN_ACT_ANGLES[act];
     if (centre == null) continue;
-    group.forEach((bonus, index) => {
-      const degrees = centre + (index - (group.length - 1) / 2) * step;
-      const radians = (degrees * Math.PI) / 180;
-      placed.push({ ...bonus, x: ring * Math.sin(radians), y: -ring * Math.cos(radians) });
+    const sizes = campaignClusterSizes(group.length);
+    const step = CAMPAIGN_NODE_SPACING / perDegree;
+    const gap = CAMPAIGN_GROUP_GAP / perDegree;
+    const width = (group.length - sizes.length) * step + (sizes.length - 1) * (step + gap);
+    let degrees = centre - width / 2;
+    let index = 0;
+    sizes.forEach((size, cluster) => {
+      for (let n = 0; n < size; n++) {
+        if (index > 0) degrees += n === 0 ? step + gap : step;
+        // Slide clockwise past sockets and ascendancy nodes (bounded, so a bad layout cannot hang).
+        for (let guard = 0; !clear(degrees) && guard < 360; guard++) degrees += 0.5;
+        placed.push({ ...group[index], ...at(degrees) });
+        index++;
+      }
+      void cluster;
     });
   }
   return placed;

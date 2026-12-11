@@ -7,6 +7,7 @@ import { findPoe2Class } from "../shared/poe2-classes";
 import { DEFAULT_TREE_VERSION, resolvePassiveTreeSource, TREE_1_0_REF } from "../shared/passive-tree-source";
 import {
   CAMPAIGN_NODE_RADIUS,
+  campaignAscendancyRadius,
   campaignSelectionDiff,
   campaignSelectionKey,
   campaignSelectionStats,
@@ -296,7 +297,10 @@ function PassiveMap({
       routeLinks,
       [...allocated, ...starterIds],
     );
-    const ascRadius = branch.length ? Math.max(1500, ...branch.map(n => Math.hypot(n.x, n.y) + nodeRadius(n) + 70)) : 0;
+    const baseRadius = branch.length ? Math.max(1500, ...branch.map(n => Math.hypot(n.x, n.y) + nodeRadius(n) + 70)) : 0;
+    const branchObstacles = branch.map(n => ({ x: n.x, y: n.y, r: nodeRadius(n) }));
+    // The provisional campaign ring (1.0 only) may need a slightly larger disc to clear the ascendancy's own nodes.
+    const ascRadius = tag === TREE_1_0_REF ? campaignAscendancyRadius(baseRadius, branchObstacles) : baseRadius;
     const searchIndex = points.filter(n => !n.isMastery && !n.classStartIndex?.length && (n.ascendancyId || Math.hypot(n.x, n.y) > ascRadius)).map(n => ({ node: n, haystack: makePassiveSearchIndex(n.name, [...(n.stats ?? []).map(tidyStat), ...variantEffectLabels(n)]) }));
     const full = bounds(points, 650);
     const ascFrame = ascRadius + 140;
@@ -309,7 +313,7 @@ function PassiveMap({
     if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
     if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
     return {
-      campaignPoints: tag === TREE_1_0_REF ? layoutCampaignBonuses(ascRadius) : [],
+      campaignPoints: tag === TREE_1_0_REF ? layoutCampaignBonuses(ascRadius, branchObstacles) : [],
       layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, routeLinks, missingClassStart, missingClassName: resolvedClass?.nameEn
     };
   }, [data, allocationKey, spec.ascendancyId, ascendancy, className, tag]);
@@ -369,8 +373,8 @@ function PassiveMap({
     nodes: geometry.campaignPoints.map(bonus => {
       const active = Boolean(campaign && bonus.id in campaign.selection);
       const state = active ? "Allocated" : "Unallocated";
-      const rim = frames?.frames.get(((bonus.kind === "choice" ? "AscendancyFrameMultichoice" : "AscendancyFrameNormal") + state).toLowerCase())
-        ?? frames?.frames.get(("AscendancyFrameNormal" + state).toLowerCase());
+      // Same round frame for every campaign node, so choice nodes share one coordinate path and look.
+      const rim = frames?.frames.get(("AscendancyFrameNormal" + state).toLowerCase());
       return {
         id: bonus.id, x: bonus.x, y: bonus.y, radius: CAMPAIGN_NODE_RADIUS, active, glyph: bonus.glyph,
         rim: frames && rim ? { atlas: frames, frame: rim, width: CAMPAIGN_NODE_RADIUS * 2 } : undefined
@@ -406,7 +410,7 @@ function PassiveMap({
       const box = view.current ?? geometry.fit;
       if (zoomInButton.current) zoomInButton.current.disabled = box.w <= MIN_ZOOM_WIDTH;
       paintPassiveTree(canvas, box, {
-        layers: paintLayers, radius: geometry.ascRadius, title: geometry.branchName, disc,
+        layers: paintLayers, radius: geometry.ascRadius, disc,
         matches: matchedIds, route: routePaint, pending,
         selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) }
           : selectedCampaign ? { x: selectedCampaign.x, y: selectedCampaign.y, radius: CAMPAIGN_NODE_RADIUS } : undefined

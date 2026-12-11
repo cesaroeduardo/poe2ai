@@ -13,7 +13,7 @@ type EdgePaths = { normal: Path2D; active: Path2D };
 export type TreeEdgeTile = EdgePaths & { left: number; top: number; right: number; bottom: number };
 export type TreePaintLayer = EdgePaths & { branch: boolean; tiles: TreeEdgeTile[]; nodes: TreePaintNode[] };
 type Scene = {
-  layers: TreePaintLayer[]; radius: number; title?: string;
+  layers: TreePaintLayer[]; radius: number;
   disc?: HTMLCanvasElement;
   matches: ReadonlySet<string>;
   route?: { path: Path2D; nodes: TreePaintNode[] };
@@ -126,16 +126,6 @@ export function paintPassiveTree(canvas: HTMLCanvasElement, box: TreeBox, scene:
           ctx.stroke();
         }
       }
-    }
-    if (layer.branch && scene.title && scale * 96 >= 8) {
-      ctx.font = "600 96px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineWidth = 11;
-      ctx.strokeStyle = "#0a0c10";
-      ctx.fillStyle = "#f4d59f";
-      ctx.strokeText(scene.title, 0, -radius * .76);
-      ctx.fillText(scene.title, 0, -radius * .76);
     }
   }
 

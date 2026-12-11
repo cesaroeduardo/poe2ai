@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCampaignTreeBonuses,
-  CAMPAIGN_ACT_ANGLES,
+  CAMPAIGN_NODE_RADIUS,
+  CAMPAIGN_SOCKET_ANGLES,
+  CAMPAIGN_SOCKET_CLEARANCE,
+  campaignAscendancyRadius,
+  campaignClusterSizes,
   CAMPAIGN_EXCLUDED_ENTRIES,
   CAMPAIGN_RING_FACTOR,
   CAMPAIGN_TREE_BONUSES,
@@ -34,14 +38,56 @@ describe("provisional campaign bonuses", () => {
     expect(bonuses[0].options.map(o => o.stats[0])).toEqual(["+5 Dexterity", "+5% Lightning Resistance"]);
   });
 
-  it("places each act as a cluster on the ring at its anchor angle", () => {
+  it("splits each act into balanced clusters of at most three", () => {
+    expect([1, 2, 3, 4, 5, 6, 8].map(campaignClusterSizes)).toEqual([[1], [2], [3], [2, 2], [3, 2], [3, 3], [3, 3, 2]]);
+  });
+
+  it("puts every node, choice or not, on the same ring just inside the frame", () => {
     const placed = layoutCampaignBonuses(1500);
     expect(placed).toHaveLength(CAMPAIGN_TREE_BONUSES.length);
+    expect(placed.some(n => n.kind === "choice") && placed.some(n => n.kind !== "choice")).toBe(true);
     for (const node of placed) expect(Math.hypot(node.x, node.y)).toBeCloseTo(1500 * CAMPAIGN_RING_FACTOR, 3);
-    const act1 = placed.filter(n => n.act === 1);
-    const meanAngle = Math.atan2(act1.reduce((s, n) => s + n.x, 0), -act1.reduce((s, n) => s + n.y, 0)) * 180 / Math.PI;
-    expect((meanAngle + 360) % 360).toBeCloseTo(CAMPAIGN_ACT_ANGLES[1], 0);
+    // The frame band starts at about 0.88 of the ascendancy radius, so the ring sits on its inner edge.
+    expect(CAMPAIGN_RING_FACTOR).toBeGreaterThan(0.85);
+    expect(CAMPAIGN_RING_FACTOR).toBeLessThan(0.95);
     expect(layoutCampaignBonuses(0)).toEqual([]);
+  });
+
+  it("follows act order clockwise from the top-left and keeps clear of sockets and other nodes", () => {
+    const placed = layoutCampaignBonuses(1500);
+    const clock = (n: { x: number; y: number }) => (Math.atan2(n.x, -n.y) * 180 / Math.PI + 360) % 360;
+    // Circular mean of an act's angles, so clusters that straddle 0° are handled.
+    const centre = (act: number) => {
+      const nodes = placed.filter(n => n.act === act);
+      return clock({ x: nodes.reduce((sum, n) => sum + n.x, 0), y: nodes.reduce((sum, n) => sum + n.y, 0) });
+    };
+    const order = [1, 2, 3, 4].map(act => (centre(act) - 300 + 360) % 360);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    for (const node of placed) {
+      for (const socket of CAMPAIGN_SOCKET_ANGLES) {
+        expect(Math.abs((((clock(node) - socket) % 360) + 540) % 360 - 180)).toBeGreaterThanOrEqual(CAMPAIGN_SOCKET_CLEARANCE - 1e-6);
+      }
+    }
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+      expect(Math.hypot(placed[i].x - placed[j].x, placed[i].y - placed[j].y)).toBeGreaterThan(CAMPAIGN_NODE_RADIUS * 2);
+    }
+  });
+
+  it("grows the disc and routes around the ascendancy's own nodes", () => {
+    // A node crowding the rim, as in the Infiltrator: the disc grows so the ring clears it.
+    const crowded = [{ x: 0, y: -1340, r: 80 }, { x: 1300, y: 0, r: 103 }];
+    const radius = campaignAscendancyRadius(1500, crowded);
+    expect(radius).toBeGreaterThan(1500);
+    expect(campaignAscendancyRadius(1500, [{ x: 0, y: 500, r: 80 }])).toBe(1500);
+    expect(campaignAscendancyRadius(0, crowded)).toBe(0);
+    for (const node of layoutCampaignBonuses(radius, crowded)) {
+      for (const o of crowded) expect(Math.hypot(node.x - o.x, node.y - o.y)).toBeGreaterThanOrEqual(o.r + CAMPAIGN_NODE_RADIUS);
+    }
+    // Even on a disc that is too small, a bonus is moved off an obstacle instead of overlapping it.
+    const blocker = layoutCampaignBonuses(1500)[0];
+    for (const node of layoutCampaignBonuses(1500, [{ x: blocker.x, y: blocker.y, r: 80 }])) {
+      expect(Math.hypot(node.x - blocker.x, node.y - blocker.y)).toBeGreaterThanOrEqual(80 + CAMPAIGN_NODE_RADIUS);
+    }
   });
 
   it("feeds base and chosen option stats, and attributes, without spending tree points", () => {
