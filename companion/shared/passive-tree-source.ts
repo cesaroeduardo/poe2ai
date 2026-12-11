@@ -45,6 +45,11 @@ export function resolvePassiveTreeSource({
   const classIds = [className, ascendancy, specAscendancy].map(name => findPoe2Class(name)?.id);
   const launchClass = classIds.includes("Duelist") || classIds.includes("Shadow");
   if (launchClass && !(tag && LAUNCH_CLASS_TAGS.has(tag))) {
+    // Builds created before 1.0 became the default were saved with 0_5, and
+    // imports can carry an older treeVersion. Those classes have no older
+    // playable tree, so show their 1.0 tree instead of blocking the editor.
+    // An unknown explicit version is still reported as unavailable.
+    if (tag || !requested) return { tag: TREE_1_0_REF, unavailable: null };
     return { tag: null, unavailable: "class" };
   }
 

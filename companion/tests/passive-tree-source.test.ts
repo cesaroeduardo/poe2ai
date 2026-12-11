@@ -16,13 +16,30 @@ describe("resolving passive tree data", () => {
   });
 
   it.each(["Duelist", "Sombra", "Knight", "Master-at-Arms", "Master of Arms", "Assassin", "Infiltrator"])(
-    "does not use legacy placeholder nodes for launch class or ascendancy %s",
+    "shows the 1.0 tree instead of legacy placeholder nodes for launch class or ascendancy %s",
     name => {
       expect(resolvePassiveTreeSource({ version: "0_5", editable: true, specAscendancy: name }))
-        .toEqual({ tag: null, unavailable: "class" });
-      expect(resolvePassiveTreeSource({ version: "0_4", editable: false, className: name }).unavailable).toBe("class");
+        .toEqual({ tag: TREE_1_0_REF, unavailable: null });
+      expect(resolvePassiveTreeSource({ version: "0_4", editable: false, className: name }))
+        .toEqual({ tag: TREE_1_0_REF, unavailable: null });
+      expect(resolvePassiveTreeSource({ version: null, buildVersion: "0_5", editable: true, className: name }).tag)
+        .toBe(TREE_1_0_REF);
+      // Imported read-only builds without any version.
+      expect(resolvePassiveTreeSource({ version: null, editable: false, ascendancy: name }).tag).toBe(TREE_1_0_REF);
     }
   );
+
+  it("opens the Shadow Infiltrator build saved with the old 0_5 default", () => {
+    expect(resolvePassiveTreeSource({
+      version: "0_5", buildVersion: "0_5", editable: true,
+      className: "Shadow", ascendancy: "Infiltrator", specAscendancy: "Infiltrator"
+    })).toEqual({ tag: TREE_1_0_REF, unavailable: null });
+  });
+
+  it("still reports an unknown explicit version for launch classes", () => {
+    expect(resolvePassiveTreeSource({ version: "0_6", editable: true, className: "Shadow" }))
+      .toEqual({ tag: null, unavailable: "class" });
+  });
 
   it.each(["Duelist", "Shadow", "Knight", "Master at Arms", "Assassin", "Infiltrator"])(
     "opens the 1.0 tree for launch class or ascendancy %s",
