@@ -1,5 +1,6 @@
 import { readBuildMod } from "./build-mod-text";
 import type { CompanionSlot } from "./types";
+import { DEFAULT_TREE_VERSION } from "./passive-tree-source";
 
 export type PobTargetModKind = "implicit" | "explicit" | "rune" | "enchant" | "other";
 
@@ -95,7 +96,7 @@ export function createEmptyBuild(options: CreateBuildOptions): ImportedDotBuild 
   const now = new Date().toISOString();
   const className = options.className.trim() || "Ranger";
   const ascendancy = options.ascendancy?.trim() || null;
-  const treeVersion = options.treeVersion?.trim() || "0_5";
+  const treeVersion = options.treeVersion?.trim() || DEFAULT_TREE_VERSION;
   const defaultName = options.name?.trim() || `Nova build — ${ascendancy ?? className}`;
   const level = Math.max(1, Math.min(100, Math.round(options.level ?? 1)));
 
@@ -206,14 +207,14 @@ export function exportBuildToPobXml(build: ImportedDotBuild): string {
   const summary = deriveBuildSkillsSummary(build);
   const specs = build.passiveSpecs?.length
     ? build.passiveSpecs
-    : [{ title: "Principal", version: build.treeVersion ?? "0_5", nodes: [] }];
+    : [{ title: "Principal", version: build.treeVersion ?? DEFAULT_TREE_VERSION, nodes: [] }];
   const activeSpec = (build.activePassiveSpec ?? 0) + 1;
 
   const specsXml = specs
     .map((spec) => {
       const attrs = [
         `title="${escapeXml(spec.title || "Principal")}"`,
-        `treeVersion="${escapeXml(spec.version || build.treeVersion || "0_5")}"`,
+        `treeVersion="${escapeXml(spec.version || build.treeVersion || DEFAULT_TREE_VERSION)}"`,
         ...(spec.ascendancyId ? [`ascendClassName="${escapeXml(spec.ascendancyId)}"`] : []),
         `nodes="${spec.nodes.join(",")}"`
       ].join(" ");

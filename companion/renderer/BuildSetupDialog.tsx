@@ -6,6 +6,7 @@ import { XIcon } from "./BuildIcons";
 import { ClassCrest } from "./ClassCrest";
 import { TuffCheckbox, TuffNumberField, TuffSelect, TuffTextField } from "./FormControls";
 import { TuffPanel, TuffShell, TuffShellHeader } from "./Surface";
+import { DEFAULT_TREE_VERSION } from "../shared/passive-tree-source";
 
 export function gearToTargetSlots(
   gear: Partial<Record<CompanionSlot, CompanionEquippedGear>>
@@ -66,7 +67,7 @@ export function BuildSetupDialog({
   const [levelFromPassives, setLevelFromPassives] = useState<boolean>(
     initialBuild?.levelFromPassives ?? true
   );
-  const [treeVersion, setTreeVersion] = useState<string>(initialBuild?.treeVersion ?? "0_5");
+  const [treeVersion, setTreeVersion] = useState<string>(initialBuild?.treeVersion ?? DEFAULT_TREE_VERSION);
   const [seedFromGear, setSeedFromGear] = useState<boolean>(false);
 
   const selectedClass = useMemo(
@@ -235,7 +236,8 @@ export function BuildSetupDialog({
               <label className="build-setup-inline-select">
                 <span className="build-setup-label">Árvore</span>
                 <TuffSelect value={treeVersion} onChange={(e) => setTreeVersion(e.target.value)}>
-                  <option value="0_5">0.5 (Atual)</option>
+                  <option value="1_0">1.0 (Atual)</option>
+                  <option value="0_5">0.5</option>
                   <option value="0_4">0.4</option>
                 </TuffSelect>
               </label>

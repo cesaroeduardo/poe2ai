@@ -4,7 +4,8 @@ import { TuffSearchField, TuffSelect } from "./FormControls";
 import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
 import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
 import { findPoe2Class } from "../shared/poe2-classes";
-import { resolvePassiveTreeSource } from "../shared/passive-tree-source";
+import { DEFAULT_TREE_VERSION, resolvePassiveTreeSource } from "../shared/passive-tree-source";
+import { tidyTreeStat, treeEdgesFromNodes, variantEffectLabels, type TreeVariantEffect } from "../shared/passive-tree-data";
 import { buildPassiveRoutes, type PassiveRouteLink } from "../shared/passive-route";
 import {
   aggregatePassiveStats,
@@ -21,7 +22,9 @@ import { makeAscendancyDisc, paintPassiveTree, roundTreeAtlas, treeTransform, ty
 
 const ZOOM_IN_STEP = .77;
 const MIN_ZOOM_WIDTH = Math.round(350 / ZOOM_IN_STEP ** 5);
-type Node = { x?: number; y?: number; out?: string[]; in?: string[]; name?: string; icon?: string; ascendancyId?: string; stats?: string[]; isKeystone?: boolean; isNotable?: boolean; isJewelSocket?: boolean; isBlighted?: boolean; isAscendancyStart?: boolean; isMastery?: boolean; activeEffectImage?: string; hideConnection?: boolean; classStartIndex?: number[]; isFree?: boolean; isMultipleChoiceOption?: boolean; };
+type Node = { x?: number; y?: number; out?: string[]; in?: string[]; name?: string; icon?: string; ascendancyId?: string; stats?: string[]; isKeystone?: boolean; isNotable?: boolean; isJewelSocket?: boolean; isBlighted?: boolean; isAscendancyStart?: boolean; isMastery?: boolean; activeEffectImage?: string; hideConnection?: boolean; classStartIndex?: number[]; isFree?: boolean; isMultipleChoiceOption?: boolean;
+  isMultipleChoiceVariant?: boolean; variantEffects?: TreeVariantEffect[]; connections?: Array<{ to: number | string; orbitX?: number; orbitY?: number }>; };
+
 type Point = Node & { id: string; x: number; y: number };
 type Edge = { from: number | string; to: number | string; orbitX?: number; orbitY?: number };
 type MapData = { edges?: Edge[]; nodes: Record<string, Node>; classes?: Array<{ name?: string; ascendancies?: Array<{ id: string; name: string }> }> };
@@ -46,7 +49,7 @@ function nodeRadius(node: Node) {
 }
 const validPoint = (node: Node): node is Node & { x: number; y: number } =>
   node && Number.isFinite(node.x) && Number.isFinite(node.y);
-const tidyStat = (stat: string) => stat.replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_m, id, label) => label || id);
+const tidyStat = tidyTreeStat;
 
 function bounds(points: Point[], margin: number): Box {
   const xs = points.map(n => n.x), ys = points.map(n => n.y);
@@ -62,7 +65,7 @@ function zoomBox(box: Box, factor: number, maxWidth: number, focus?: { x: number
   return { x: x - (x - box.x) * ratio, y: y - (y - box.y) * ratio, w, h: box.h * ratio };
 }
 
-const CLASS_ART = ["druid", "huntress", "mercenary", "monk", "ranger", "sorceress", "warrior", "witch"] as const;
+const CLASS_ART = ["druid", "duelist", "huntress", "mercenary", "monk", "ranger", "shadow", "sorceress", "warrior", "witch"] as const;
 type TreeAsset = "skills" | "skills-disabled" | "frame" | "mastery-effect-active" | "mastery-effect-disabled" | "group-background" | `background-${typeof CLASS_ART[number]}`;
 type NodeAtlas = TreeAtlas;
 const atlasCache = new Map<string, NodeAtlas>();
@@ -125,6 +128,8 @@ function frameFor(atlas: NodeAtlas | null, node: Node, active: boolean) {
   const state = active ? "Allocated" : "Unallocated";
   if (node.isAscendancyStart) name = "AscendancyStartNode";
   else if (node.isJewelSocket) name = "JewelFrame" + state;
+  else if (node.ascendancyId && node.isMultipleChoiceVariant && atlas?.frames.has(("AscendancyFrameMultichoice" + state).toLowerCase()))
+    name = "AscendancyFrameMultichoice" + state;
   else if (node.ascendancyId) name = (node.isNotable ? "AscendancyFrameNotable" : "AscendancyFrameNormal") + state;
   else if (node.isKeystone) name = "KeystoneFrame" + state;
   else if (node.isBlighted && node.isNotable) name = "BlightedNotableFrame" + state;
@@ -225,7 +230,7 @@ function PassiveMap({
     if (!points.length) return null;
     const byId = new Map(points.map(n => [n.id, n]));
     const original = new Map(source.map(n => [n.id, n]));
-    const edges: Edge[] = data.edges ?? points.flatMap(n => (n.out ?? []).map(id => ({ from: n.id, to: id })));
+    const edges: Edge[] = data.edges ?? treeEdgesFromNodes(points);
     const paths = { base: { normal: [] as string[], active: [] as string[] }, branch: { normal: [] as string[], active: [] as string[] } };
     const seen = new Set<string>();
     const routeLinks: PassiveRouteLink[] = [];
@@ -275,7 +280,7 @@ function PassiveMap({
       [...allocated, ...starterIds],
     );
     const ascRadius = branch.length ? Math.max(1500, ...branch.map(n => Math.hypot(n.x, n.y) + nodeRadius(n) + 70)) : 0;
-    const searchIndex = points.filter(n => !n.isMastery && !n.classStartIndex?.length && (n.ascendancyId || Math.hypot(n.x, n.y) > ascRadius)).map(n => ({ node: n, haystack: makePassiveSearchIndex(n.name, n.stats?.map(tidyStat)) }));
+    const searchIndex = points.filter(n => !n.isMastery && !n.classStartIndex?.length && (n.ascendancyId || Math.hypot(n.x, n.y) > ascRadius)).map(n => ({ node: n, haystack: makePassiveSearchIndex(n.name, [...(n.stats ?? []).map(tidyStat), ...variantEffectLabels(n)]) }));
     const full = bounds(points, 650);
     const ascFrame = ascRadius + 140;
     const ascBox = ascRadius ? { x: -ascFrame, y: -ascFrame, w: ascFrame * 2, h: ascFrame * 2 } : null;
@@ -417,7 +422,7 @@ function PassiveMap({
   }
 
   if (unavailable === "class") return <EmptyState compact title="Árvore desta classe indisponível"
-    description="A árvore 1.0 desta classe ainda não está disponível no catálogo. Os pontos importados continuam salvos." />;
+    description="Duelista e Sombra só existem na árvore 1.0. Mude a versão da árvore desta build para 1.0 para editar as passivas. Os pontos importados continuam salvos." />;
   if (!editable && !spec.nodes.length && !spec.version && !buildVersion) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
   if (!tag) return <EmptyState compact title="Versão da árvore indisponível" description={`${spec.nodes.length} nós importados. Ainda não há um mapa compatível para ${(spec.version || buildVersion)?.replaceAll("_", ".") || "a versão deste arquivo"}.`} />;
   if (!editable && !spec.nodes.length) return <EmptyState compact title="Nenhum nó alocado" description="Este conjunto não tem passivas alocadas no arquivo." />;
@@ -565,7 +570,13 @@ function PassiveMap({
           </div>
           {selected.stats?.length ? <ul className="build-passive-stats">
             {selected.stats.map((stat, index) => <li key={index}>{tidyStat(stat)}</li>)}
-          </ul> : <p className="muted">Sem descrição adicional no mapa.</p>}
+          </ul> : selected.variantEffects?.length ? null : <p className="muted">Sem descrição adicional no mapa.</p>}
+          {selected.variantEffects?.length ? <>
+            <p className="muted">Escolha uma opção no jogo:</p>
+            <ul className="build-passive-stats">
+              {variantEffectLabels(selected).map((label, index) => <li key={index}>{label}</li>)}
+            </ul>
+          </> : null}
           {editable && !geometry.starterIds.has(selected.id) && (
             <div className="character-build-actions" style={{ marginTop: 8 }}>
               {geometry.allocated.has(selected.id) ? (
@@ -598,7 +609,7 @@ export function BuildPassives({
   const specs = build.passiveSpecs?.length
     ? build.passiveSpecs
     : editable
-      ? [{ title: "Principal", version: build.treeVersion ?? "0_5", ascendancyId: build.ascendancy ?? undefined, nodes: [] }]
+      ? [{ title: "Principal", version: build.treeVersion ?? DEFAULT_TREE_VERSION, ascendancyId: build.ascendancy ?? undefined, nodes: [] }]
       : [];
   const [index, setIndex] = useState(build.activePassiveSpec ?? 0);
   const [weaponSetMode, setWeaponSetMode] = useState<WeaponSetMode>("all");
@@ -611,7 +622,7 @@ export function BuildPassives({
     onChange((current) => {
       const currentSpecs = current.passiveSpecs?.length
         ? [...current.passiveSpecs]
-        : [{ title: "Principal", version: current.treeVersion ?? "0_5", ascendancyId: current.ascendancy ?? undefined, nodes: [] }];
+        : [{ title: "Principal", version: current.treeVersion ?? DEFAULT_TREE_VERSION, ascendancyId: current.ascendancy ?? undefined, nodes: [] }];
       const targetSpec = currentSpecs[safeIndex] ?? currentSpecs[0];
       currentSpecs[safeIndex] = { ...targetSpec, nodes: nextNodes };
 
@@ -640,7 +651,7 @@ export function BuildPassives({
     if (!onChange) return;
     onChange((current) => {
       const currentSpecs = current.passiveSpecs?.length ? [...current.passiveSpecs] : [spec];
-      const base = duplicate ? currentSpecs[safeIndex] : { title: "", version: current.treeVersion ?? "0_5", ascendancyId: current.ascendancy ?? undefined, nodes: [] };
+      const base = duplicate ? currentSpecs[safeIndex] : { title: "", version: current.treeVersion ?? DEFAULT_TREE_VERSION, ascendancyId: current.ascendancy ?? undefined, nodes: [] };
       const nextSpec: PobPassiveSpec = {
         ...base,
         title: duplicate ? `${base.title} (cópia)` : `Árvore ${currentSpecs.length + 1}`,

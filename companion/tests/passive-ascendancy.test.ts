@@ -26,4 +26,17 @@ describe("ascendancy placement", () => {
     expect(findTreeClassStartIndex(undefined, "Shadow")).toBe(-1);
     expect(findTreeClassStartIndex([], "Duelist")).toBe(-1);
   });
+
+  it("matches GGG's Master at Arms spelling and ignores unnamed placeholder ascendancies", () => {
+    const duelist = [{ id: "n1", x: 9000, y: 100, ascendancyId: "Duelist1" }, { id: "n2", x: 9200, y: 100, ascendancyId: "Duelist1" },
+      { id: "n3", x: -9000, y: 0, ascendancyId: "Duelist3" }];
+    const tree = [{ ascendancies: [{ id: "Duelist1", name: "Master at Arms" }, { id: "Duelist2", name: "Knight" },
+      { id: "Duelist3", name: null as unknown as string }] }];
+    for (const name of ["Master of Arms", "Master-at-Arms", "Master at Arms"]) {
+      expect(centerBuildAscendancy(duelist, tree, new Set(), undefined, name).selected?.id).toBe("Duelist1");
+      expect(centerBuildAscendancy(duelist, tree, new Set(), name).selected?.id).toBe("Duelist1");
+    }
+    expect(centerBuildAscendancy(duelist, tree, new Set(["n3"])).selected).toBeUndefined();
+  });
 });
+
