@@ -140,6 +140,27 @@
   overflow: auto;
 }
 .build-passive-inspector > .build-passive-info { position: relative; background: #10151df7; border: 1px solid rgba(255, 255, 255, 0.055); }
+.build-passive-inspector.is-anchored { z-index: 20; }
+.build-tree-hover-card {
+  position: absolute;
+  z-index: 25;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 12px;
+  overflow: hidden;
+  pointer-events: none;
+  background: #10151df7;
+  border: 1px solid #d4a86166;
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .55);
+  font-size: 12px;
+}
+.build-tree-hover-card strong { color: #f1dfb8; }
+.build-tree-hover-card p { margin: 0; font-size: 12px; }
+.build-tree-hover-card .build-passive-stats { margin-top: 4px; }
+.build-tree-hover-card li.is-chosen { color: #f5d08a; }
+.build-tree-hover-state { font-size: 11px; color: #9fb0c6; }
 .build-passive-close { position: absolute; top: 7px; right: 7px; }
 .build-passive-info-head { display: grid; justify-items: start; gap: 5px; padding-right: 28px; }
 .build-passive-info p { margin: 6px 0 0; font-size: 12px; }

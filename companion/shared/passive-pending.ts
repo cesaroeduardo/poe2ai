@@ -50,3 +50,12 @@ export function pendingPassiveDiff(saved: number[], pending: number[]): { added:
     removed: [...savedSet].filter((id) => !pendingSet.has(id))
   };
 }
+
+/**
+ * Whether a tree click is held for "Aplicar" instead of changing the build right away.
+ * With the test mode off clicks apply immediately, but a preview that is already open keeps
+ * collecting changes, so a half-built preview is never mixed into the saved build by accident.
+ */
+export function shouldQueuePassiveChange(testMode: boolean, pendingCount: number): boolean {
+  return testMode || pendingCount > 0;
+}

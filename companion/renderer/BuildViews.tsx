@@ -29,7 +29,8 @@ import { StatusPill } from "./StatusPill";
 import { CopyIcon, PlusIcon, SigmaIcon, TrashIcon, XIcon } from "./BuildIcons";
 import { TuffInset } from "./Surface";
 import { EmptyState } from "./EmptyState";
-import { applyPendingPassiveChanges, pendingPassiveDiff, type PassiveNodeChange } from "../shared/passive-pending";
+import { PASSIVE_HOVER_DELAY_MS, placeNearNode } from "../shared/passive-tooltip";
+import { applyPassiveNodeChange, applyPendingPassiveChanges, pendingPassiveDiff, shouldQueuePassiveChange, type PassiveNodeChange } from "../shared/passive-pending";
 import { makeAscendancyDisc, paintPassiveTree, roundTreeAtlas, treeTransform, type SpriteFrame, type TreeAtlas, type TreeBox as Box, type TreeEdgeTile, type TreePaintLayer } from "./passive-tree-canvas";
 
 const ZOOM_IN_STEP = .77;
@@ -194,6 +195,17 @@ function PassiveMap({
   const view = useRef<Box | null>(null);
   const [selected, setSelected] = useState<Point | null>(null);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
+  // Hover card: opens once the pointer rests on a node, closes on leave, click, pan or zoom.
+  const [hover, setHover] = useState<{ key: string; node?: Point; bonus?: CampaignBonusPlacement } | null>(null);
+  const hoverTimer = useRef<number | null>(null);
+  const hoverKey = useRef<string | null>(null);
+  const [, setAnchorTick] = useState(0);
+  const cancelHover = useCallback(() => {
+    if (hoverTimer.current !== null) { window.clearTimeout(hoverTimer.current); hoverTimer.current = null; }
+    hoverKey.current = null;
+    setHover(null);
+  }, []);
+  useEffect(() => () => { if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current); }, []);
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState("");
   const drag = useRef<{ x: number; y: number; view: Box; scale: number; moved: boolean } | null>(null);
@@ -327,6 +339,7 @@ function PassiveMap({
     function onWheel(event: WheelEvent) {
       if (!canvas) return;
       event.preventDefault();
+      cancelHover();
       const r = canvas.getBoundingClientRect();
       const old = view.current ?? fit;
       const t = treeTransform(old, r.width, r.height);
@@ -340,7 +353,7 @@ function PassiveMap({
     observer.observe(canvas);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     return () => { observer.disconnect(); canvas.removeEventListener("wheel", onWheel); };
-  }, [geometry, schedule, setView]);
+  }, [geometry, schedule, setView, cancelHover]);
 
   const terms = useMemo(() => passiveSearchTerms(query), [query]);
   const matches = useMemo(() => terms.length ? (geometry?.searchIndex ?? []).filter(entry => matchesPassive(terms, entry.haystack)).map(entry => entry.node) : [], [geometry, terms]);
@@ -415,6 +428,8 @@ function PassiveMap({
         selected: selected ? { x: selected.x, y: selected.y, radius: nodeRadius(selected) }
           : selectedCampaign ? { x: selectedCampaign.x, y: selectedCampaign.y, radius: CAMPAIGN_NODE_RADIUS } : undefined
       });
+      // The details card is anchored to the selected node, so it follows pan and zoom.
+      if (selected || selectedCampaign) setAnchorTick(tick => tick + 1);
     };
     schedule();
   }, [geometry, paintLayers, disc, matchedIds, selected, selectedCampaign, routePaint, pending, schedule]);
@@ -438,6 +453,43 @@ function PassiveMap({
     if (!q) return aggregatedStats;
     return aggregatedStats.filter((item) => item.text.toLowerCase().includes(q));
   }, [aggregatedStats, statsFilter]);
+
+  /** The campaign bonus or tree node under a pointer position, if any. */
+  function hitTestAt(clientX: number, clientY: number): { node?: Point; bonus?: CampaignBonusPlacement } | null {
+    const canvas = canvasRef.current;
+    if (!canvas || !geometry) return null;
+    const r = canvas.getBoundingClientRect();
+    const t = treeTransform(view.current ?? geometry.fit, r.width, r.height);
+    if (!t.scale) return null;
+    const x = (clientX - r.left - t.x) / t.scale, y = (clientY - r.top - t.y) / t.scale;
+    const bonus = geometry.campaignPoints.find(b => Math.hypot(b.x - x, b.y - y) <= Math.max(9 / t.scale, CAMPAIGN_NODE_RADIUS * 1.15));
+    if (bonus) return { bonus };
+    let node: Point | undefined;
+    let threshold = Infinity;
+    for (const candidate of geometry.points) {
+      if (candidate.isMastery || (!candidate.ascendancyId && Math.hypot(candidate.x, candidate.y) < ascRadius)) continue;
+      const distance = Math.hypot(candidate.x - x, candidate.y - y);
+      if (distance < threshold && distance <= Math.max(9 / t.scale, nodeRadius(candidate))) { threshold = distance; node = candidate; }
+    }
+    return node ? { node } : null;
+  }
+
+  /** Canvas-pixel position of a tree point, for anchoring cards to nodes. */
+  function screenOf(x: number, y: number, radius: number) {
+    const canvas = canvasRef.current;
+    if (!canvas || !geometry) return null;
+    const r = canvas.getBoundingClientRect();
+    const t = treeTransform(view.current ?? geometry.fit, r.width, r.height);
+    if (!t.scale) return null;
+    return { node: { x: t.x + x * t.scale, y: t.y + y * t.scale, radius: Math.max(8, radius * t.scale) }, canvas: { width: r.width, height: r.height } };
+  }
+
+  function cardStyle(x: number, y: number, radius: number, width: number): React.CSSProperties | undefined {
+    const at = screenOf(x, y, radius);
+    if (!at) return undefined;
+    const place = placeNearNode(at.node, at.canvas, { width });
+    return { left: place.left, right: place.right, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight, width };
+  }
 
   function toggleAllocateNode(node: Point) {
     if (!editable || !geometry || !onNodesChange) return;
@@ -546,35 +598,24 @@ function PassiveMap({
       aria-label="Árvore de passivas. Arraste para mover e use a roda para dar zoom. Use Passivas alocadas para navegar pelo teclado."
       onClick={e => {
         if (suppressClick.current) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        const t = treeTransform(view.current ?? geometry.fit, r.width, r.height);
-        if (!t.scale) return;
-        const x = (e.clientX - r.left - t.x) / t.scale, y = (e.clientY - r.top - t.y) / t.scale;
-        const hitCampaign = geometry.campaignPoints.find(bonus =>
-          Math.hypot(bonus.x - x, bonus.y - y) <= Math.max(9 / t.scale, CAMPAIGN_NODE_RADIUS * 1.15));
-        if (hitCampaign) {
+        const hit = hitTestAt(e.clientX, e.clientY);
+        cancelHover();
+        if (hit?.bonus) {
           setSelected(null);
-          setSelectedCampaignId(hitCampaign.id);
-          if (editable && campaign?.onChange && !e.shiftKey) campaign.onChange(toggleCampaignBonus(campaign.selection, hitCampaign.id));
+          setSelectedCampaignId(hit.bonus.id);
+          if (editable && campaign?.onChange && !e.shiftKey) campaign.onChange(toggleCampaignBonus(campaign.selection, hit.bonus.id));
           return;
         }
         setSelectedCampaignId(null);
-        let nearest: Point | null = null;
-        let threshold = Infinity;
-        for (const node of geometry.points) {
-          if (node.isMastery || (!node.ascendancyId && Math.hypot(node.x, node.y) < ascRadius)) continue;
-          const distance = Math.hypot(node.x - x, node.y - y);
-          if (distance < threshold && distance <= Math.max(9 / t.scale, nodeRadius(node))) {
-            threshold = distance;
-            nearest = node;
-          }
-        }
+        const nearest = hit?.node ?? null;
         setSelected(nearest);
         if (editable && nearest && !e.shiftKey) {
           toggleAllocateNode(nearest);
         }
       }}
+      onPointerLeave={cancelHover}
       onPointerDown={e => {
+        cancelHover();
         if (e.button !== 0) return;
         const r = e.currentTarget.getBoundingClientRect();
         const box = view.current ?? geometry.fit;
@@ -583,11 +624,26 @@ function PassiveMap({
       }}
       onPointerMove={e => {
         const start = drag.current;
+        if (!start && !e.buttons) {
+          // Resting on a node for a moment opens its card; moving to another node restarts the wait.
+          const hit = hitTestAt(e.clientX, e.clientY);
+          const key = hit?.bonus ? `c:${hit.bonus.id}` : hit?.node ? `n:${hit.node.id}` : null;
+          if (key === hoverKey.current) return;
+          cancelHover();
+          if (!key || !hit) return;
+          hoverKey.current = key;
+          hoverTimer.current = window.setTimeout(() => {
+            hoverTimer.current = null;
+            setHover({ key, node: hit.node, bonus: hit.bonus });
+          }, PASSIVE_HOVER_DELAY_MS);
+          return;
+        }
         if (!start || !(e.buttons & 1)) return;
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
         if (!start.moved && Math.hypot(dx, dy) < 4) return;
         if (!start.moved) e.currentTarget.setPointerCapture(e.pointerId);
         start.moved = true;
+        cancelHover();
         suppressClick.current = true;
         setView({ ...start.view, x: start.view.x - dx * start.scale, y: start.view.y - dy * start.scale });
       }}
@@ -599,7 +655,8 @@ function PassiveMap({
       const allocated = Boolean(campaign && bonus.id in campaign.selection);
       const choice = campaign?.selection[bonus.id];
       const canEdit = editable && Boolean(campaign?.onChange);
-      return <aside className="build-passive-inspector" aria-label="Detalhes do bônus de campanha">
+      return <aside className="build-passive-inspector is-anchored" aria-label="Detalhes do bônus de campanha"
+        style={cardStyle(bonus.x, bonus.y, CAMPAIGN_NODE_RADIUS, 300)}>
         <TuffInset className="build-passive-info">
           <button className="stg-close-btn build-passive-close" type="button" aria-label="Fechar detalhes do bônus" onClick={() => setSelectedCampaignId(null)}>×</button>
           <div className="build-passive-info-head">
@@ -636,7 +693,8 @@ function PassiveMap({
         </TuffInset>
       </aside>;
     })()}
-    {selected && <aside className="build-passive-inspector" aria-label="Detalhes da passiva">
+    {selected && <aside className="build-passive-inspector is-anchored" aria-label="Detalhes da passiva"
+      style={cardStyle(selected.x, selected.y, nodeRadius(selected), 300)}>
       <TuffInset className="build-passive-info">
           <button className="stg-close-btn build-passive-close" type="button" aria-label="Fechar detalhes da passiva" onClick={() => setSelected(null)}>×</button>
           <div className="build-passive-info-head">
@@ -686,8 +744,56 @@ function PassiveMap({
           )}
       </TuffInset>
     </aside>}
+    {hover && !(hover.node && hover.node.id === selected?.id) && !(hover.bonus && hover.bonus.id === selectedCampaign?.id) && (() => {
+      const target = hover.bonus ?? hover.node;
+      if (!target) return null;
+      const style = cardStyle(target.x, target.y, hover.bonus ? CAMPAIGN_NODE_RADIUS : nodeRadius(hover.node!), 280);
+      if (hover.bonus) {
+        const bonus = hover.bonus;
+        const allocated = Boolean(campaign && bonus.id in campaign.selection);
+        const choice = campaign?.selection[bonus.id];
+        const state = pending?.added.has(bonus.id) ? "Alteração pendente" : pending?.removed.has(bonus.id) ? "Remoção pendente" : allocated ? "Alocado na build" : "Não alocado";
+        return <div className="build-tree-hover-card" role="tooltip" style={style}>
+          <strong>{bonus.title}</strong>
+          <span className="build-tree-hover-state">{state}</span>
+          <p className="muted">Bônus de campanha · Ato {bonus.act}{bonus.where ? ` · ${bonus.where}` : ""}</p>
+          {bonus.stats.length > 0 && <ul className="build-passive-stats">{bonus.stats.map((stat, i) => <li key={i}>{stat}</li>)}</ul>}
+          {bonus.points > 0 && <p className="muted">Concede pontos de passiva; não gasta pontos da árvore.</p>}
+          {bonus.options.length > 0 && <>
+            <p className="muted">Escolha uma opção:</p>
+            <ul className="build-passive-stats">{bonus.options.map((option, i) => <li key={i} className={choice === i ? "is-chosen" : undefined}>
+              <strong>{option.label}</strong>{option.stats.some(stat => stat !== option.label) ? ` — ${option.stats.join(" · ")}` : ""}
+            </li>)}</ul>
+          </>}
+        </div>;
+      }
+      const node = hover.node!;
+      const isAllocated = geometry.allocated.has(node.id);
+      const route = isAllocated || geometry.starterIds.has(node.id) ? null : geometry.routeFor(node.id);
+      const state = pending?.added.has(node.id) ? "Alocação pendente" : pending?.removed.has(node.id) ? "Remoção pendente"
+        : geometry.starterIds.has(node.id) ? "Ponto de partida" : isAllocated ? "Alocada na build" : "Não alocada";
+      return <div className="build-tree-hover-card" role="tooltip" style={style}>
+        <strong>{node.name || `Nó ${node.id}`}</strong>
+        <span className="build-tree-hover-state">{state}</span>
+        {route && <p className="muted">{route.points} {route.points === 1 ? "ponto" : "pontos"}{node.ascendancyId ? " de ascendência" : " de passiva"} para alocar</p>}
+        {node.stats?.length ? <ul className="build-passive-stats">{node.stats.map((stat, i) => <li key={i}>{tidyStat(stat)}</li>)}</ul> : null}
+        {node.variantEffects?.length ? <>
+          <p className="muted">Escolha uma opção no jogo:</p>
+          <ul className="build-passive-stats">{variantEffectLabels(node).map((label, i) => <li key={i}>{label}</li>)}</ul>
+        </> : null}
+      </div>;
+    })()}
     </div>
   </>;
+}
+
+const PASSIVE_TEST_MODE_KEY = "luminarch.passiveTestMode";
+/** "Modo teste" is remembered for the session; it starts on so nothing is saved by accident. */
+function readPassiveTestMode(): boolean {
+  try { return window.sessionStorage.getItem(PASSIVE_TEST_MODE_KEY) !== "off"; } catch { return true; }
+}
+function writePassiveTestMode(on: boolean) {
+  try { window.sessionStorage.setItem(PASSIVE_TEST_MODE_KEY, on ? "on" : "off"); } catch { /* storage unavailable */ }
 }
 
 export function BuildPassives({
@@ -707,6 +813,9 @@ export function BuildPassives({
       : [];
   const [index, setIndex] = useState(build.activePassiveSpec ?? 0);
   const [weaponSetMode, setWeaponSetMode] = useState<WeaponSetMode>("all");
+  // "Modo teste" on: clicks build a preview that "Aplicar" commits in one go. Off: every click edits the build directly.
+  const [testMode, setTestModeState] = useState(readPassiveTestMode);
+  const setTestMode = (next: boolean) => { setTestModeState(next); writePassiveTestMode(next); };
   const safeIndex = Math.max(0, Math.min(index, specs.length - 1));
   const spec = specs[safeIndex] ?? specs[0];
   // Tree clicks queue here first. Nothing reaches the build (or disk) until "Aplicar".
@@ -733,16 +842,26 @@ export function BuildPassives({
   const viewCampaign = pendingCampaign ?? savedCampaign;
   const campaignProp = useMemo(() => ({
     selection: viewCampaign,
-    onChange: onChange ? (next: CampaignSelection) => setPendingState((prev) => ({
-      key: pendingKey, changes: prev.key === pendingKey ? prev.changes : [], campaign: next
-    })) : undefined
-  }), [viewCampaign, onChange, pendingKey]);
+    onChange: onChange ? (next: CampaignSelection) => {
+      if (!shouldQueuePassiveChange(testMode, pendingCount)) {
+        onChange((current) => ({ ...current, campaignBonuses: next }));
+        return;
+      }
+      setPendingState((prev) => ({
+        key: pendingKey, changes: prev.key === pendingKey ? prev.changes : [], campaign: next
+      }));
+    } : undefined
+  }), [viewCampaign, onChange, pendingKey, testMode, pendingCount]);
   const viewSpec = useMemo(() => spec && pendingCount ? { ...spec, nodes: pendingNodes } : spec, [spec, pendingCount, pendingNodes]);
   if (!spec || !viewSpec) return <EmptyState compact title="Árvore não importada" description="Reimporte a build para incluir as passivas quando estiverem no arquivo." />;
 
   function handleNodesChange(nextNodes: number[], added: number[], removed: number[], mode: WeaponSetMode) {
     if (!onChange) return;
     const change: PassiveNodeChange = { nextNodes, added, removed, mode };
+    if (!shouldQueuePassiveChange(testMode, pendingCount)) {
+      onChange((current) => applyPassiveNodeChange(current, safeIndex, change));
+      return;
+    }
     setPendingState((prev) => ({
       key: pendingKey,
       changes: [...(prev.key === pendingKey ? prev.changes : []), change],
@@ -802,25 +921,17 @@ export function BuildPassives({
         }}>
           {specs.map((s, i) => <option key={i} value={i}>{s.title} ({s.nodes.length} pts)</option>)}
         </TuffSelect>
+        {editable && (
+          <label className="build-tree-test-mode" title="Ligado: os cliques montam uma prévia que só entra na build ao aplicar. Desligado: cada clique altera a build na hora.">
+            <input type="checkbox" checked={testMode} onChange={(e) => setTestMode(e.target.checked)} />
+            <span>Modo teste</span>
+          </label>
+        )}
         {editable && <>
           <button type="button" className="btn build-btn-icon" title="Nova árvore vazia" onClick={() => addSpec(false)}><PlusIcon size={13} />Árvore</button>
           <button type="button" className="btn build-btn-icon" title="Duplicar árvore atual" onClick={() => addSpec(true)}><CopyIcon size={13} />Duplicar</button>
           {specs.length > 1 && <button type="button" className="btn build-btn-icon" title="Remover árvore atual" onClick={removeCurrentSpec}><TrashIcon size={13} />Remover</button>}
         </>}
-      </div>
-    )}
-    {editable && pendingCount > 0 && (
-      <div className="build-tree-pending-bar" role="status" aria-live="polite">
-        <StatusPill size="sm" tone="warning">Alterações não aplicadas</StatusPill>
-        <span className="build-tree-pending-counts">
-          {addedCount > 0 && <span className="is-added">+{addedCount} {addedCount === 1 ? "nó" : "nós"}</span>}
-          {removedCount > 0 && <span className="is-removed">−{removedCount} {removedCount === 1 ? "nó" : "nós"}</span>}
-        </span>
-        <span className="muted build-tree-pending-hint">Os atributos já mostram o teste. Nada é salvo até aplicar.</span>
-        <div className="build-tree-pending-actions">
-          <button type="button" className="btn" onClick={discardPending} title="Voltar para a árvore salva">Descartar</button>
-          <button type="button" className="btn primary" onClick={applyPending} title="Aplicar as alterações na build">Aplicar ({pendingCount})</button>
-        </div>
       </div>
     )}
     <PassiveMap
@@ -838,5 +949,22 @@ export function BuildPassives({
       onNodesChange={handleNodesChange}
       onTreeAttributes={onTreeAttributes}
     />
+    {editable && pendingCount > 0 && (
+      <div className="build-tree-apply-bar" role="group" aria-label="Alterações não aplicadas">
+        <span className="build-tree-apply-label">
+          Alterações não aplicadas
+          <span className="build-tree-pending-counts">
+            {addedCount > 0 && <span className="is-added">+{addedCount}</span>}
+            {removedCount > 0 && <span className="is-removed">−{removedCount}</span>}
+          </span>
+        </span>
+        <div className="build-tree-apply-actions">
+          <button type="button" className="btn build-tree-apply-btn is-cancel" onClick={discardPending} title="Desfazer todas as alterações não aplicadas">Cancelar</button>
+          <button type="button" className="btn primary build-tree-apply-btn" onClick={applyPending} title="Aplicar todas as alterações na build">
+            Aplicar <span className="build-tree-apply-count">({pendingCount})</span>
+          </button>
+        </div>
+      </div>
+    )}
   </div>;
 }
