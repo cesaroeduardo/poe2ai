@@ -116,26 +116,30 @@ export const isCampaignBonusId = (id: string) => id.startsWith("campaign:");
 /**
  * Provisional layout, measured against the ascendancy disc that BuildViews draws:
  * the art fills `ascRadius`, and the `maincircle` frame sprite is drawn 2.61 × `ascRadius` wide,
- * so its dark band spans ≈0.88–1.06 × `ascRadius` with the six clover sockets (at 0°, 60°, …)
- * bulging out of it. Bonuses sit on the inner edge of that band.
+ * so its thin metal band sits at ≈0.97–1.01 × `ascRadius` (measured on the sprite) with six clover sockets (at 0°, 60°, …).
+ * Bonuses sit on the band itself, like GGG's in-game tree.
  *
- * Each act owns one arc between two sockets, in clock degrees (0 = 12 o'clock, clockwise), going
- * clockwise from top-left like GGG's screenshot. Acts 5 and 6 have no guide data yet; their arcs stay empty.
+ * The sockets split the ring into six sextants; each act owns one, clockwise from the top-left
+ * (clock degrees, 0 = 12 o'clock). Acts 5 and 6 have no guide data yet, so their sextants stay empty.
  */
 export const CAMPAIGN_ACT_ANGLES: Readonly<Record<number, number>> = { 1: 330, 2: 30, 3: 90, 4: 150, 5: 210, 6: 270 };
-/** Ring radius as a multiple of the ascendancy radius: on the inner edge of the frame band. */
-export const CAMPAIGN_RING_FACTOR = 0.9;
+/** Ring radius as a multiple of the ascendancy radius: centred on the frame band. */
+export const CAMPAIGN_RING_FACTOR = 0.99;
+/** About the size of the ascendancy's small nodes (80). */
+export const CAMPAIGN_NODE_RADIUS = 76;
+/** Free space between neighbouring nodes, in tree units. */
+export const CAMPAIGN_NODE_GAP = 8;
 /** Distance between neighbouring nodes of a cluster, in tree units along the rim. */
-export const CAMPAIGN_NODE_SPACING = 142;
+export const CAMPAIGN_NODE_SPACING = CAMPAIGN_NODE_RADIUS * 2 + CAMPAIGN_NODE_GAP;
 /** Extra rim distance between two clusters of the same act. */
-export const CAMPAIGN_GROUP_GAP = 90;
+export const CAMPAIGN_GROUP_GAP = 60;
 /** Clusters hold at most this many nodes. */
 export const CAMPAIGN_GROUP_SIZE = 3;
-/** Same scale as the small ascendancy nodes (80), a bit smaller so three fit between sockets. */
-export const CAMPAIGN_NODE_RADIUS = 64;
-/** Frame sockets sit at these clock angles; keep nodes this many degrees clear of them. */
+/** Frame sockets sit at these clock angles; node centres stay this many degrees clear of them. */
 export const CAMPAIGN_SOCKET_ANGLES = [0, 60, 120, 180, 240, 300] as const;
-export const CAMPAIGN_SOCKET_CLEARANCE = 9;
+export const CAMPAIGN_SOCKET_CLEARANCE = 10;
+/** Acts too long for one row zig-zag onto a second row this far inside the band. */
+export const CAMPAIGN_INNER_ROW_OFFSET = Math.round(CAMPAIGN_NODE_RADIUS * 1.6);
 /** Minimum free space between a campaign node and an ascendancy node. */
 export const CAMPAIGN_OBSTACLE_GAP = 10;
 
@@ -144,12 +148,13 @@ export type CampaignObstacle = { x: number; y: number; r: number };
 
 /**
  * Radius of the ascendancy disc once the campaign ring is shown. Some ascendancies use almost
- * the whole disc, so grow it just enough for the ring (on the frame's inner edge) to clear
- * every one of the ascendancy's own nodes.
+ * the whole disc, so grow it just enough for both ring rows to clear the ascendancy's own nodes.
  */
 export function campaignAscendancyRadius(baseRadius: number, obstacles: readonly CampaignObstacle[] = []): number {
   if (!(baseRadius > 0)) return baseRadius;
-  const needed = Math.max(0, ...obstacles.map(o => Math.hypot(o.x, o.y) + o.r + CAMPAIGN_NODE_RADIUS + CAMPAIGN_OBSTACLE_GAP));
+  const reach = Math.max(0, ...obstacles.map(o => Math.hypot(o.x, o.y) + o.r));
+  if (!reach) return baseRadius;
+  const needed = reach + CAMPAIGN_OBSTACLE_GAP + CAMPAIGN_NODE_RADIUS + CAMPAIGN_INNER_ROW_OFFSET;
   return Math.max(baseRadius, needed / CAMPAIGN_RING_FACTOR);
 }
 
@@ -162,48 +167,48 @@ export function campaignClusterSizes(count: number): number[] {
 
 /**
  * Positions relative to the centre of the ascendancy circle (the tree's 0,0 when centred).
- * `obstacles` are the ascendancy's own nodes (same coordinates); a bonus never overlaps one,
- * it slides along the rim to the next free spot.
+ * Every act stays inside its own sextant: clusters of up to three along the band when they fit,
+ * evenly spread when they only fit without cluster gaps, and zig-zagged over two rows otherwise.
  */
 export function layoutCampaignBonuses(
   ascRadius: number,
-  obstacles: readonly CampaignObstacle[] = [],
   bonuses: readonly CampaignTreeBonus[] = CAMPAIGN_TREE_BONUSES
 ): CampaignBonusPlacement[] {
   if (!(ascRadius > 0)) return [];
   const ring = ascRadius * CAMPAIGN_RING_FACTOR;
-  const perDegree = (ring * Math.PI) / 180;
-  const at = (degrees: number) => {
+  const at = (degrees: number, radius: number) => {
     const radians = (degrees * Math.PI) / 180;
-    return { x: ring * Math.sin(radians), y: -ring * Math.cos(radians) };
+    return { x: radius * Math.sin(radians), y: -radius * Math.cos(radians) };
   };
-  const clear = (degrees: number) => {
-    const delta = (angle: number) => Math.abs((((degrees - angle) % 360) + 540) % 360 - 180);
-    if (CAMPAIGN_SOCKET_ANGLES.some(angle => delta(angle) < CAMPAIGN_SOCKET_CLEARANCE)) return false;
-    const point = at(degrees);
-    return obstacles.every(o => Math.hypot(o.x - point.x, o.y - point.y) >= o.r + CAMPAIGN_NODE_RADIUS + CAMPAIGN_OBSTACLE_GAP);
-  };
+  const degreesFor = (distance: number) => (distance / ring) * (180 / Math.PI);
+  const usable = 60 - 2 * CAMPAIGN_SOCKET_CLEARANCE;
   const byAct = new Map<number, CampaignTreeBonus[]>();
   for (const bonus of bonuses) byAct.set(bonus.act, [...(byAct.get(bonus.act) ?? []), bonus]);
   const placed: CampaignBonusPlacement[] = [];
   for (const [act, group] of [...byAct].sort((a, b) => a[0] - b[0])) {
     const centre = CAMPAIGN_ACT_ANGLES[act];
-    if (centre == null) continue;
+    if (centre == null || !group.length) continue;
     const sizes = campaignClusterSizes(group.length);
-    const step = CAMPAIGN_NODE_SPACING / perDegree;
-    const gap = CAMPAIGN_GROUP_GAP / perDegree;
-    const width = (group.length - sizes.length) * step + (sizes.length - 1) * (step + gap);
-    let degrees = centre - width / 2;
-    let index = 0;
-    sizes.forEach((size, cluster) => {
-      for (let n = 0; n < size; n++) {
-        if (index > 0) degrees += n === 0 ? step + gap : step;
-        // Slide clockwise past sockets and ascendancy nodes (bounded, so a bad layout cannot hang).
-        for (let guard = 0; !clear(degrees) && guard < 360; guard++) degrees += 0.5;
-        placed.push({ ...group[index], ...at(degrees) });
-        index++;
-      }
-      void cluster;
+    const step = degreesFor(CAMPAIGN_NODE_SPACING);
+    const clustered = (group.length - sizes.length) * step + (sizes.length - 1) * (step + degreesFor(CAMPAIGN_GROUP_GAP));
+    if (clustered <= usable) {
+      let degrees = centre - clustered / 2;
+      let index = 0;
+      sizes.forEach((size, cluster) => {
+        for (let n = 0; n < size; n++, index++) {
+          if (index > 0) degrees += n === 0 && cluster > 0 ? step + degreesFor(CAMPAIGN_GROUP_GAP) : step;
+          placed.push({ ...group[index], ...at(degrees, ring) });
+        }
+      });
+      continue;
+    }
+    // Too long for one row: spread evenly; zig-zag inwards when even that would overlap.
+    const span = Math.min(usable, (group.length - 1) * step);
+    const gap = group.length > 1 ? span / (group.length - 1) : 0;
+    const zigzag = gap < step;
+    group.forEach((bonus, index) => {
+      const degrees = centre - span / 2 + index * gap;
+      placed.push({ ...bonus, ...at(degrees, zigzag && index % 2 ? ring - CAMPAIGN_INNER_ROW_OFFSET : ring) });
     });
   }
   return placed;
@@ -249,6 +254,32 @@ export function chooseCampaignOption(selection: CampaignSelection, id: string, o
   const bonus = BY_ID.get(id);
   if (!bonus || option < 0 || option >= bonus.options.length) return selection;
   return { ...selection, [id]: option };
+}
+
+/**
+ * A campaign bonus is acquired or not, independent of tree points: no path, no orphan removal,
+ * no passive-point cost. "none" clears it, "acquired" marks a bonus without options, and a
+ * number picks that option.
+ */
+export type CampaignBonusState = "none" | "acquired" | number;
+
+export function campaignBonusState(selection: CampaignSelection | undefined, id: string): CampaignBonusState {
+  if (!selection || !(id in selection)) return "none";
+  const choice = selection[id];
+  return choice == null ? "acquired" : choice;
+}
+
+export function setCampaignBonusState(selection: CampaignSelection, id: string, state: CampaignBonusState): CampaignSelection {
+  const bonus = BY_ID.get(id);
+  if (!bonus) return selection;
+  if (state === "none") {
+    if (!(id in selection)) return selection;
+    const next = { ...selection };
+    delete next[id];
+    return next;
+  }
+  if (state === "acquired") return bonus.options.length ? selection : { ...selection, [id]: null };
+  return state >= 0 && state < bonus.options.length ? { ...selection, [id]: state } : selection;
 }
 
 /** What a pending selection changes relative to the saved one (an option change counts as added). */

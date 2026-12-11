@@ -6,8 +6,12 @@ import {
   CAMPAIGN_SOCKET_CLEARANCE,
   campaignAscendancyRadius,
   campaignClusterSizes,
+  campaignBonusState,
+  setCampaignBonusState,
   CAMPAIGN_EXCLUDED_ENTRIES,
   CAMPAIGN_RING_FACTOR,
+  CAMPAIGN_ACT_ANGLES,
+  CAMPAIGN_INNER_ROW_OFFSET,
   CAMPAIGN_TREE_BONUSES,
   campaignSelectionDiff,
   campaignSelectionPoints,
@@ -42,51 +46,53 @@ describe("provisional campaign bonuses", () => {
     expect([1, 2, 3, 4, 5, 6, 8].map(campaignClusterSizes)).toEqual([[1], [2], [3], [2, 2], [3, 2], [3, 3], [3, 3, 2]]);
   });
 
-  it("puts every node, choice or not, on the same ring just inside the frame", () => {
+  it("puts every node, choice or not, on the frame band (inner zig-zag row only for crowded acts)", () => {
     const placed = layoutCampaignBonuses(1500);
+    const ring = 1500 * CAMPAIGN_RING_FACTOR;
     expect(placed).toHaveLength(CAMPAIGN_TREE_BONUSES.length);
     expect(placed.some(n => n.kind === "choice") && placed.some(n => n.kind !== "choice")).toBe(true);
-    for (const node of placed) expect(Math.hypot(node.x, node.y)).toBeCloseTo(1500 * CAMPAIGN_RING_FACTOR, 3);
-    // The frame band starts at about 0.88 of the ascendancy radius, so the ring sits on its inner edge.
-    expect(CAMPAIGN_RING_FACTOR).toBeGreaterThan(0.85);
-    expect(CAMPAIGN_RING_FACTOR).toBeLessThan(0.95);
+    for (const node of placed) {
+      const r = Math.hypot(node.x, node.y);
+      expect(Math.abs(r - ring) < 1e-6 || Math.abs(r - (ring - CAMPAIGN_INNER_ROW_OFFSET)) < 1e-6).toBe(true);
+    }
+    // Acts that fit stay entirely on the band.
+    for (const node of placed.filter(n => n.act !== 4)) expect(Math.hypot(node.x, node.y)).toBeCloseTo(ring, 6);
+    // The sprite's metal band sits at ≈0.97–1.01 of the ascendancy radius: the ring is centred on it.
+    expect(CAMPAIGN_RING_FACTOR).toBeGreaterThanOrEqual(0.97);
+    expect(CAMPAIGN_RING_FACTOR).toBeLessThanOrEqual(1.01);
+    expect(CAMPAIGN_NODE_RADIUS).toBeGreaterThanOrEqual(72);
     expect(layoutCampaignBonuses(0)).toEqual([]);
   });
 
-  it("follows act order clockwise from the top-left and keeps clear of sockets and other nodes", () => {
-    const placed = layoutCampaignBonuses(1500);
+  for (const radius of [1500, 1700]) it(`keeps every act in its own sextant, clockwise from the top-left (R=${radius})`, () => {
+    const placed = layoutCampaignBonuses(radius);
     const clock = (n: { x: number; y: number }) => (Math.atan2(n.x, -n.y) * 180 / Math.PI + 360) % 360;
-    // Circular mean of an act's angles, so clusters that straddle 0° are handled.
-    const centre = (act: number) => {
-      const nodes = placed.filter(n => n.act === act);
-      return clock({ x: nodes.reduce((sum, n) => sum + n.x, 0), y: nodes.reduce((sum, n) => sum + n.y, 0) });
-    };
-    const order = [1, 2, 3, 4].map(act => (centre(act) - 300 + 360) % 360);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
     for (const node of placed) {
+      const offset = Math.abs((((clock(node) - CAMPAIGN_ACT_ANGLES[node.act]) % 360) + 540) % 360 - 180);
+      expect(offset).toBeLessThanOrEqual(30 - CAMPAIGN_SOCKET_CLEARANCE + 1e-6);
       for (const socket of CAMPAIGN_SOCKET_ANGLES) {
         expect(Math.abs((((clock(node) - socket) % 360) + 540) % 360 - 180)).toBeGreaterThanOrEqual(CAMPAIGN_SOCKET_CLEARANCE - 1e-6);
       }
     }
+    // Clockwise within each act too.
+    for (const act of [1, 2, 3, 4]) {
+      const angles = placed.filter(n => n.act === act).map(n => ((clock(n) - CAMPAIGN_ACT_ANGLES[act] + 540) % 360));
+      expect(angles).toEqual([...angles].sort((a, b) => a - b));
+    }
     for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
-      expect(Math.hypot(placed[i].x - placed[j].x, placed[i].y - placed[j].y)).toBeGreaterThan(CAMPAIGN_NODE_RADIUS * 2);
+      expect(Math.hypot(placed[i].x - placed[j].x, placed[i].y - placed[j].y)).toBeGreaterThanOrEqual(CAMPAIGN_NODE_RADIUS * 2);
     }
   });
 
-  it("grows the disc and routes around the ascendancy's own nodes", () => {
+  it("grows the disc so both ring rows clear the ascendancy's own nodes", () => {
     // A node crowding the rim, as in the Infiltrator: the disc grows so the ring clears it.
-    const crowded = [{ x: 0, y: -1340, r: 80 }, { x: 1300, y: 0, r: 103 }];
+    const crowded = [{ x: 0, y: -1340, r: 80 }, { x: 1300, y: 0, r: 103 }, { x: -900, y: 900, r: 103 }];
     const radius = campaignAscendancyRadius(1500, crowded);
     expect(radius).toBeGreaterThan(1500);
     expect(campaignAscendancyRadius(1500, [{ x: 0, y: 500, r: 80 }])).toBe(1500);
     expect(campaignAscendancyRadius(0, crowded)).toBe(0);
-    for (const node of layoutCampaignBonuses(radius, crowded)) {
+    for (const node of layoutCampaignBonuses(radius)) {
       for (const o of crowded) expect(Math.hypot(node.x - o.x, node.y - o.y)).toBeGreaterThanOrEqual(o.r + CAMPAIGN_NODE_RADIUS);
-    }
-    // Even on a disc that is too small, a bonus is moved off an obstacle instead of overlapping it.
-    const blocker = layoutCampaignBonuses(1500)[0];
-    for (const node of layoutCampaignBonuses(1500, [{ x: blocker.x, y: blocker.y, r: 80 }])) {
-      expect(Math.hypot(node.x - blocker.x, node.y - blocker.y)).toBeGreaterThanOrEqual(80 + CAMPAIGN_NODE_RADIUS);
     }
   });
 
@@ -118,5 +124,23 @@ describe("provisional campaign bonuses", () => {
     expect(parseDotBuildText(exportBuildToJson(build)).campaignBonuses).toEqual({ [lesson.id]: 1 });
     const old = { ...createEmptyBuild({ className: "Shadow" }) };
     expect(parseDotBuildText(exportBuildToJson(old)).campaignBonuses).toBeUndefined();
+  });
+
+  it("sets a bonus state directly: not acquired, acquired, or one option", () => {
+    const life = CAMPAIGN_TREE_BONUSES.find(b => b.title === "+20 Maximum Life")!;
+    let sel = setCampaignBonusState({}, life.id, "acquired");
+    expect(campaignBonusState(sel, life.id)).toBe("acquired");
+    expect(campaignSelectionStats(sel)).toEqual(["+20 Maximum Life"]);
+    sel = setCampaignBonusState(sel, lesson.id, 1);
+    expect(campaignBonusState(sel, lesson.id)).toBe(1);
+    sel = setCampaignBonusState(sel, lesson.id, 0);
+    expect(campaignBonusState(sel, lesson.id)).toBe(0);
+    // Choice bonuses need an option; out-of-range options and unknown ids change nothing.
+    expect(setCampaignBonusState(sel, lesson.id, "acquired")).toBe(sel);
+    expect(setCampaignBonusState(sel, lesson.id, 7)).toBe(sel);
+    expect(setCampaignBonusState(sel, "campaign:nope", 0)).toBe(sel);
+    sel = setCampaignBonusState(sel, life.id, "none");
+    expect(campaignBonusState(sel, life.id)).toBe("none");
+    expect(Object.keys(sel)).toEqual([lesson.id]);
   });
 });

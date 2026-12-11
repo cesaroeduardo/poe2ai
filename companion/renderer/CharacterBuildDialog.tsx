@@ -9,6 +9,7 @@ import type {
 } from "../shared/types";
 import { EmptyState } from "./EmptyState";
 import { BuildGearMatch } from "./BuildGearMatch";
+import { claimTreeEscape } from "../shared/tree-escape";
 import { BuildLibraryDialog } from "./BuildLibraryDialog";
 import { BuildSetupDialog } from "./BuildSetupDialog";
 import { lookupGemRequirement } from "./BuildSkills";
@@ -42,6 +43,14 @@ import "./character-build.css";
 import "./build-editor.css";
 
 type EditorSection = "equipment" | "skills" | "notes";
+
+type KeyboardLock = { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void };
+function lockEscape() {
+  try { void (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard?.lock?.(["Escape"])?.catch(() => {}); } catch { /* unsupported */ }
+}
+function unlockEscape() {
+  try { (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard?.unlock?.(); } catch { /* unsupported */ }
+}
 
 export function CharacterBuildDialog({
   character,
@@ -109,6 +118,7 @@ export function CharacterBuildDialog({
   const passiveDialog = useRef<HTMLDialogElement>(null);
   const passiveStage = useRef<HTMLDivElement>(null);
   const [passivesVisited, setPassivesVisited] = useState(false);
+  const closingPassives = useRef(false);
   useEffect(() => {
     let wasFullscreen = false;
     const onFullscreenChange = () => {
@@ -116,6 +126,10 @@ export function CharacterBuildDialog({
         wasFullscreen = true;
       } else if (wasFullscreen) {
         wasFullscreen = false;
+        unlockEscape();
+        // If the browser used that Esc to leave fullscreen while the tree still had a chooser or
+        // pending changes open, the tree cancels those instead and stays open (windowed).
+        if (!closingPassives.current && claimTreeEscape(passiveStage.current)) return;
         passiveDialog.current?.close();
       }
     };
@@ -129,12 +143,21 @@ export function CharacterBuildDialog({
     if (!panel || !stage || panel.open) return;
     setPassivesVisited(true);
     panel.showModal();
-    if (document.fullscreenEnabled) void stage.requestFullscreen?.().catch(() => {});
+    if (document.fullscreenEnabled) {
+      // Keyboard Lock keeps a single Esc inside the page (hold Esc still leaves fullscreen), so the
+      // tree can cancel its chooser/pending changes before the dialog closes.
+      void stage.requestFullscreen?.().then(() => lockEscape()).catch(() => {});
+    }
   }
 
   async function closePassives() {
-    if (document.fullscreenElement === passiveStage.current) await document.exitFullscreen().catch(() => {});
-    if (passiveDialog.current?.open) passiveDialog.current.close();
+    closingPassives.current = true;
+    try {
+      if (document.fullscreenElement === passiveStage.current) await document.exitFullscreen().catch(() => {});
+      if (passiveDialog.current?.open) passiveDialog.current.close();
+    } finally {
+      closingPassives.current = false;
+    }
   }
 
   function close() {

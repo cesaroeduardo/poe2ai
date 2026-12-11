@@ -1,3 +1,4 @@
+import { TREE_ESCAPE_ATTR, TREE_ESCAPE_EVENT, treeEscapeStep } from "../shared/tree-escape";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ImportedDotBuild, PobPassiveSpec } from "../shared/dotbuild";
 import { TuffSearchField, TuffSelect } from "./FormControls";
@@ -11,9 +12,10 @@ import {
   campaignSelectionDiff,
   campaignSelectionKey,
   campaignSelectionStats,
-  chooseCampaignOption,
   layoutCampaignBonuses,
-  toggleCampaignBonus,
+  campaignBonusState,
+  setCampaignBonusState,
+  type CampaignBonusState,
   type CampaignBonusPlacement,
   type CampaignSelection
 } from "../shared/campaign-bonuses-layout";
@@ -165,8 +167,11 @@ function PassiveMap({
   onNodesChange,
   onTreeAttributes,
   pending,
-  campaign
+  campaign,
+  popoverCloser
 }: {
+  /** Filled with a function that closes the open chooser/hover card; returns false when none was open. */
+  popoverCloser?: React.MutableRefObject<(() => boolean) | null>;
   pending?: { added: ReadonlySet<string>; removed: ReadonlySet<string> };
   /** Provisional campaign bonuses on the ascendancy ring (1.0 trees only). */
   campaign?: { selection: CampaignSelection; onChange?: (next: CampaignSelection) => void };
@@ -206,6 +211,18 @@ function PassiveMap({
     setHover(null);
   }, []);
   useEffect(() => () => { if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current); }, []);
+  const popoverOpen = Boolean(selected || selectedCampaignId || hover);
+  useEffect(() => {
+    if (!popoverCloser) return;
+    popoverCloser.current = () => {
+      if (!popoverOpen) return false;
+      cancelHover();
+      setSelected(null);
+      setSelectedCampaignId(null);
+      return true;
+    };
+    return () => { popoverCloser.current = null; };
+  }, [popoverCloser, popoverOpen, cancelHover]);
   const [statsOpen, setStatsOpen] = useState(false);
   const [statsFilter, setStatsFilter] = useState("");
   const drag = useRef<{ x: number; y: number; view: Box; scale: number; moved: boolean } | null>(null);
@@ -325,7 +342,7 @@ function PassiveMap({
     if (fit.w < 3800) { fit.x -= (3800 - fit.w) / 2; fit.w = 3800; }
     if (fit.h < 2750) { fit.y -= (2750 - fit.h) / 2; fit.h = 2750; }
     return {
-      campaignPoints: tag === TREE_1_0_REF ? layoutCampaignBonuses(ascRadius, branchObstacles) : [],
+      campaignPoints: tag === TREE_1_0_REF ? layoutCampaignBonuses(ascRadius) : [],
       layers, points, allocated, visible, searchIndex, full, ascBox, ascRadius, classArt, ascIndex, branchName: branchInfo?.name, fit, routeFor, starterIds, routeLinks, missingClassStart, missingClassName: resolvedClass?.nameEn
     };
   }, [data, allocationKey, spec.ascendancyId, ascendancy, className, tag]);
@@ -602,8 +619,8 @@ function PassiveMap({
         cancelHover();
         if (hit?.bonus) {
           setSelected(null);
+          // Campaign bonuses are not tree points: a click opens the chooser next to the node.
           setSelectedCampaignId(hit.bonus.id);
-          if (editable && campaign?.onChange && !e.shiftKey) campaign.onChange(toggleCampaignBonus(campaign.selection, hit.bonus.id));
           return;
         }
         setSelectedCampaignId(null);
@@ -653,7 +670,6 @@ function PassiveMap({
     {!selected && selectedCampaign && (() => {
       const bonus = selectedCampaign;
       const allocated = Boolean(campaign && bonus.id in campaign.selection);
-      const choice = campaign?.selection[bonus.id];
       const canEdit = editable && Boolean(campaign?.onChange);
       return <aside className="build-passive-inspector is-anchored" aria-label="Detalhes do bônus de campanha"
         style={cardStyle(bonus.x, bonus.y, CAMPAIGN_NODE_RADIUS, 300)}>
@@ -663,33 +679,28 @@ function PassiveMap({
             <strong>{bonus.title}</strong>
             {pending?.added.has(bonus.id) ? <StatusPill size="sm" tone="brand">Alteração pendente</StatusPill>
               : pending?.removed.has(bonus.id) ? <StatusPill size="sm" tone="negative">Remoção pendente</StatusPill>
-              : <StatusPill size="sm" tone={allocated ? "positive" : "neutral"}>{allocated ? "Alocado na build" : "Não alocado"}</StatusPill>}
+              : <StatusPill size="sm" tone={allocated ? "positive" : "neutral"}>{allocated ? "Adquirido" : "Não adquirido"}</StatusPill>}
           </div>
           <p className="muted">Bônus de campanha · Ato {bonus.act}{bonus.where ? ` · ${bonus.where}` : ""}</p>
           {bonus.stats.length > 0 && <ul className="build-passive-stats">{bonus.stats.map((stat, i) => <li key={i}>{stat}</li>)}</ul>}
           {bonus.points > 0 && <p className="muted">Concede pontos de passiva; não gasta pontos da árvore.</p>}
-          {bonus.options.length > 0 && <>
-            <p className="muted">Escolha uma opção:</p>
-            <ul className="build-campaign-options">
-              {bonus.options.map((option, i) => <li key={i}>
-                <button type="button" className={`btn build-campaign-option${choice === i ? " is-chosen" : ""}`} disabled={!canEdit}
-                  aria-pressed={choice === i}
-                  onClick={() => campaign?.onChange?.(chooseCampaignOption(allocated ? campaign.selection : toggleCampaignBonus(campaign.selection, bonus.id), bonus.id, i))}>
-                  <strong>{option.label}</strong>
-                  {option.stats.some(stat => stat !== option.label) && <span>{option.stats.join(" · ")}</span>}
+          <p className="muted">{canEdit ? "Escolha o estado do bônus:" : "Estado do bônus:"}</p>
+          <ul className="build-campaign-options" role="radiogroup" aria-label={`Estado de ${bonus.title}`}>
+            {campaignChoices(bonus).map(entry => {
+              const current = campaignBonusState(campaign?.selection, bonus.id) === entry.state;
+              return <li key={String(entry.state)}>
+                <button type="button" role="radio" aria-checked={current} disabled={!canEdit}
+                  className={`btn build-campaign-option${current ? " is-chosen" : ""}${entry.state === "none" ? " is-none" : ""}`}
+                  onClick={() => campaign?.onChange?.(setCampaignBonusState(campaign.selection, bonus.id, entry.state))}>
+                  <strong>{entry.label}</strong>
+                  {entry.detail && <span>{entry.detail}</span>}
                 </button>
-              </li>)}
-            </ul>
-            {allocated && choice == null && <p className="muted" role="status">Nenhuma opção escolhida: o bônus não soma atributos ainda.</p>}
-          </>}
+              </li>;
+            })}
+          </ul>
           {bonus.how && <p className="muted build-campaign-how">{bonus.how}</p>}
           {bonus.warn && <p className="muted">{bonus.warn}</p>}
           <p className="muted build-campaign-note">Provisório: dados do guia de campanha e posições aproximadas até a GGG publicar estes nós na árvore oficial.</p>
-          {canEdit && <div className="character-build-actions" style={{ marginTop: 8 }}>
-            <button type="button" className={`btn${allocated ? "" : " primary"}`} onClick={() => campaign?.onChange?.(toggleCampaignBonus(campaign.selection, bonus.id))}>
-              {allocated ? "Desalocar bônus" : "Alocar bônus"}
-            </button>
-          </div>}
         </TuffInset>
       </aside>;
     })()}
@@ -752,7 +763,7 @@ function PassiveMap({
         const bonus = hover.bonus;
         const allocated = Boolean(campaign && bonus.id in campaign.selection);
         const choice = campaign?.selection[bonus.id];
-        const state = pending?.added.has(bonus.id) ? "Alteração pendente" : pending?.removed.has(bonus.id) ? "Remoção pendente" : allocated ? "Alocado na build" : "Não alocado";
+        const state = pending?.added.has(bonus.id) ? "Alteração pendente" : pending?.removed.has(bonus.id) ? "Remoção pendente" : allocated ? "Adquirido" : "Não adquirido";
         return <div className="build-tree-hover-card" role="tooltip" style={style}>
           <strong>{bonus.title}</strong>
           <span className="build-tree-hover-state">{state}</span>
@@ -785,6 +796,18 @@ function PassiveMap({
     })()}
     </div>
   </>;
+}
+
+/** Chooser entries for a campaign bonus: always "Não adquirido", then each option (or one "Adquirido"). */
+function campaignChoices(bonus: CampaignBonusPlacement): Array<{ state: CampaignBonusState; label: string; detail?: string }> {
+  const acquired = bonus.options.length
+    ? bonus.options.map((option, i) => ({
+      state: i as CampaignBonusState,
+      label: option.label,
+      detail: option.stats.some(stat => stat !== option.label) ? option.stats.join(" · ") : undefined
+    }))
+    : [{ state: "acquired" as CampaignBonusState, label: "Adquirido", detail: bonus.stats.join(" · ") || undefined }];
+  return [{ state: "none", label: "Não adquirido" }, ...acquired];
 }
 
 const PASSIVE_TEST_MODE_KEY = "luminarch.passiveTestMode";
@@ -884,6 +907,42 @@ export function BuildPassives({
     setPendingState({ key: "", changes: [] });
   }
 
+  // Esc: chooser/hover card first, then pending changes; only then may the fullscreen tree close.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const popoverCloser = useRef<(() => boolean) | null>(null);
+  const escapeState = useRef({ pendingCount, handledAt: 0 });
+  escapeState.current.pendingCount = pendingCount;
+  useEffect(() => {
+    const root = frameRef.current;
+    if (!root) return;
+    const consume = (): boolean => {
+      const step = treeEscapeStep({ popoverOpen: Boolean(popoverCloser.current?.()), pendingCount: escapeState.current.pendingCount });
+      if (step === "pending") setPendingState({ key: "", changes: [] });
+      if (step) escapeState.current.handledAt = Date.now();
+      return step !== null;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !root.getClientRects().length) return;
+      // Leave Esc to dialogs opened above the tree (e.g. the gear slot editor).
+      const owner = event.target instanceof Element ? event.target.closest("dialog") : null;
+      if (owner && !owner.contains(root)) return;
+      if (!consume()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    };
+    // Sent when the browser already left fullscreen on that Esc: claim it if it was ours.
+    const onClaim = (event: Event) => {
+      if (Date.now() - escapeState.current.handledAt < 700 || consume()) event.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    root.addEventListener(TREE_ESCAPE_EVENT, onClaim);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      root.removeEventListener(TREE_ESCAPE_EVENT, onClaim);
+    };
+  }, []);
+
   function addSpec(duplicate: boolean) {
     if (!onChange) return;
     onChange((current) => {
@@ -911,7 +970,7 @@ export function BuildPassives({
     });
   }
 
-  return <div className="build-passives-frame">
+  return <div className="build-passives-frame" ref={frameRef} {...{ [TREE_ESCAPE_ATTR]: "" }}>
     {(specs.length > 1 || editable) && (
       <div className="build-tree-spec-controls">
         <TuffSelect className="build-tree-spec" aria-label="Árvore da build" value={safeIndex} onChange={e => {
@@ -939,6 +998,7 @@ export function BuildPassives({
       spec={viewSpec}
       pending={editable ? pendingPaint : undefined}
       campaign={campaignProp}
+      popoverCloser={popoverCloser}
       specIndex={safeIndex}
       buildVersion={build.treeVersion}
       ascendancy={build.ascendancy}
