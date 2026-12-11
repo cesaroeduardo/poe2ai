@@ -16,6 +16,12 @@ describe("build overview layout", () => {
     expect(parseOverviewLayout(JSON.stringify({ maximized: "comparador" })).maximized).toBeNull();
   });
 
+  it("keeps gear auto-sized unless a manual size was explicitly saved", () => {
+    expect(parseOverviewLayout('{"gear":65}').gearManual).toBeUndefined();
+    expect(parseOverviewLayout('{"gear":65,"gearManual":true}')).toMatchObject({ gear: 65, gearManual: true });
+    expect(parseOverviewLayout('{"gear":50,"gearManual":false}').gearManual).toBe(false);
+  });
+
   it("splits the left column between gear, skills and optional notes", () => {
     expect(overviewRows({ ...DEFAULT_OVERVIEW_LAYOUT, gear: 50 })).toEqual({ gear: 50, skills: 50, notes: 0 });
     const withNotes = overviewRows({ ...DEFAULT_OVERVIEW_LAYOUT, gear: 80, notes: true, notesSize: 30 });

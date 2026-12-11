@@ -45,36 +45,56 @@
   overflow: hidden;
   background: #080b10;
 }
+.passive-fullscreen-stage { display: flex; flex-direction: column; }
 .passive-fullscreen-stage > .tuff-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
+  position: relative;
+  flex: 0 0 auto;
   flex-wrap: nowrap;
   padding: var(--tree-margin);
-  background: linear-gradient(#080b10f5, #080b1070 70%, transparent);
-  pointer-events: none;
+  background: #080b10;
 }
 .passive-fullscreen-stage .tuff-header-text { padding-left: 0; }
 .passive-fullscreen-stage .tuff-header-aside { pointer-events: auto; }
 .passive-fullscreen-stage .tuff-title { color: #eee0c2; }
 .passive-fullscreen-stage .tuff-subtitle { max-width: 24vw; }
-.build-passives-frame { position: absolute; inset: 0; }
-.build-passives-frame:not(:has(.build-tree-map)) {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  padding: 84px 20px;
+.build-passives-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+}
+.passive-fullscreen-stage > .build-passives-frame { flex: 1 1 auto; height: auto; }
+.build-passives-frame:not(:has(.build-tree-map)) > :not(.build-tree-spec-controls) {
+  margin: auto;
+  max-width: 100%;
+  padding: 12px;
   text-align: center;
 }
 .passive-fullscreen-stage > .tuff-empty { margin: 100px auto 0; }
 .build-tree-spec {
-  position: absolute;
-  z-index: 3;
-  inset: 72px auto auto var(--tree-margin);
-  width: min(200px, 42vw);
+  width: min(200px, 100%);
+  min-width: 0;
 }
-.build-tree-workspace { position: absolute; inset: 0; }
+.build-tree-workspace {
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 120px;
+  min-width: 0;
+  min-height: 120px;
+}
+.build-tree-main-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 12px;
+  padding: 6px var(--tree-margin);
+}
 .build-tree-map {
+  position: absolute; inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -86,12 +106,9 @@
 }
 .build-tree-map:active { cursor: grabbing; }
 .build-tree-search {
-  position: absolute;
-  z-index: 3;
-  top: var(--tree-margin);
-  left: 50%;
-  translate: -50% 0;
-  width: min(360px, 43vw);
+  flex: 1 1 260px;
+  min-width: min(220px, 100%);
+  max-width: 420px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -105,19 +122,16 @@
   border-radius: 6px;
 }
 .build-tree-toolbar {
-  position: absolute;
-  z-index: 2;
-  inset: auto var(--tree-margin) var(--tree-margin);
+  flex: 0 0 auto;
+  padding: 6px var(--tree-margin);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 12px;
-  pointer-events: none;
 }
-.build-tree-toolbar > * { pointer-events: auto; }
 .build-tree-toolbar .row { display: flex; flex-wrap: wrap; gap: 4px; }
 .build-tree-count { font-size: 11px; padding: 7px 9px; background: #0a0e14ed; border-radius: 6px; }
-.build-node-picker { width: min(178px, 42vw); margin-left: auto; }
+.build-node-picker { flex: 0 1 178px; min-width: min(150px, 100%); margin-left: auto; }
 .build-node-picker .tuff-field { width: 100%; }
 .build-tree-toolbar .btn, .build-tree-search .btn { min-height: 32px; padding: 5px 9px; font-size: 12px; }
 .build-tree-toolbar .btn, .build-tree-search .btn, .passive-fullscreen-stage .tuff-field, .passive-fullscreen-stage .tuff-header-aside .stg-close-btn {
@@ -169,9 +183,6 @@
 
 @media (max-width: 620px) {
   .passive-fullscreen-stage .tuff-subtitle { max-width: 62vw; }
-  .build-tree-search { top: 58px; left: var(--tree-margin); translate: 0 0; width: min(350px, calc(100vw - 2 * var(--tree-margin))); }
-  .build-tree-spec { top: 158px; }
-  .build-tree-count { display: none; }
   .build-node-picker { margin-left: 0; }
   .build-passive-inspector { bottom: calc(var(--tree-margin) + 114px); }
 }

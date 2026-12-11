@@ -48,6 +48,7 @@ export function BuildOverview({ build, spiritPool, notes, onChange, onEditSlot, 
   const root = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLDivElement>(null);
   const rows = overviewRows(layout);
+  const gearPanel = useRef<HTMLElement>(null);
   const max = layout.maximized;
 
   // Esc leaves a maximized panel.
@@ -62,7 +63,7 @@ export function BuildOverview({ build, spiritPool, notes, onChange, onEditSlot, 
     // Hidden panels stay mounted, so maximizing never drops the tree's pending changes or scroll.
     const isMax = max === id;
     const hidden = Boolean(max && !isMax);
-    return <section className={`build-overview-panel is-${id}${isMax ? " is-maximized" : ""}${hidden ? " is-hidden" : ""}`} hidden={hidden} style={isMax ? undefined : style} aria-label={TITLES[id]}>
+    return <section ref={id === "gear" ? gearPanel : undefined} className={`build-overview-panel is-${id}${isMax ? " is-maximized" : ""}${hidden ? " is-hidden" : ""}`} hidden={hidden} style={isMax ? undefined : style} aria-label={TITLES[id]}>
       <header className="build-overview-panel-head">
         <span className="build-overview-panel-title">{ICONS[id]}{TITLES[id]}</span>
         <span className="build-overview-panel-actions">
@@ -85,7 +86,7 @@ export function BuildOverview({ build, spiritPool, notes, onChange, onEditSlot, 
       const rect = container();
       if (!rect) return value;
       if (key === "left") return ((clientX - rect.left) / rect.width) * 100;
-      if (key === "gear") return ((clientY - rect.top) / rect.height) * 100;
+      if (key === "gear") return ((clientY - rect.top + (left.current?.scrollTop ?? 0)) / rect.height) * 100;
       return ((rect.bottom - clientY) / rect.height) * 100;
     };
     return <div className={`build-overview-splitter is-${orientation}`} role="separator" tabIndex={0}
@@ -98,16 +99,18 @@ export function BuildOverview({ build, spiritPool, notes, onChange, onEditSlot, 
       onPointerMove={event => {
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
         const next = clampOverview(key, toValue(event.clientX, event.clientY));
-        setLayout(l => ({ ...l, [key]: next }));
+        setLayout(l => ({ ...l, [key]: next, ...(key === "gear" ? { gearManual: true } : {}) }));
       }}
-      onDoubleClick={() => setLayout(l => ({ ...l, [key]: parseOverviewLayout(null)[key] }))}
+      onDoubleClick={() => setLayout(l => ({ ...l, [key]: parseOverviewLayout(null)[key], ...(key === "gear" ? { gearManual: false } : {}) }))}
       onKeyDown={event => {
         const grow = key === "notesSize" ? ["ArrowUp", "ArrowLeft"] : ["ArrowRight", "ArrowDown"];
         const shrink = key === "notesSize" ? ["ArrowDown", "ArrowRight"] : ["ArrowLeft", "ArrowUp"];
         const delta = grow.includes(event.key) ? 2 : shrink.includes(event.key) ? -2 : 0;
         if (!delta) return;
         event.preventDefault();
-        setLayout(l => ({ ...l, [key]: clampOverview(key, l[key] + delta) }));
+        const actualGear = gearPanel.current && left.current?.clientHeight
+          ? (gearPanel.current.offsetHeight / left.current.clientHeight) * 100 : value;
+        setLayout(l => ({ ...l, [key]: clampOverview(key, (key === "gear" ? actualGear : l[key]) + delta), ...(key === "gear" ? { gearManual: true } : {}) }));
       }} />;
   }
 
@@ -121,9 +124,9 @@ export function BuildOverview({ build, spiritPool, notes, onChange, onEditSlot, 
   return <div className={`build-overview${max ? " has-maximized" : ""}`} ref={root}>
     <div className={`build-overview-left${leftVisible ? "" : " is-hidden"}`} hidden={!leftVisible} ref={left} style={max ? undefined : { flexBasis: `${layout.left}%` }}>
       {panel("gear", <BuildGearMatch build={build} gear={{}} compare={false} onEditSlot={onEditSlot} onClearSlot={onClearSlot} />,
-        notesToggle, { flexBasis: `${rows.gear}%` })}
+        notesToggle, layout.gearManual ? { minHeight: `${rows.gear}%` } : undefined)}
       {!max && splitter("gear", "horizontal", layout.gear, "Redimensionar equipamento e skills")}
-      {panel("skills", <BuildSkillsEditor build={build} spiritPool={spiritPool} onChange={onChange} />, undefined, { flexBasis: `${rows.skills}%` })}
+      {panel("skills", <BuildSkillsEditor build={build} spiritPool={spiritPool} onChange={onChange} />, undefined, { flexBasis: 0 })}
       {layout.notes && <>
         {!max && splitter("notesSize", "horizontal", layout.notesSize, "Redimensionar notas")}
         {panel("notes", notes, undefined, { flexBasis: `${rows.notes}%` })}

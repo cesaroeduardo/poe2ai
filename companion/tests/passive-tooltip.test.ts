@@ -28,6 +28,14 @@ describe("floating node card placement", () => {
     expect(place.maxHeight).toBeGreaterThanOrEqual(120);
   });
 
+  it("keeps an offscreen selected node's card inside a short, narrow canvas", () => {
+    const small = { width: 240, height: 120 };
+    const place = placeNearNode({ x: 680, y: -190, radius: 8 }, small, { width: 300 });
+    expect(place.width).toBe(220);
+    expect(px(place.left) + place.width).toBeLessThanOrEqual(small.width - 10);
+    expect(px(place.top) + place.maxHeight).toBeLessThanOrEqual(small.height - 10);
+  });
+
   it("waits about a second before opening", () => {
     expect(PASSIVE_HOVER_DELAY_MS).toBe(1000);
   });

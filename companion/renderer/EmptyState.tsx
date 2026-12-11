@@ -7,13 +7,14 @@ type Props = {
   title: React.ReactNode;
   description?: React.ReactNode;
   compact?: boolean;
+  quiet?: boolean;
   icon?: "chart" | "search" | "inventory" | "area";
   action?: { label: string; onClick: () => void };
   className?: string;
 };
 
-export function EmptyState({ title, description, compact, icon = "inventory", action, className }: Props) {
-  return <div className={["tuff-empty", compact && "tuff-empty-compact", className].filter(Boolean).join(" ")}>
+export function EmptyState({ title, description, compact, quiet, icon = "inventory", action, className }: Props) {
+  return <div className={["tuff-empty", compact && "tuff-empty-compact", quiet && "tuff-empty-quiet", className].filter(Boolean).join(" ")}>
     <span className="tuff-empty-icon" aria-hidden="true">
       <svg width={compact ? 16 : 20} height={compact ? 16 : 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {icon === "chart" ? <path d="M4 4v16h16M8 16v-3m4 3V9m4 7v-5"/> :

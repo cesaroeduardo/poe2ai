@@ -6,6 +6,8 @@ export type BuildOverviewLayout = {
   left: number;
   /** Gear height, % of the left column. */
   gear: number;
+  /** False lets gear size itself to its content. */
+  gearManual?: boolean;
   /** Notes height, % of the left column (when shown). */
   notesSize: number;
   notes: boolean;
@@ -36,7 +38,9 @@ export function parseOverviewLayout(raw: string | null | undefined): BuildOvervi
   const notes = typeof value.notes === "boolean" ? value.notes : DEFAULT_OVERVIEW_LAYOUT.notes;
   const maximized = PANELS.includes(value.maximized as OverviewPanel) ? value.maximized as OverviewPanel : null;
   return {
-    left: num("left"), gear: num("gear"), notesSize: num("notesSize"), notes,
+    left: num("left"), gear: num("gear"),
+    ...(typeof value.gearManual === "boolean" ? { gearManual: value.gearManual } : {}),
+    notesSize: num("notesSize"), notes,
     maximized: maximized === "notes" && !notes ? null : maximized
   };
 }

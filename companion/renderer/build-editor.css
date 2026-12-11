@@ -424,9 +424,8 @@
 
 /* Passive tree editor controls */
 .build-tree-edit-bar {
-  position: absolute;
-  z-index: 3;
-  inset: 72px var(--tree-margin) auto auto;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -470,10 +469,10 @@
 .build-tree-stats-drawer {
   position: absolute;
   z-index: 4;
-  top: 120px;
-  right: var(--tree-margin);
-  width: min(320px, 84vw);
-  max-height: calc(100% - 190px);
+  top: 8px;
+  right: min(var(--tree-margin), 4%);
+  width: min(320px, 92%);
+  max-height: calc(100% - 16px);
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 8px;
@@ -491,18 +490,14 @@
 }
 
 .build-tree-spec-controls {
-  position: absolute;
-  z-index: 3;
-  inset: 72px auto auto var(--tree-margin);
+  flex: 0 0 auto;
   display: flex;
+  padding: 6px var(--tree-margin);
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-.build-tree-spec-controls .build-tree-spec {
-  position: static;
-}
 
 /* Skills editor controls */
 .build-skills-editor-bar {
@@ -549,27 +544,26 @@
 }
 
 /* Passive tree: unapplied (test) allocations */
-.build-tree-test-mode { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.build-tree-test-mode { font-size: 12px; white-space: nowrap; }
 /* Big apply/cancel bar, centred over the tree canvas while there are pending changes. */
 .build-tree-apply-bar {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  z-index: 30;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 12px 16px 14px;
-  border-radius: 14px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  margin: 4px var(--tree-margin) 8px;
+  border-radius: 10px;
   border: 1px solid #f5b54a88;
   background: rgba(10, 12, 17, .94);
   box-shadow: 0 10px 34px rgba(0, 0, 0, .6);
   backdrop-filter: blur(4px);
 }
 .build-tree-apply-label { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; color: #f5d08a; text-transform: uppercase; letter-spacing: .06em; }
-.build-tree-apply-actions { display: flex; gap: 12px; }
-.build-tree-apply-btn { min-width: 150px; min-height: 46px; padding: 8px 22px; font-size: 16px; font-weight: 700; }
+.build-tree-apply-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.build-tree-apply-btn { min-height: 32px; padding: 5px 10px; font-weight: 700; }
 .build-tree-apply-count { font-variant-numeric: tabular-nums; opacity: .85; font-weight: 600; }
 .build-tree-pending-counts { display: inline-flex; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .build-tree-pending-counts .is-added { color: #5ee09a; }
@@ -615,6 +609,7 @@
   min-width: 0;
   min-height: 0;
 }
+.build-overview-left { overflow-y: auto; }
 .build-overview.has-maximized .build-overview-left,
 .build-overview.has-maximized .build-overview-panel.is-maximized { flex: 1 1 auto; }
 .build-overview [hidden] { display: none !important; }
@@ -626,10 +621,13 @@
   min-height: 0;
   border: 1px solid var(--border-subtle, #2a2f3a);
   border-radius: 8px;
-  background: var(--surface-1, #10141b);
+  background: var(--surface);
   overflow: hidden;
 }
-.build-overview-left > .build-overview-panel { flex: 0 1 auto; }
+.build-overview-left > .build-overview-panel { flex: 0 0 auto; }
+.build-overview-left > .build-overview-panel.is-skills { flex: 1 0 0; min-height: 160px; }
+.build-overview-panel.is-gear > .build-overview-panel-body { overflow: visible; }
+.build-overview-left > .build-overview-panel.is-gear.is-maximized { flex: 1 0 auto; }
 .build-overview-left > .build-overview-panel.is-maximized { flex: 1 1 auto; }
 .build-overview-panel.is-tree { flex: 1 1 0; }
 .build-overview-panel-head {
@@ -664,11 +662,9 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #080b10;
+  background: var(--surface-inset);
 }
-.build-overview-tree .build-tree-edit-bar,
-.build-overview-tree .build-tree-spec-controls,
-.build-overview-tree .build-tree-spec { top: var(--tree-margin); }
+.build-overview-tree .build-tree-map { background: var(--surface-inset); }
 .build-overview-splitter {
   flex: 0 0 8px;
   position: relative;

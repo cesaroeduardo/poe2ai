@@ -1,7 +1,7 @@
 import { TREE_ESCAPE_ATTR, TREE_ESCAPE_EVENT, treeEscapeStep } from "../shared/tree-escape";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ImportedDotBuild, PobPassiveSpec } from "../shared/dotbuild";
-import { TuffSearchField, TuffSelect } from "./FormControls";
+import { TuffCheckbox, TuffSearchField, TuffSelect } from "./FormControls";
 import { makePassiveSearchIndex, matchesPassive, passiveSearchTerms } from "../shared/passive-search";
 import { centerBuildAscendancy, findTreeClassStartIndex } from "../shared/passive-ascendancy";
 import { findPoe2Class } from "../shared/poe2-classes";
@@ -505,7 +505,16 @@ function PassiveMap({
     const at = screenOf(x, y, radius);
     if (!at) return undefined;
     const place = placeNearNode(at.node, at.canvas, { width });
-    return { left: place.left, right: place.right, top: place.top, bottom: place.bottom, maxHeight: place.maxHeight, width };
+    // CSS constraints also apply during the frame before ResizeObserver reanchors the card.
+    const preferredWidth = `min(${width}px, calc(100% - 20px))`;
+    return {
+      left: `clamp(10px, ${place.left}, calc(100% - 10px - ${preferredWidth}))`,
+      right: place.right,
+      top: place.top === "auto" ? "auto" : `min(${place.top}, 40%)`,
+      bottom: place.bottom === "auto" ? "auto" : `min(${place.bottom}, 40%)`,
+      maxHeight: `min(${place.maxHeight}px, calc(100% - 20px))`,
+      width: preferredWidth
+    };
   }
 
   function toggleAllocateNode(node: Point) {
@@ -557,6 +566,7 @@ function PassiveMap({
         A árvore publicada ainda não inclui o ponto de partida de {geometry.missingClassName}. As passivas alocadas continuam no mapa.
       </p>
     )}
+    <div className="build-tree-main-controls">
     <div className="build-tree-search">
       <TuffSearchField aria-label="Buscar passivas" placeholder="Buscar passivas por nome ou efeito"
         value={query} onChange={event => setQuery(event.target.value)} onClear={() => setQuery("")} />
@@ -576,6 +586,8 @@ function PassiveMap({
         Atributos ({aggregatedStats.length})
       </button>
     </div>
+    </div>
+    <div className="build-tree-workspace">
     {statsOpen && (
       <aside className="build-tree-stats-drawer" aria-label="Resumo dos atributos da árvore">
         <div className="build-editor-topbar">
@@ -590,27 +602,6 @@ function PassiveMap({
         </div>
       </aside>
     )}
-    <div className="build-tree-toolbar">
-      <span className="muted build-tree-count" title="Arraste o mapa e use a roda para dar zoom">{geometry.visible.length} alocadas</span>
-      <div className="row">
-        <button type="button" className="btn" aria-label="Diminuir zoom" onClick={() => zoom(1.3)}>−</button>
-        <button type="button" className="btn" ref={zoomInButton} aria-label="Aumentar zoom" onClick={() => zoom(ZOOM_IN_STEP)}>+</button>
-        {geometry.ascBox && <button type="button" className="btn" onClick={() => setView(geometry.ascBox)}>Ascendência</button>}
-        <button type="button" className="btn" onClick={() => setView(geometry.full)}>Mapa todo</button>
-        <button type="button" className="btn" onClick={() => setView(null)}>Centralizar build</button>
-      </div>
-      <label className="build-node-picker"><span className="build-tree-sr-only">Inspecionar passiva alocada</span>
-        <TuffSelect value={selected && geometry.allocated.has(selected.id) ? selected.id : ""} onChange={e => {
-          const node = geometry.visible.find(n => n.id === e.target.value) ?? null;
-          setSelected(node);
-          if (node) setView(bounds([node], 1250));
-        }}>
-          <option value="">Passivas alocadas</option>
-          {geometry.visible.map(node => <option key={node.id} value={node.id}>{node.name || `Nó ${node.id}`}</option>)}
-        </TuffSelect>
-      </label>
-    </div>
-    <div className="build-tree-workspace">
     <canvas ref={canvasRef} className="build-tree-map" role="img"
       aria-label="Árvore de passivas. Arraste para mover e use a roda para dar zoom. Use Passivas alocadas para navegar pelo teclado."
       onClick={e => {
@@ -794,6 +785,26 @@ function PassiveMap({
         </> : null}
       </div>;
     })()}
+    </div>
+    <div className="build-tree-toolbar">
+      <span className="muted build-tree-count" title="Arraste o mapa e use a roda para dar zoom">{geometry.visible.length} alocadas</span>
+      <div className="row">
+        <button type="button" className="btn" aria-label="Diminuir zoom" onClick={() => zoom(1.3)}>−</button>
+        <button type="button" className="btn" ref={zoomInButton} aria-label="Aumentar zoom" onClick={() => zoom(ZOOM_IN_STEP)}>+</button>
+        {geometry.ascBox && <button type="button" className="btn" onClick={() => setView(geometry.ascBox)}>Ascendência</button>}
+        <button type="button" className="btn" onClick={() => setView(geometry.full)}>Mapa todo</button>
+        <button type="button" className="btn" onClick={() => setView(null)}>Centralizar build</button>
+      </div>
+      <label className="build-node-picker"><span className="build-tree-sr-only">Inspecionar passiva alocada</span>
+        <TuffSelect value={selected && geometry.allocated.has(selected.id) ? selected.id : ""} onChange={e => {
+          const node = geometry.visible.find(n => n.id === e.target.value) ?? null;
+          setSelected(node);
+          if (node) setView(bounds([node], 1250));
+        }}>
+          <option value="">Passivas alocadas</option>
+          {geometry.visible.map(node => <option key={node.id} value={node.id}>{node.name || `Nó ${node.id}`}</option>)}
+        </TuffSelect>
+      </label>
     </div>
   </>;
 }
@@ -981,10 +992,9 @@ export function BuildPassives({
           {specs.map((s, i) => <option key={i} value={i}>{s.title} ({s.nodes.length} pts)</option>)}
         </TuffSelect>
         {editable && (
-          <label className="build-tree-test-mode" title="Ligado: os cliques montam uma prévia que só entra na build ao aplicar. Desligado: cada clique altera a build na hora.">
-            <input type="checkbox" checked={testMode} onChange={(e) => setTestMode(e.target.checked)} />
-            <span>Modo teste</span>
-          </label>
+          <TuffCheckbox className="build-tree-test-mode" label="Modo teste"
+            title="Ligado: os cliques montam uma prévia que só entra na build ao aplicar. Desligado: cada clique altera a build na hora."
+            checked={testMode} onChange={(e) => setTestMode(e.target.checked)} />
         )}
         {editable && <>
           <button type="button" className="btn build-btn-icon" title="Nova árvore vazia" onClick={() => addSpec(false)}><PlusIcon size={13} />Árvore</button>

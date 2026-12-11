@@ -181,10 +181,9 @@ function BuildEquipmentBoard({ build, slots, gear, compare = true, onEditSlot, o
           })}
         </div> : <p className="build-gear-inspector-note muted">{compare ? "A build não definiu atributos para este slot. O match usa o nome do item." : "A build não definiu atributos para este slot."}</p>}
       </> : <div className="build-gear-target">
-        <strong>Nenhum item recomendado</strong>
+        <EmptyState compact quiet title="Nenhum item recomendado" description={compare ? "Este slot não entra no match." : undefined} />
         {gear[selected] && <div className="build-gear-equipped"><span className="muted">Equipado</span>
           <strong>{gear[selected]?.name || gear[selected]?.base}</strong></div>}
-        {compare && <span className="muted">Este slot não entra no match.</span>}
       </div>}
       {onEditSlot && (
         <div className="character-build-actions" style={{ marginTop: 10 }}>

@@ -64,7 +64,19 @@ describe("provisional campaign bonuses", () => {
     expect(layoutCampaignBonuses(0)).toEqual([]);
   });
 
-  for (const radius of [1500, 1700]) it(`keeps every act in its own sextant, clockwise from the top-left (R=${radius})`, () => {
+  it("starts Act 1 at 1 o'clock and places later acts clockwise", () => {
+    const anchors = [1, 2, 3, 4, 5, 6].map(act => ({
+      id: `campaign:act-${act}`, act, title: "", kind: "stat" as const, stats: [], options: [], points: 0
+    }));
+    const placed = layoutCampaignBonuses(1500, [...anchors].reverse());
+    const clock = (x: number, y: number) => Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360);
+    expect(placed.map(({ act, x, y }) => [act, clock(x, y)]))
+      .toEqual([[1, 30], [2, 90], [3, 150], [4, 210], [5, 270], [6, 330]]);
+    expect(placed[0].x).toBeGreaterThan(0);
+    expect(placed[0].y).toBeLessThan(0);
+  });
+
+  for (const radius of [1500, 1700]) it(`keeps every act in its own sextant, clockwise from 1 o'clock (R=${radius})`, () => {
     const placed = layoutCampaignBonuses(radius);
     const clock = (n: { x: number; y: number }) => (Math.atan2(n.x, -n.y) * 180 / Math.PI + 360) % 360;
     for (const node of placed) {

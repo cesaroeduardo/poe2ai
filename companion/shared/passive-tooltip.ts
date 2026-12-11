@@ -2,7 +2,7 @@
 export const PASSIVE_HOVER_DELAY_MS = 1000;
 
 export type TooltipPlacement = {
-  left: string; right: string; top: string; bottom: string; maxHeight: number;
+  left: string; right: string; top: string; bottom: string; width: number; maxHeight: number;
 };
 
 /**
@@ -22,16 +22,20 @@ export function placeNearNode(
   const roomRight = canvas.width - margin - (node.x + node.radius + gap);
   const roomLeft = node.x - node.radius - gap - margin;
   const flipX = roomRight < width && roomLeft > roomRight;
-  const left = flipX
-    ? Math.max(margin, node.x - node.radius - gap - width)
-    : Math.min(node.x + node.radius + gap, canvas.width - margin - width);
+  const preferredLeft = flipX ? node.x - node.radius - gap - width : node.x + node.radius + gap;
+  const left = Math.min(Math.max(margin, preferredLeft), Math.max(margin, canvas.width - margin - width));
   const flipY = node.y > canvas.height / 2;
-  const maxHeight = Math.max(120, flipY ? node.y + node.radius - margin : canvas.height - node.y + node.radius - margin);
+  const preferredInset = flipY ? canvas.height - (node.y + node.radius) : node.y - node.radius;
+  const availableHeight = Math.max(0, canvas.height - 2 * margin);
+  const minHeight = Math.min(120, availableHeight);
+  const inset = Math.min(Math.max(margin, preferredInset), margin + availableHeight - minHeight);
+  const maxHeight = Math.max(minHeight, canvas.height - margin - inset);
   const px = (value: number) => `${Math.round(value)}px`;
   return {
     left: px(left), right: "auto",
-    top: flipY ? "auto" : px(Math.max(margin, node.y - node.radius)),
-    bottom: flipY ? px(Math.max(margin, canvas.height - (node.y + node.radius))) : "auto",
-    maxHeight: Math.round(maxHeight)
+    top: flipY ? "auto" : px(inset),
+    bottom: flipY ? px(inset) : "auto",
+    width: Math.floor(width),
+    maxHeight: Math.floor(maxHeight)
   };
 }

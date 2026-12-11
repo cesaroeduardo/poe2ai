@@ -119,10 +119,10 @@ export const isCampaignBonusId = (id: string) => id.startsWith("campaign:");
  * so its thin metal band sits at ≈0.97–1.01 × `ascRadius` (measured on the sprite) with six clover sockets (at 0°, 60°, …).
  * Bonuses sit on the band itself, like GGG's in-game tree.
  *
- * The sockets split the ring into six sextants; each act owns one, clockwise from the top-left
+ * The sockets split the ring into six sextants; each act owns one, clockwise from 1 o'clock
  * (clock degrees, 0 = 12 o'clock). Acts 5 and 6 have no guide data yet, so their sextants stay empty.
  */
-export const CAMPAIGN_ACT_ANGLES: Readonly<Record<number, number>> = { 1: 330, 2: 30, 3: 90, 4: 150, 5: 210, 6: 270 };
+export const CAMPAIGN_ACT_ANGLES: Readonly<Record<number, number>> = { 1: 30, 2: 90, 3: 150, 4: 210, 5: 270, 6: 330 };
 /** Ring radius as a multiple of the ascendancy radius: centred on the frame band. */
 export const CAMPAIGN_RING_FACTOR = 0.99;
 /** About the size of the ascendancy's small nodes (80). */
