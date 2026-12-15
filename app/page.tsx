@@ -278,12 +278,12 @@ export default async function HomePage() {
             </Link>
             <span className="hidden text-xs text-poe-border sm:inline" aria-hidden="true">·</span>
             <a
-              href="https://twitter.com/reidophotoshops"
+              href="https://x.com/cesaroeduardo"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-poe-rust transition-colors hover:text-poe-text"
             >
-              Made with ♥ by @reidophotoshops
+              Made with ♥ by @cesaroeduardo
             </a>
             <span className="hidden text-xs text-poe-border sm:inline" aria-hidden="true">·</span>
             <a
