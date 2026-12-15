@@ -119,7 +119,7 @@ const SECTIONS: SectionDef[] = [
     group: "Sobre",
     label: "Sobre o Luminarch",
     subtitle: "Versão, atualizações e informações do Luminarch.",
-    keywords: "sobre about versao atualizar atualizacao atualizacoes update release baixar projeto github site mcp prompt copiar twitter x reidophotoshops buy me a coffee cafe apoio"
+    keywords: "sobre about versao atualizar atualizacao atualizacoes update release baixar projeto github site mcp prompt copiar twitter x cesaroeduardo buy me a coffee cafe apoio"
   }
 ];
 
@@ -1104,7 +1104,7 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     Projeto, Comunidade & Apoio
                   </div>
                   <div className="stg-row-desc" style={{ marginBottom: 10 }}>
-                    Feito por <strong>@reidophotoshops</strong>. Se o Luminarch ajuda nas suas runs de PoE2, considere apoiar o projeto!
+                    Feito por <strong>@cesaroeduardo</strong>. Se o Luminarch ajuda nas suas runs de PoE2, considere apoiar o projeto!
                   </div>
                   <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                     <button
@@ -1124,7 +1124,7 @@ export function SettingsDialog({ open, snapshot, onClose }: SettingsDialogProps)
                     <button
                       type="button"
                       className="btn"
-                      onClick={() => void window.luminarch.openExternalUrl("https://x.com/reidophotoshops/")}
+                      onClick={() => void window.luminarch.openExternalUrl("https://x.com/cesaroeduardo")}
                     >
                       Twitter / X
                     </button>
