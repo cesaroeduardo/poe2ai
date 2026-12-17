@@ -45,6 +45,7 @@ import { importPob2Source } from "./pob2-importer";
 import { SessionTracker } from "./session-tracker";
 import { SyncEngine } from "./sync-engine";
 import { fetchEconomySnapshot, runPriceCheck } from "./trade-client";
+import { fetchLeagueCastles } from "./castles-client";
 import { CompanionUpdater } from "./updater";
 
 // Reused MIT-credited modules from zahduk/guia-do-exilado (see companion/vendor/guia/LICENSE & NOTICE.md)
@@ -776,6 +777,8 @@ function registerIpc() {
       }
     }
   );
+
+  ipcMain.handle("companion:get-league-castles", (_event, force?: boolean) => fetchLeagueCastles(force === true));
 
   ipcMain.handle("companion:get-economy", async (_event, league?: string, type?: string) => {
     try {

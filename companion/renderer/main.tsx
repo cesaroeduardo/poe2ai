@@ -196,6 +196,7 @@ function installBrowserPreviewShim() {
     installUpdate: async () => ({ ok: false, error: "Modo preview no navegador" }),
     openUpdateDownload: async () => {},
     priceCheck: async () => ({ ok: false, error: "Disponível no app Electron" }),
+    getLeagueCastles: async () => ({ ok: false, error: "Mapa público disponível no aplicativo Electron." }),
     getEconomy: async () => ({ ok: false, error: "Disponível no app Electron" }),
     copyText: async (text) => {
       await navigator.clipboard?.writeText(text).catch(() => {});

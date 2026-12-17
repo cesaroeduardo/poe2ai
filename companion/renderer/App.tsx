@@ -17,6 +17,7 @@ import { CraftPanel } from "./CraftPanel";
 import { InventoryPaperdoll } from "./InventoryPaperdoll";
 import { BuildComparatorPanel } from "./PobComparatorPanel";
 import { SessionPanel } from "./SessionPanel";
+import { CastlesPanel } from "./CastlesPanel";
 import { HomeSessionOverview } from "./HomeSessionOverview";
 import { BuildGearMatch } from "./BuildGearMatch";
 import { FileTextIcon, PlusIcon, SigmaIcon, TrashIcon } from "./BuildIcons";
@@ -54,7 +55,7 @@ export function App() {
   const [linkCodeInput, setLinkCodeInput] = useState("");
   const [notice, setNotice] = useState<{ text: string; type: NoticeTone } | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "regex" | "craft" | "pob2">("main");
+  const [activeTab, setActiveTab] = useState<"main" | "session" | "economy" | "castles" | "regex" | "craft" | "pob2">("main");
   const [buildSection, setBuildSection] = useState<"overview" | "comparison">("overview");
   const [showCharModal, setShowCharModal] = useState(false);
   const [characterToDelete, setCharacterToDelete] = useState<CompanionCharacter | null>(null);
@@ -417,6 +418,14 @@ export function App() {
           </button>
           <button
             type="button"
+            className={`tab-btn ${activeTab === "castles" ? "active" : ""}`}
+            aria-current={activeTab === "castles" ? "page" : undefined}
+            onClick={() => setActiveTab("castles")}
+          >
+            Castelos
+          </button>
+          <button
+            type="button"
             className={`tab-btn ${activeTab === "regex" ? "active" : ""}`}
             onClick={() => setActiveTab("regex")}
           >
@@ -486,6 +495,8 @@ export function App() {
       {activeTab === "economy" && (
         <EconomyAndPricePanel lastItem={lastItem} onNotify={(text, type) => setNotice({ text, type })} />
       )}
+
+      {activeTab === "castles" && <CastlesPanel />}
 
       {activeTab === "regex" && (
         <RegexGeneratorPanel shortcut={getShortcutBindings(settings).quickRegex} defaultLang={settings.gameLang} onNotify={(text, type) => setNotice({ text, type })} />

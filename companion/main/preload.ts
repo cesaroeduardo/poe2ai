@@ -46,6 +46,7 @@ export interface LuminarchBridge {
   installUpdate(): Promise<{ ok: boolean; error?: string }>;
   openUpdateDownload(): Promise<void>;
   priceCheck(input?: PriceCheckRequest): Promise<PriceCheckResponse>;
+  getLeagueCastles(force?: boolean): Promise<import("../shared/castles").CastleResponse>;
   getEconomy(league?: string, type?: string): Promise<{ ok: boolean; data?: EconomySnapshot; error?: string }>;
   copyText(text: string): Promise<void>;
   openExternalUrl(url: string): Promise<void>;
@@ -111,6 +112,7 @@ const api: LuminarchBridge = {
   installUpdate: () => ipcRenderer.invoke("companion:install-update"),
   openUpdateDownload: () => ipcRenderer.invoke("companion:open-update"),
   priceCheck: (input) => ipcRenderer.invoke("companion:price-check", input),
+  getLeagueCastles: (force) => ipcRenderer.invoke("companion:get-league-castles", force),
   getEconomy: (league, type) => ipcRenderer.invoke("companion:get-economy", league, type),
   copyText: (text) => ipcRenderer.invoke("companion:copy-text", text),
   openExternalUrl: (url) => ipcRenderer.invoke("companion:open-url", url),
